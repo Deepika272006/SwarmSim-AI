@@ -2,21 +2,47 @@ import asyncio
 import json
 import logging
 import os
+import base64
 
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 from urllib.parse import quote
 
 from .store import save, get, TERMINAL
 
 logger = logging.getLogger("swarmsim.history")
 
+PORT = os.environ.get("PORT", "8000")
+
 BASE = os.environ.get(
     "SWARMSIM_INTERNAL_API",
-    "http://127.0.0.1:8000"
+    f"http://127.0.0.1:{PORT}"
 ).rstrip("/")
 
 def fetch(path):
-    with urlopen(BASE + path, timeout=10) as response:
+    headers = {}
+
+    cloud = (
+        os.getenv("SWARMSIM_CLOUD", "0") == "1"
+        or os.getenv("RENDER", "").lower() == "true"
+    )
+
+    if cloud:
+        username = os.environ["SWARMSIM_USERNAME"]
+        password = os.environ["SWARMSIM_PASSWORD"]
+
+        if BASE != f"http://127.0.0.1:{PORT}":
+            raise RuntimeError("Unsafe internal API address")
+
+        credentials = f"{username}:{password}"
+        encoded = base64.b64encode(
+            credentials.encode()
+        ).decode()
+
+        headers["Authorization"] = f"Basic {encoded}"
+
+    request = Request(BASE + path, headers=headers)
+
+    with urlopen(request, timeout=10) as response:
         return json.load(response)
 
 def archive_once():
