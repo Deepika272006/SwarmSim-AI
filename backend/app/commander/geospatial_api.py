@@ -113,3 +113,11 @@ app.include_router(_media_router)
 # SWARMSIM CESIUM CONFIGURATION
 from backend.app.configuration.router import router as _config_router
 app.include_router(_config_router)
+
+
+# SWARMSIM CLOUD SECURITY
+from backend.app.commander.cloud_security import (
+    CloudSecurityMiddleware
+)
+
+app.add_middleware(CloudSecurityMiddleware)
