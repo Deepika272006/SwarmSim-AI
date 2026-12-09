@@ -1,0 +1,108 @@
+{
+  "drone_count": 10,
+  "positions": [
+    {
+      "drone_id": 1,
+      "instance": 0,
+      "north": 8.5,
+      "east": 2.5,
+      "gazebo_x": 2.5,
+      "gazebo_y": 8.5,
+      "gazebo_z": 0,
+      "pose": "2.5,8.5,0"
+    },
+    {
+      "drone_id": 2,
+      "instance": 1,
+      "north": -0.5,
+      "east": 2.5,
+      "gazebo_x": 2.5,
+      "gazebo_y": -0.5,
+      "gazebo_z": 0,
+      "pose": "2.5,-0.5,0"
+    },
+    {
+      "drone_id": 3,
+      "instance": 2,
+      "north": -6.5,
+      "east": 9.5,
+      "gazebo_x": 9.5,
+      "gazebo_y": -6.5,
+      "gazebo_z": 0,
+      "pose": "9.5,-6.5,0"
+    },
+    {
+      "drone_id": 4,
+      "instance": 3,
+      "north": 20.5,
+      "east": 2.5,
+      "gazebo_x": 2.5,
+      "gazebo_y": 20.5,
+      "gazebo_z": 0,
+      "pose": "2.5,20.5,0"
+    },
+    {
+      "drone_id": 5,
+      "instance": 4,
+      "north": 14.5,
+      "east": 9.5,
+      "gazebo_x": 9.5,
+      "gazebo_y": 14.5,
+      "gazebo_z": 0,
+      "pose": "9.5,14.5,0"
+    },
+    {
+      "drone_id": 6,
+      "instance": 5,
+      "north": 20.5,
+      "east": 17.5,
+      "gazebo_x": 17.5,
+      "gazebo_y": 20.5,
+      "gazebo_z": 0,
+      "pose": "17.5,20.5,0"
+    },
+    {
+      "drone_id": 7,
+      "instance": 6,
+      "north": 4.5,
+      "east": 24.5,
+      "gazebo_x": 24.5,
+      "gazebo_y": 4.5,
+      "gazebo_z": 0,
+      "pose": "24.5,4.5,0"
+    },
+    {
+      "drone_id": 8,
+      "instance": 7,
+      "north": 5.5,
+      "east": 11.5,
+      "gazebo_x": 11.5,
+      "gazebo_y": 5.5,
+      "gazebo_z": 0,
+      "pose": "11.5,5.5,0"
+    },
+    {
+      "drone_id": 9,
+      "instance": 8,
+      "north": -1.5,
+      "east": 17.5,
+      "gazebo_x": 17.5,
+      "gazebo_y": -1.5,
+      "gazebo_z": 0,
+      "pose": "17.5,-1.5,0"
+    },
+    {
+      "drone_id": 10,
+      "instance": 9,
+      "north": 11.5,
+      "east": 18.5,
+      "gazebo_x": 18.5,
+      "gazebo_y": 11.5,
+      "gazebo_z": 0,
+      "pose": "18.5,11.5,0"
+    }
+  ],
+  "validated_pairs": 45,
+  "minimum_separation_m": 9.0,
+  "status": "SPAWN_GEOMETRY_VERIFIED"
+}

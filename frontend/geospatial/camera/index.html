@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SwarmSim AI | Camera Intelligence</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    background:#F8F9F7;
+    color:#233D3B;
+    font-family:Arial,sans-serif;
+}
+header{
+    background:white;
+    padding:20px 5%;
+    border-bottom:1px solid #DCE4E0;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+header h2{margin:0}
+header span{color:#FF5722}
+a{color:#233D3B;text-decoration:none}
+main{max-width:1200px;margin:auto;padding:25px}
+.layout{
+    display:grid;
+    grid-template-columns:2fr 1fr;
+    gap:20px;
+}
+.panel{
+    background:white;
+    border:1px solid #DCE4E0;
+    border-radius:12px;
+    padding:20px;
+}
+canvas{
+    display:block;
+    width:100%;
+    background:#202827;
+    border-radius:8px;
+}
+button,select{
+    padding:12px;
+    border:1px solid #DCE4E0;
+    border-radius:6px;
+    background:white;
+    color:#233D3B;
+    font-size:14px;
+    margin:5px 0;
+    width:100%;
+}
+button{cursor:pointer}
+button.primary{
+    background:#FF5722;
+    color:white;
+    border:0;
+}
+button:disabled{opacity:.4;cursor:default}
+label{font-size:12px;font-weight:bold}
+small{color:#647773;line-height:1.6}
+#gallery{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+    gap:12px;
+}
+.capture{
+    border:1px solid #DCE4E0;
+    padding:10px;
+    border-radius:8px;
+}
+.capture img{width:100%;border-radius:5px}
+.capture p{font-size:12px}
+#status{
+    font-size:13px;
+    color:#647773;
+    margin:12px 0;
+}
+@media(max-width:800px){
+    .layout{grid-template-columns:1fr}
+}
+
+.camera-adjustments{
+    padding:15px;
+    background:#F4F6F2;
+    border-radius:8px;
+    margin:15px 0;
+}
+.camera-adjustments label{
+    display:flex;
+    justify-content:space-between;
+    margin:12px 0 5px;
+}
+.camera-adjustments input{
+    width:100%;
+    accent-color:#FF5722;
+}
+#recordStatus{
+    font-size:12px;
+    margin:8px 0;
+    color:#647773;
+}
+#recordVideo.recording{
+    background:#B91C1C;
+    color:white;
+}
+.capture video{
+    width:100%;
+    border-radius:6px;
+}
+
+.vision-panel{
+    margin:20px 0;
+    padding:15px;
+    background:#F4F6F2;
+    border:1px solid #DCE4E0;
+    border-radius:8px;
+}
+.vision-panel input{
+    accent-color:#FF5722;
+}
+.vision-count{
+    font-size:42px;
+    font-weight:bold;
+    color:#FF5722;
+    margin-top:15px;
+}
+#detectedObjects{
+    font-size:12px;
+    margin:12px 0;
+}
+.detection-item{
+    padding:10px;
+    border-left:3px solid #16A34A;
+    background:white;
+    margin:6px 0;
+    border-radius:4px;
+}
+#detectionHistory{
+    max-height:350px;
+    overflow:auto;
+}
+</style>
+
+<link rel="stylesheet" href="/geospatial/shared/swarmsim-design.css">
+<link rel="stylesheet" href="/geospatial/shared/operational-nav.css">
+<script src="/geospatial/shared/camera-history.js"></script>
+
+<link rel="stylesheet"
+ href="/geospatial/shared/media-storage.css">
+<script src="/geospatial/shared/media-storage.js"></script>
+<!-- SWARMSIM_PERMANENT_MEDIA -->
+</head>
+
+<body>
+<div id="ss-navigation"></div>
+<header>
+    <h2>SwarmSim <span>AI</span></h2>
+    <a href="/command-center">Back to Command Center</a>
+</header>
+
+<main>
+    <small>03 / VISUAL INTELLIGENCE</small>
+    <h1>Drone camera system</h1>
+
+    <div class="layout">
+        <section class="panel">
+            <canvas id="camera"></canvas>
+            <div id="status">Connecting to mission API...</div>
+            <small>
+                Synthetic RGB, survey and thermal cameras.
+                This is not real aerial photography.
+            </small>
+        </section>
+
+        <aside class="panel">
+            <h2>Camera controls</h2>
+        <button class="primary"
+        onclick="location.href='/geospatial/camera/geographic.html'">
+            Open geographical camera
+        </button>
+
+
+            <label>SELECT MISSION</label>
+            <select id="mission">
+                <option value="">Select a mission</option>
+            </select>
+
+            <label>SELECT DRONE</label>
+            <select id="drone">
+                <option value="">Waiting for drones</option>
+            </select>
+
+            <label>CAMERA TYPE</label>
+            <select id="cameraMode">
+                <option value="FPV">Forward RGB Camera</option>
+                <option value="SURVEY">Downward Survey Camera</option>
+<option value="THERMAL">Virtual Thermal Camera</option>
+
+            </select>
+
+
+            <div class="camera-adjustments">
+
+                <label>
+                    CAMERA ZOOM
+                    <span id="zoomValue">1.0x</span>
+                </label>
+
+                <input type="range" id="zoom"
+                    min="1" max="4" step="0.1"
+                    value="1">
+
+                <label>
+                    GIMBAL ROTATION
+                    <span id="yawValue">0°</span>
+                </label>
+
+                <input type="range" id="gimbalYaw"
+                    min="-180" max="180" step="5"
+                    value="0">
+
+                <label>
+                    CAMERA PITCH
+                    <span id="pitchValue">12°</span>
+                </label>
+
+                <input type="range" id="gimbalPitch"
+                    min="0" max="75" step="1"
+                    value="12">
+
+                <button id="resetCamera">
+                    Reset camera controls
+                </button>
+
+            </div>
+
+            <button id="recordVideo" disabled>
+                Start video recording
+            </button>
+
+            <div id="recordStatus">
+                Recording ready
+            </div>
+
+            <button class="primary" id="capture" disabled>
+                Capture image
+            </button>
+
+            <button id="fullscreen">
+                Fullscreen camera
+            </button>
+
+            <button id="refresh">
+                Refresh missions
+            </button>
+
+
+    <div class="vision-panel">
+        <h3>Visual intelligence</h3>
+
+        <label>
+            <input type="checkbox" id="enableDetection">
+            Enable object detection
+        </label>
+
+        <div class="vision-count" id="detectionCount">0</div>
+        <small>Candidate regions in current frame</small>
+
+        <div id="detectedObjects">
+            Detection disabled
+        </div>
+
+        <button id="exportDetections">
+            Export detection report
+        </button>
+
+        <button id="clearDetections">
+            Clear detection history
+        </button>
+
+        <small>
+            Pixel-based synthetic multi-object detection.
+            Not a trained neural-network detector.
+        </small>
+    </div>
+
+    <h3>Camera specifications</h3>
+            <p>Resolution: 640 × 480</p>
+            <p>Horizontal FOV: 60°</p>
+            <p>Active streams: 1</p>
+            <p>Source: Simulation telemetry</p>
+        </aside>
+    </div>
+
+    <section class="panel" style="margin-top:20px">
+        <h2>Mission capture gallery</h2>
+        <div id="gallery"></div>
+
+        <h2>Visual detection history</h2>
+        <div id="detectionHistory">
+            No observations recorded.
+        </div>
+    </section>
+</main>
+
+<script src="/geospatial/camera/virtual_camera.js"></script>
+<script src="/geospatial/perception/detector.js"></script>
+<script src="/geospatial/perception/targets.js"></script>
+<script src="/geospatial/perception/mission_camera.js"></script>
+<script src="/geospatial/perception/multi_detector.js"></script>
+
+
+<script>
+const $ = id => document.getElementById(id);
+const camera = new VirtualDroneCamera($("camera"));
+const vision = new SwarmVision();
+
+function updateVision(){
+    const detections=vision.analyse(
+        $("camera"),
+        camera.metadata
+    );
+
+    $("detectionCount").textContent=
+        detections.length;
+
+    const container=$("detectedObjects");
+    container.replaceChildren();
+
+    if(!vision.enabled){
+        container.textContent="Detection disabled";
+    }else if(!detections.length){
+        container.textContent=
+            "No supported objects detected";
+    }
+
+    detections.forEach((d,i)=>{
+        const item=document.createElement("div");
+        item.className="detection-item";
+        item.textContent=
+            `${i+1}. ${d.label} | `+
+            `${d.width} × ${d.height} px`;
+
+        container.appendChild(item);
+    });
+
+    const history=$("detectionHistory");
+    history.replaceChildren();
+
+    if(!vision.history.length){
+        history.textContent="No observations recorded.";
+    }
+
+    for(const event of vision.history.slice(0,20)){
+        const item=document.createElement("div");
+        item.className="detection-item";
+
+        item.textContent=
+            `${event.drone_id} | `+
+            `${event.detections.length} candidate regions | `+
+            new Date(event.timestamp).toLocaleTimeString();
+
+        history.appendChild(item);
+    }
+}
+
+let latest = null;
+let busy = false;
+let captureCount = 0;
+
+camera.render(null);
+
+async function api(path) {
+    const response = await fetch(path,{cache:"no-store"});
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+    }
+    return response.json();
+}
+
+async function loadMissions() {
+    try {
+        const data = await SwarmCameraAPI.get("/api/missions");
+
+        const missions = Array.isArray(data)
+            ? data
+            : data.missions;
+
+        if (!Array.isArray(missions)) {
+            throw new Error("Unsupported mission list format");
+        }
+
+        const previous = $("mission").value;
+
+        $("mission").replaceChildren(
+            new Option("Select a mission","")
+        );
+
+        for (const m of missions) {
+            const id = m.mission_id
+                || m.id
+                || m.plan?.configuration?.mission_id
+                || m.configuration?.mission_id;
+
+            if (!id) continue;
+
+            $("mission").add(new Option(
+                `${id} — ${m.status || "UNKNOWN"}`,
+                id
+            ));
+        }
+
+        if ([...$("mission").options]
+            .some(o => o.value === previous)) {
+            $("mission").value = previous;
+        }
+
+        $("status").textContent =
+            "Select an existing mission.";
+    } catch (error) {
+        $("status").textContent =
+            `Mission API: ${error.message}`;
+    }
+}
+
+function invalidate(message) {
+    latest = null;
+    camera.render(null);
+    updateVision();
+    $("capture").disabled = true;
+    $("status").textContent = message;
+}
+
+async function poll() {
+    if (busy) return;
+
+    const missionId = $("mission").value;
+
+    if (!missionId) {
+        invalidate("Select a mission.");
+        return;
+    }
+
+    busy = true;
+
+    try {
+        const result = await SwarmCameraAPI.get(`/api/missions/${encodeURIComponent(missionId)}`
+        );
+
+        if ($("mission").value !== missionId) return;
+
+        const telemetry = result.telemetry;
+        const drones = Array.isArray(telemetry?.drones)
+            ? telemetry.drones.map(d => ({
+                ...d,
+                id: d.drone_id ?? d.id
+            })).filter(d => d.id != null)
+            : [];
+
+        if (!Array.isArray(drones) || !drones.length) {
+            invalidate("Waiting for drone telemetry.");
+            return;
+        }
+
+        const selected = $("drone").value;
+
+        $("drone").replaceChildren();
+
+        for (const drone of drones) {
+            $("drone").add(new Option(
+                `D${String(drone.id).replace(/^D/,"").padStart(2,"0")}`,
+                String(drone.id)
+            ));
+        }
+
+        if (drones.some(d => String(d.id) === selected)) {
+            $("drone").value = selected;
+        }
+
+        const drone = drones.find(
+            d => String(d.id) === $("drone").value
+        );
+
+        if (!drone || drone.failed || drone.isolated
+            || drone.connected === false) {
+            invalidate("Selected drone camera unavailable.");
+            return;
+        }
+
+        latest = result;
+
+        camera.render(
+            drone,
+            telemetry.environment || {},
+            missionId
+        );
+
+        updateVision();
+        $("capture").disabled = !camera.metadata;
+
+        $("status").textContent =
+            `${result.status} | Drone ${drone.id} | ` +
+            "Latest available simulation snapshot";
+
+    } catch (error) {
+        invalidate(`Telemetry error: ${error.message}`);
+    } finally {
+        busy = false;
+    }
+}
+
+function download(url,name) {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.click();
+}
+
+$("capture").onclick = () => {
+    if (!camera.metadata) return;
+
+    const frame = camera.capture();
+
+    frame.metadata.detections =
+        vision.detections.map(d=>({...d}));
+    const m = frame.metadata;
+
+    // SWARMSIM_PERMANENT_MEDIA
+    fetch(frame.image)
+        .then(response => response.blob())
+        .then(blob => SwarmMedia.persist(
+            blob,
+            {
+                mission_id: m.mission_id,
+                drone_id: m.drone_id,
+                camera_type: "synthetic",
+                duration: 0
+            },
+            "recordStatus"
+        ))
+        .catch(error => {
+            $("recordStatus").textContent =
+                "Permanent save failed: " + error.message;
+        });
+
+    const name =
+        `${m.mission_id}_${m.drone_id}_${Date.now()}`;
+
+    const card = document.createElement("div");
+    card.className = "capture";
+
+    const image = document.createElement("img");
+    image.src = frame.image;
+
+    const info = document.createElement("p");
+    info.textContent =
+        `${m.drone_id} | ${m.altitude.toFixed(2)} m | ` +
+        m.timestamp;
+
+    const save = document.createElement("button");
+    save.textContent = "Save PNG";
+    save.onclick = () => download(
+        frame.image,`${name}.png`
+    );
+
+    const metadata = document.createElement("button");
+    metadata.textContent = "Save metadata";
+    metadata.onclick = () => {
+        const blob = new Blob(
+            [JSON.stringify(m,null,2)],
+            {type:"application/json"}
+        );
+        const url = URL.createObjectURL(blob);
+        download(url,`${name}.json`);
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
+    };
+
+    card.append(image,info,save,metadata);
+    $("gallery").prepend(card);
+
+    captureCount++;
+
+    // Limit browser memory usage.
+    while ($("gallery").children.length > 30) {
+        const last=$("gallery").lastElementChild;
+        if(last.dataset.videoUrl){
+            URL.revokeObjectURL(last.dataset.videoUrl);
+        }
+        last.remove();
+    }
+};
+
+$("fullscreen").onclick = async () => {
+    try {
+        await $("camera").requestFullscreen();
+    } catch (error) {
+        $("status").textContent = error.message;
+    }
+};
+
+$("cameraMode").onchange = () => {
+    camera.setMode($("cameraMode").value);
+    invalidate("Switching camera mode...");
+    poll();
+};
+
+$("refresh").onclick = loadMissions;
+
+$("mission").onchange = () => {
+    invalidate("Loading mission...");
+    poll();
+};
+
+$("drone").onchange = () => {
+    invalidate("Switching camera...");
+    poll();
+};
+
+
+let recorder = null;
+let recordingStream = null;
+let recordingChunks = [];
+let recordingStart = null;
+let recordingTimer = null;
+let recordingLimit = null;
+let recordingContext = null;
+let recordingBytes = 0;
+
+function redrawCamera(){
+    if(!latest?.telemetry)return;
+
+    const telemetry=latest.telemetry;
+
+    const drone=telemetry.drones.find(
+        d=>String(d.drone_id??d.id)===$("drone").value
+    );
+
+    if(!drone||drone.failed||drone.isolated
+        ||drone.connected===false)return;
+
+    camera.render(
+        drone,
+        telemetry.environment||{},
+        $("mission").value
+    );
+
+    updateVision();
+}
+
+$("zoom").oninput=()=>{
+    camera.zoom=Number($("zoom").value);
+    $("zoomValue").textContent=
+        camera.zoom.toFixed(1)+"x";
+    redrawCamera();
+};
+
+$("gimbalYaw").oninput=()=>{
+    camera.gimbalYaw=Number($("gimbalYaw").value);
+    $("yawValue").textContent=camera.gimbalYaw+"°";
+    redrawCamera();
+};
+
+$("gimbalPitch").oninput=()=>{
+    camera.gimbalPitch=Number($("gimbalPitch").value);
+    $("pitchValue").textContent=camera.gimbalPitch+"°";
+    redrawCamera();
+};
+
+$("resetCamera").onclick=()=>{
+    $("zoom").value=1;
+    $("gimbalYaw").value=0;
+    $("gimbalPitch").value=12;
+
+    $("zoom").oninput();
+    $("gimbalYaw").oninput();
+    $("gimbalPitch").oninput();
+};
+
+function stopRecording(){
+    if(recorder?.state==="recording"){
+        recorder.stop();
+    }
+}
+
+function cleanupRecording(){
+    clearInterval(recordingTimer);
+    clearTimeout(recordingLimit);
+
+    recordingStream?.getTracks().forEach(
+        track=>track.stop()
+    );
+
+    recordingStream=null;
+    $("recordVideo").classList.remove("recording");
+    $("recordVideo").textContent="Start video recording";
+
+    $("mission").disabled=false;
+    $("drone").disabled=false;
+    $("cameraMode").disabled=false;
+    $("refresh").disabled=false;
+}
+
+$("recordVideo").onclick=()=>{
+    if(recorder?.state==="recording"){
+        stopRecording();
+        return;
+    }
+
+    if(!camera.metadata)return;
+
+    if(!window.MediaRecorder
+        ||!$("camera").captureStream){
+
+        $("recordStatus").textContent=
+            "Video recording is unsupported in this browser.";
+        return;
+    }
+
+    try{
+        recordingChunks=[];
+        recordingBytes=0;
+
+        recordingContext={
+            ...camera.metadata,
+            recording_started_at:new Date().toISOString()
+        };
+
+        recordingStream=$("camera").captureStream(10);
+
+        const formats=[
+            "video/webm;codecs=vp9",
+            "video/webm;codecs=vp8",
+            "video/webm"
+        ];
+
+        const mimeType=formats.find(
+            type=>MediaRecorder.isTypeSupported(type)
+        );
+
+        if(!mimeType){
+            throw new Error("WebM recording unsupported");
+        }
+
+        recorder=new MediaRecorder(recordingStream,{
+            mimeType,
+            videoBitsPerSecond:1500000
+        });
+
+        recorder.ondataavailable=event=>{
+            if(event.data.size){
+                recordingChunks.push(event.data);
+                recordingBytes+=event.data.size;
+
+                if(recordingBytes>50*1024*1024){
+                    stopRecording();
+                }
+            }
+        };
+
+        recorder.onerror=()=>{
+            cleanupRecording();
+            $("recordStatus").textContent=
+                "Recording failed.";
+        };
+
+        recorder.onstop=()=>{
+            const blob=new Blob(recordingChunks,{
+                type:recorder.mimeType
+            });
+
+            const context=recordingContext;
+
+            const permanentDuration = Math.round(
+                (Date.now() - recordingStart) / 1000
+            );
+
+            cleanupRecording();
+
+            if(!blob.size){
+                $("recordStatus").textContent=
+                    "No video frames recorded.";
+                return;
+            }
+
+            const url=URL.createObjectURL(blob);
+
+            const card=document.createElement("div");
+            card.className="capture";
+            card.dataset.videoUrl=url;
+
+            const video=document.createElement("video");
+            video.src=url;
+            video.controls=true;
+            video.preload="metadata";
+
+            const name=
+                `${context.mission_id}_${context.drone_id}_${Date.now()}`;
+
+            const info=document.createElement("p");
+            info.textContent=
+                `${context.drone_id} | ${context.camera_type} | `+
+                `${(blob.size/1024/1024).toFixed(2)} MB`;
+
+            const save=document.createElement("button");
+            save.textContent="Save WebM video";
+            save.onclick=()=>download(url,name+".webm");
+
+            const remove=document.createElement("button");
+            remove.textContent="Remove video";
+            remove.onclick=()=>{
+                video.pause();
+                URL.revokeObjectURL(url);
+                card.remove();
+            };
+
+            card.append(video,info,save,remove);
+            $("gallery").prepend(card);
+
+            const videos=$("gallery").querySelectorAll(
+                "[data-video-url]"
+            );
+
+            if(videos.length>5){
+                const last=videos[videos.length-1];
+                URL.revokeObjectURL(last.dataset.videoUrl);
+                last.remove();
+            }
+
+            recordingChunks=[];
+
+            $("recordStatus").textContent=
+                "Recording complete. Video added to gallery.";
+
+            SwarmMedia.persist(
+                blob,
+                {
+                    mission_id: context.mission_id,
+                    drone_id: context.drone_id,
+                    camera_type: "synthetic",
+                    duration: permanentDuration
+                },
+                "recordStatus"
+            );
+        };
+
+        recorder.start(1000);
+        recordingStart=Date.now();
+
+        $("mission").disabled=true;
+        $("drone").disabled=true;
+        $("cameraMode").disabled=true;
+        $("refresh").disabled=true;
+
+        $("recordVideo").classList.add("recording");
+        $("recordVideo").textContent="Stop recording";
+
+        recordingTimer=setInterval(()=>{
+            const elapsed=Math.floor(
+                (Date.now()-recordingStart)/1000
+            );
+
+            $("recordStatus").textContent=
+                `REC • ${elapsed} seconds`;
+        },250);
+
+        recordingLimit=setTimeout(
+            stopRecording,120000
+        );
+
+    }catch(error){
+        cleanupRecording();
+
+        $("recordStatus").textContent=
+            error.message;
+    }
+};
+
+setInterval(()=>{
+    const recording=recorder?.state==="recording";
+
+    $("recordVideo").disabled=
+        !recording&&!camera.metadata;
+
+    if(recording&&!camera.metadata){
+        stopRecording();
+    }
+},250);
+
+document.addEventListener("visibilitychange",()=>{
+    if(document.hidden)stopRecording();
+});
+
+window.addEventListener("pagehide",()=>{
+    stopRecording();
+
+    $("gallery").querySelectorAll(
+        "[data-video-url]"
+    ).forEach(card=>{
+        URL.revokeObjectURL(card.dataset.videoUrl);
+    });
+});
+
+$("enableDetection").onchange=()=>{
+    vision.enabled=$("enableDetection").checked;
+    redrawCamera();
+    if(!camera.metadata)updateVision();
+};
+
+$("exportDetections").onclick=()=>{
+    const report={
+        project:"SwarmSim AI",
+        detector:"RGB_CONNECTED_COMPONENTS",
+        generated_at:new Date().toISOString(),
+        observation_count:vision.history.length,
+        observations:vision.history,
+        limitations:[
+            "Synthetic RGB imagery",
+            "Candidate regions are not unique physical objects",
+            "No calibrated neural-network confidence",
+            "Coordinates describe observing drone, not detected target"
+        ]
+    };
+
+    const blob=new Blob(
+        [JSON.stringify(report,null,2)],
+        {type:"application/json"}
+    );
+
+    const url=URL.createObjectURL(blob);
+
+    download(
+        url,
+        "SwarmSim_Detection_Report_"+Date.now()+".json"
+    );
+
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+
+$("clearDetections").onclick=()=>{
+    vision.history=[];
+    vision.lastScan=Date.now();
+    redrawCamera();
+    if(!camera.metadata)updateVision();
+};
+
+loadMissions();
+
+setInterval(()=>{
+    if (!document.hidden) poll();
+},500);
+</script>
+<link rel="stylesheet" href="/geospatial/shared/operations-theme.css?v=3">
+<script src="/geospatial/shared/swarmsim-nav.js"></script>
+
+<style id="camera-final-contrast">
+
+body aside div:has(> h2),
+body aside div:has(> h3),
+body aside section,
+body aside [style*="background"] {
+    background-color: #1D2747 !important;
+    color: #F5F7FF !important;
+    border-color: #34415F !important;
+}
+
+body aside h2,
+body aside h3,
+body aside h4 {
+    color: #F5F7FF !important;
+}
+
+body aside p,
+body aside small,
+body aside label {
+    color: #B8C4DF !important;
+}
+
+body aside input[type="checkbox"] {
+    accent-color: #FFD229 !important;
+    color-scheme: dark;
+}
+
+body aside [style*="#FF5722"],
+body aside [style*="#ff5722"] {
+    color: #FFD229 !important;
+}
+
+body aside button {
+    background: #252F50 !important;
+    color: #F5F7FF !important;
+    border: 1px solid #465579 !important;
+}
+
+body aside button:hover {
+    border-color: #FFD229 !important;
+}
+
+</style>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    SwarmMedia.mount("synthetic");
+});
+</script>
+</body>
+</html>

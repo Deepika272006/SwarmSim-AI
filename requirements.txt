@@ -1,0 +1,16 @@
+aiosqlite==0.22.1
+fastapi==0.165.2
+uvicorn==0.55.0
+pydantic==2.14.4
+numpy==2.5.5
+scipy==1.18.1
+networkx==3.7
+matplotlib==3.11.2
+pillow==13.0.0
+python-dotenv==1.2.4
+PyYAML==6.0.4
+rich==15.0.0
+mavsdk==3.17.4
+pymavlink==2.4.50
+websockets==17.4
+dpkt==1.9.8

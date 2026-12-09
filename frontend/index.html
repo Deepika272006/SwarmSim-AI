@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwarmSim AI | Command Centre</title>
+
+<style>
+:root{
+  --bg:#07111e;
+  --panel:#101e30;
+  --border:#26394e;
+  --cyan:#38bdf8;
+  --green:#34d399;
+  --red:#fb7185;
+  --muted:#94a3b8;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);
+  color:#e2e8f0;
+  font-family:Segoe UI,Arial,sans-serif;
+}
+header{
+  padding:20px 28px;
+  border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;
+  align-items:center;
+}
+h1{margin:0;color:var(--cyan);letter-spacing:2px}
+h2{font-size:15px;letter-spacing:1px;margin:0 0 15px}
+small{color:var(--muted)}
+main{padding:20px;max-width:1800px;margin:auto}
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:12px;padding:18px;
+}
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;margin-bottom:16px;
+}
+.metric strong{
+  display:block;font-size:25px;
+  color:var(--cyan);margin-top:10px;
+}
+.layout{
+  display:grid;grid-template-columns:2fr 1fr;
+  gap:16px;
+}
+canvas{
+  width:100%;height:580px;
+  background:#081522;border-radius:8px;
+  cursor:grab;touch-action:none;
+}
+textarea{
+  width:100%;height:115px;
+  resize:vertical;background:#081522;
+  border:1px solid var(--border);
+  color:white;padding:12px;border-radius:8px;
+  font:inherit;
+}
+button{
+  border:0;border-radius:7px;
+  padding:11px 15px;font-weight:600;
+  cursor:pointer;background:#0284c7;
+  color:white;margin:6px 4px 6px 0;
+}
+button:disabled{opacity:.35;cursor:not-allowed}
+.launch{background:#047857}
+.reject{background:#9f1239}
+pre{
+  white-space:pre-wrap;overflow-wrap:anywhere;
+  font-size:12px;color:#b6d7ed;
+}
+.drone-grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:10px;
+}
+.drone{
+  border:1px solid var(--border);
+  border-radius:8px;padding:12px;
+  background:#0b1828;
+}
+.battery{
+  height:6px;background:#26394e;
+  border-radius:5px;overflow:hidden;margin:8px 0;
+}
+.battery span{
+  display:block;height:100%;background:var(--green);
+}
+.bottom{margin-top:16px}
+#events{
+  max-height:220px;overflow:auto;
+  font-size:12px;line-height:1.9;
+}
+.online{color:var(--green)}
+label{display:block;font-size:13px;margin:10px 0}
+#message{color:#fbbf24;font-size:13px}
+@media(max-width:950px){
+  .layout{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .drone-grid{grid-template-columns:repeat(2,1fr)}
+}
+
+canvas:fullscreen{
+  width:100vw;
+  height:100vh;
+  background:#081522;
+}
+
+#coverage{
+  color:#34d399;
+  font-weight:bold;
+}
+
+.drone:hover{
+  border-color:#38bdf8;
+  background:#14283c;
+}
+
+.panel{
+  box-shadow:0 5px 20px rgba(0,0,0,.15);
+}
+
+.analytics-grid,.result-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  gap:12px;
+}
+
+.analytics-card{
+  background:#0b1929;
+  border:1px solid #294157;
+  border-radius:12px;
+  padding:15px;
+}
+
+.analytics-label{
+  color:#94a3b8;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+}
+
+.analytics-value{
+  font-size:24px;
+  font-weight:700;
+  margin-top:9px;
+  overflow-wrap:anywhere;
+}
+
+.analytics-charts{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:14px;
+  margin:18px 0;
+}
+
+.analytics-charts canvas{
+  display:block;
+  width:100%;
+  height:180px;
+}
+
+.intelligence-event{
+  border-left:3px solid #38bdf8;
+  background:#102237;
+  border-radius:6px;
+  padding:12px;
+  margin:9px 0;
+  line-height:1.7;
+  font-size:13px;
+}
+
+.analytics-card h3{
+  color:#cbd5e1;
+  font-size:13px;
+  margin:0 0 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>SWARMSIM AI</h1>
+    <small>Resilient Autonomous Swarm Intelligence</small>
+  </div>
+  <div id="connection">CONNECTING</div>
+</header>
+
+<main>
+
+<div class="metrics">
+  <div class="panel metric">
+    <small>MISSION STATUS</small>
+    <strong id="status">READY</strong>
+  </div>
+  <div class="panel metric">
+    <small>HEALTHY DRONES</small>
+    <strong id="healthy">--</strong>
+  </div>
+  <div class="panel metric">
+    <small>MISSION PHASE</small>
+    <strong id="phase">IDLE</strong>
+  </div>
+  <div class="panel metric">
+    <small>SIMULATION TIME</small>
+    <strong id="clock">0.0 s</strong>
+  </div>
+</div>
+
+<div class="layout">
+
+<section class="panel">
+  <h2>LIVE SWARM VISUALIZATION</h2>
+
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+
+    <button id="followCamera">Camera: Follow</button>
+    <button id="toggleMap">Map: ON</button>
+    <button id="toggleTrails">Trails: ON</button>
+    <button id="viewMode">Top View</button>
+    <button id="fullscreen">Fullscreen</button>
+
+  </div>
+
+  <canvas id="world"></canvas>
+
+  <div style="display:flex;gap:18px;margin:12px 0;
+              font-size:12px;flex-wrap:wrap">
+
+    <span style="color:#34d399">■ Observed area</span>
+    <span style="color:#fb7185">■ Occupied cells</span>
+    <span style="color:#f59e0b">■ Known obstacles</span>
+
+    <span style="color:#facc15">■ Uncertain cells</span>
+    <span id="coverage">Coverage: --</span>
+
+  </div>
+
+  <small>
+    Drag to rotate | Scroll to zoom |
+    Cyan: healthy | Red: failed |
+    Dashed lines: estimated proximity links
+  </small>
+</section>
+
+<section class="panel">
+  <h2>NATURAL-LANGUAGE COMMANDER</h2>
+
+  <textarea id="command">Explore a disaster zone using 10 drones at altitude 10 metres with separation 5 metres for 3 cycles.</textarea>
+
+  <button id="generate">Generate mission plan</button>
+
+  <pre id="plan">Enter a mission instruction.</pre>
+
+  <label>
+    <input type="checkbox" id="recovery">
+    Pre-authorize verified failure recovery
+  </label>
+
+  <label>
+    <input type="checkbox" id="relay">
+    Pre-authorize safe network healing
+  </label>
+
+  <button class="launch" id="launch" disabled>
+    Approve & Launch
+  </button>
+
+  <button class="reject" id="reject" disabled>
+    Reject
+  </button>
+
+  <hr style="border:0;border-top:1px solid #26394e">
+
+  <h2>SELF-HEALING DEMONSTRATION</h2>
+
+  <small>Simulate a drone failure during exploration.</small>
+
+  <select id="failureDrone"
+    style="background:#081522;color:white;padding:10px;
+    border:1px solid #26394e;border-radius:7px">
+
+    <option value="1">Drone 01</option>
+    <option value="2">Drone 02</option>
+    <option value="3">Drone 03</option>
+    <option value="4">Drone 04</option>
+    <option value="5">Drone 05</option>
+    <option value="6" selected>Drone 06</option>
+    <option value="7">Drone 07</option>
+    <option value="8">Drone 08</option>
+    <option value="9">Drone 09</option>
+    <option value="10">Drone 10</option>
+
+  </select>
+
+  <button class="reject" id="inject" disabled>
+    Simulate Drone Failure
+  </button>
+
+  <p id="message"></p>
+</section>
+
+</div>
+
+<section class="panel bottom">
+    <h2>SWARM INTELLIGENCE ANALYTICS</h2>
+
+    <div id="analytics" class="analytics-grid"></div>
+
+    <div class="analytics-charts">
+      <div class="analytics-card">
+        <h3>Collective Map Coverage (%)</h3>
+        <canvas id="coverageChart"></canvas>
+      </div>
+
+      <div class="analytics-card">
+        <h3>Healthy Swarm Battery (%)</h3>
+        <canvas id="batteryChart"></canvas>
+      </div>
+    </div>
+
+    <h3>Self-Healing Intelligence</h3>
+    <div id="recoveryAnalytics"></div>
+
+    <h3>Communication Network Healing</h3>
+    <div id="networkAnalytics"></div>
+
+</section>
+
+<section class="panel bottom">
+  <h2>DRONE TELEMETRY</h2>
+  <div id="drones" class="drone-grid">
+    <small>Waiting for mission telemetry...</small>
+  </div>
+</section>
+
+<div class="layout bottom">
+  <section class="panel">
+    <h2>MISSION REPORT</h2>
+    <div id="report" class="result-grid">
+        Waiting for mission completion.
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>MISSION EVENT TIMELINE</h2>
+    <div id="events"></div>
+  </section>
+</div>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let missionId = null;
+let drones = [];
+let environment = {};
+let trails = {};
+let recoveryCount = 0;
+let healingCount = 0;
+let followCamera = true;
+let showMap = true;
+let showTrails = true;
+let polling = null;
+let lastState = "";
+let busy = false;
+let angle = -0.65;
+let zoom = 1.5;
+let topView = false;
+let dragging = false;
+let lastX = 0;
+
+function log(message){
+  const row = document.createElement("div");
+  row.textContent =
+    new Date().toLocaleTimeString() + " | " + message;
+  $("events").prepend(row);
+}
+
+async function api(path, data){
+  const options = data === undefined ? {} : {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(data)
+  };
+
+  const response = await fetch(path,options);
+  const result = await response.json();
+
+  if(!response.ok){
+    throw new Error(
+      typeof result.detail === "string"
+      ? result.detail
+      : JSON.stringify(result.detail)
+    );
+  }
+
+  return result;
+}
+
+function controls(pending,running){
+  $("generate").disabled = running;
+  $("launch").disabled = !pending || running;
+  $("reject").disabled = !pending || running;
+}
+
+$("generate").onclick = async () => {
+  controls(false,true);
+  $("message").textContent = "";
+
+  try{
+    const plan = await api("/api/plan",{
+      command:$("command").value
+    });
+
+    missionId = plan.configuration.mission_id;
+
+    $("plan").textContent = JSON.stringify({
+      mission:plan.mission_type,
+      objective:plan.objective,
+      ...plan.configuration,
+      status:plan.status
+    },null,2);
+
+    $("status").textContent = "REVIEW";
+    $("report").textContent = "Awaiting execution.";
+    log("Mission generated: "+missionId);
+    controls(true,false);
+
+  }catch(error){
+    $("message").textContent = error.message;
+    controls(false,false);
+  }
+};
+
+$("launch").onclick = async () => {
+  controls(false,true);
+  $("message").textContent = "";
+
+  try{
+    await api("/api/missions/"+missionId+"/approve",{
+      approved:true,
+      approve_recovery:$("recovery").checked,
+      approve_relay:$("relay").checked
+    });
+
+    $("status").textContent = "STARTING";
+    log("Mission approved and launched");
+
+    failureQueued = false;
+    observedFailures.clear();
+    trails = {};
+    environment = {};
+    drones = [];
+    recoveryCount = 0;
+    healingCount = 0;
+    lastState = "";
+    clearInterval(polling);
+    polling = setInterval(update,500);
+    update();
+
+  }catch(error){
+    $("message").textContent = error.message;
+    controls(true,false);
+  }
+};
+
+$("reject").onclick = async () => {
+  controls(false,true);
+
+  try{
+    await api("/api/missions/"+missionId+"/approve",{
+      approved:false
+    });
+
+    $("status").textContent = "REJECTED";
+    log("Mission rejected");
+    controls(false,false);
+
+  }catch(error){
+    $("message").textContent = error.message;
+    controls(true,false);
+  }
+};
+
+let failureQueued = false;
+let observedFailures = new Set();
+
+$("inject").onclick = async () => {
+
+  $("inject").disabled = true;
+
+  try{
+
+    const drone = $("failureDrone").value;
+
+    await api(
+      "/api/missions/"+missionId+"/fail/"+drone,
+      {}
+    );
+
+    failureQueued = true;
+
+    log("Simulated failure queued for D"+drone);
+
+  }catch(error){
+
+    $("message").textContent = error.message;
+
+  }
+};
+
+async function update(){
+  if(!missionId || busy)return;
+  busy = true;
+
+  try{
+    const result = await api("/api/missions/"+missionId);
+    const t = result.telemetry;
+
+    $("status").textContent = result.status;
+
+    if(t){
+      drones = t.drones || [];
+      environment = t.environment || {};
+
+      $("coverage").textContent =
+        "Observed cells: "+
+        (environment.observed_cell_count || 0)+
+        " | Coverage: "+
+        (environment.coverage_percent || 0)+"%";
+
+      for(const d of drones){
+
+        const trail = trails[d.drone_id] ||= [];
+        const last = trail[trail.length-1];
+
+        if(!last || Math.hypot(
+          d.north-last.north,
+          d.east-last.east,
+          d.altitude-last.altitude
+        ) > .2){
+
+          trail.push({
+            north:d.north,
+            east:d.east,
+            altitude:d.altitude
+          });
+
+          if(trail.length > 500)trail.shift();
+        }
+      }
+
+      const recoveries = t.recovery_history || [];
+
+      while(recoveryCount < recoveries.length){
+
+        const r = recoveries[recoveryCount++];
+
+        log("RECOVERY: "+
+          (r.approved ? "APPROVED" : "NOT APPROVED")+
+          " | Isolated: "+r.failed_drones.join(", "));
+
+        for(const a of (r.reassignments || [])){
+
+          log("Target "+a.target_key+
+            " | Replacement: "+
+            (a.to === null ? "Unavailable" : "D"+a.to));
+        }
+      }
+
+      const healing = t.network_healing || [];
+
+      while(healingCount < healing.length){
+
+        const h = healing[healingCount++];
+
+        log("NETWORK HEALING: "+
+          h.partitions_before.length+" to "+
+          h.partitions_after.length+" partitions");
+      }
+
+      $("inject").disabled = !(
+        result.status === "RUNNING" &&
+        t.phase === "EXPLORATION" &&
+        !failureQueued
+      );
+
+      for(const drone of drones){
+
+        if(drone.failed &&
+           !observedFailures.has(drone.drone_id)){
+
+          observedFailures.add(drone.drone_id);
+
+          log(
+            "FAILURE DETECTED: D"+
+            String(drone.drone_id).padStart(2,"0")
+          );
+        }
+      }
+
+      $("phase").textContent = t.phase;
+      $("clock").textContent =
+        Number(t.simulation_time).toFixed(1)+" s";
+
+      $("healthy").textContent =
+        drones.filter(d=>!d.failed).length+"/"+drones.length;
+
+      const state = result.status+" | "+t.phase+
+        " | Cycles: "+t.completed_cycle_records;
+
+      if(state !== lastState){
+        log(state);
+        lastState = state;
+      }
+
+      renderDrones();
+      renderAnalytics(t);
+    }
+
+    if(result.report){
+      const r = result.report;
+
+      renderFinalReport(r);
+    }
+
+    if(["COMPLETED","FAILED","ABORTED"].includes(result.status)){
+      $("inject").disabled = true;
+      clearInterval(polling);
+      controls(false,false);
+      log("Mission ended: "+result.status);
+    }
+
+    $("message").textContent = result.error || "";
+
+  }catch(error){
+    $("message").textContent = error.message;
+  }finally{
+    busy = false;
+  }
+}
+
+
+let analyticsMission = null;
+let analyticsHistory = [];
+
+function metric(container,label,value,color="#38bdf8"){
+
+  const card=document.createElement("div");
+  card.className="analytics-card";
+
+  const name=document.createElement("div");
+  name.className="analytics-label";
+  name.textContent=label;
+
+  const number=document.createElement("div");
+  number.className="analytics-value";
+  number.style.color=color;
+  number.textContent=value;
+
+  card.append(name,number);
+  container.append(card);
+}
+
+function eventCard(container,message,color){
+
+  const row=document.createElement("div");
+  row.className="intelligence-event";
+  row.style.borderLeftColor=color;
+  row.textContent=message;
+  container.append(row);
+}
+
+function graph(id,key,color){
+
+  const canvas=$(id);
+  const w=canvas.clientWidth;
+  const h=180;
+
+  if(!w)return;
+
+  const ratio=window.devicePixelRatio || 1;
+
+  canvas.width=w*ratio;
+  canvas.height=h*ratio;
+
+  const ctx=canvas.getContext("2d");
+  ctx.scale(ratio,ratio);
+
+  const left=42,right=w-15,top=12,bottom=h-25;
+
+  const maximum=key==="battery" ? 100 :
+    Math.min(100,Math.max(5,
+      Math.ceil(Math.max(0,
+        ...analyticsHistory.map(p=>p[key]))/5)*5
+    ));
+
+  ctx.font="10px Segoe UI";
+
+  for(let i=0;i<=4;i++){
+
+    const y=bottom-(bottom-top)*i/4;
+
+    ctx.strokeStyle="#294157";
+    ctx.beginPath();
+    ctx.moveTo(left,y);
+    ctx.lineTo(right,y);
+    ctx.stroke();
+
+    ctx.fillStyle="#94a3b8";
+    ctx.fillText((maximum*i/4).toFixed(1),3,y+3);
+  }
+
+  if(!analyticsHistory.length)return;
+
+  const first=analyticsHistory[0].time;
+  const last=analyticsHistory.at(-1).time;
+  const duration=Math.max(1,last-first);
+
+  ctx.beginPath();
+
+  analyticsHistory.forEach((p,i)=>{
+
+    const x=left+(right-left)*(p.time-first)/duration;
+    const y=bottom-(bottom-top)*p[key]/maximum;
+
+    if(i===0)ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
+  });
+
+  ctx.strokeStyle=color;
+  ctx.lineWidth=2.5;
+  ctx.stroke();
+
+  ctx.fillStyle="#94a3b8";
+  ctx.fillText(first.toFixed(1)+"s",left,h-5);
+  ctx.textAlign="right";
+  ctx.fillText(last.toFixed(1)+"s",right,h-5);
+}
+
+function renderAnalytics(t){
+
+  if(analyticsMission!==t.mission_id){
+    analyticsMission=t.mission_id;
+    analyticsHistory=[];
+  }
+
+  const healthy=(t.drones || []).filter(d=>!d.failed);
+  const battery=healthy.length ?
+    healthy.reduce((sum,d)=>sum+d.battery,0)/healthy.length : 0;
+
+  const coverage=t.environment?.coverage_percent || 0;
+  const recoveries=t.recovery_history || [];
+  const healing=t.network_healing || [];
+
+  const point={
+    time:Number(t.simulation_time),
+    coverage:coverage,
+    battery:battery
+  };
+
+  if(!analyticsHistory.length ||
+     point.time>analyticsHistory.at(-1).time){
+
+    analyticsHistory.push(point);
+
+    if(analyticsHistory.length>600){
+      analyticsHistory.shift();
+    }
+  }
+
+  const panel=$("analytics");
+  panel.replaceChildren();
+
+  metric(panel,"Healthy drones",
+    healthy.length+"/"+t.drones.length,"#34d399");
+
+  metric(panel,"Observed cells",
+    (t.environment?.observed_cell_count || 0).toLocaleString());
+
+  metric(panel,"Map coverage",coverage.toFixed(2)+"%","#34d399");
+
+  metric(panel,"Average healthy battery",
+    battery.toFixed(1)+"%","#fbbf24");
+
+  metric(panel,"Approved recoveries",
+    recoveries.filter(r=>r.approved && r.verified).length);
+
+  metric(panel,"Network healing attempts",healing.length);
+
+  metric(panel,"Checkpoint revision",t.checkpoint_revision ?? "--");
+
+  metric(panel,"Safety latch",
+    t.safety_latched ? "ACTIVE" : "CLEAR",
+    t.safety_latched ? "#fb7185" : "#34d399");
+
+  metric(panel,"Required separation",
+    t.configuration.minimum_separation+" m");
+
+  let minimum=Infinity;
+
+  for(let i=0;i<t.drones.length;i++){
+    for(let j=i+1;j<t.drones.length;j++){
+
+      const a=t.drones[i],b=t.drones[j];
+
+      minimum=Math.min(minimum,Math.hypot(
+        a.north-b.north,
+        a.east-b.east,
+        a.altitude-b.altitude
+      ));
+    }
+  }
+
+  metric(panel,"Sampled current separation",
+    Number.isFinite(minimum) ? minimum.toFixed(2)+" m" : "--",
+    minimum<t.configuration.minimum_separation ?
+      "#fb7185" : "#34d399");
+
+  graph("coverageChart","coverage","#34d399");
+  graph("batteryChart","battery","#fbbf24");
+
+  const recoveryPanel=$("recoveryAnalytics");
+  recoveryPanel.replaceChildren();
+
+  if(!recoveries.length){
+    eventCard(recoveryPanel,"No recovery events yet.","#34d399");
+  }
+
+  for(const r of recoveries){
+
+    eventCard(recoveryPanel,
+      "Isolated drones: "+(r.failed_drones || []).join(", ")+
+      " | Verified: "+(r.verified ? "YES" : "NO")+
+      " | Approved: "+(r.approved ? "YES" : "NO"),
+      r.approved && r.verified ? "#34d399" : "#fb7185");
+
+    for(const a of (r.reassignments || [])){
+      eventCard(recoveryPanel,
+        a.target_key+" | D"+a.from+" → "+
+        (a.to===null ? "No safe replacement" : "D"+a.to),
+        "#fbbf24");
+    }
+  }
+
+  const networkPanel=$("networkAnalytics");
+  networkPanel.replaceChildren();
+
+  if(!healing.length){
+    eventCard(networkPanel,"No network healing events yet.","#38bdf8");
+  }
+
+  for(const h of healing){
+
+    eventCard(networkPanel,
+      "Network partitions: "+
+      h.partitions_before.length+" → "+h.partitions_after.length+
+      " | Map completeness: "+
+      Number(h.completeness_before_percent).toFixed(1)+"% → "+
+      Number(h.completeness_after_percent).toFixed(1)+"%",
+      "#38bdf8");
+
+    for(const move of (h.moves || [])){
+      eventCard(networkPanel,
+        "Relay D"+move.drone_id+
+        " | Distance: "+Number(move.distance_m).toFixed(2)+" m"+
+        " | Arrived: "+(move.arrived ? "YES" : "NO"),
+        "#fbbf24");
+    }
+  }
+}
+
+function renderFinalReport(r){
+
+  const panel=$("report");
+  panel.replaceChildren();
+
+  const fmt=(v,d=2)=>Number.isFinite(v) ? v.toFixed(d) : "--";
+
+  metric(panel,"Mission status",r.mission_status,
+    r.mission_status==="COMPLETED" ? "#34d399" : "#fb7185");
+
+  metric(panel,"Completed tasks",r.completed_tasks);
+  metric(panel,"Completed cycles",
+    r.cycles_completed+"/"+r.cycles_attempted);
+
+  metric(panel,"Coverage gain",
+    r.coverage_gain_cells+" cells","#34d399");
+
+  metric(panel,"Total distance",fmt(r.total_distance_m)+" m");
+
+  metric(panel,"Simulation duration",
+    fmt(r.simulation_duration_s)+" s");
+
+  metric(panel,"Recorded minimum separation",
+    fmt(r.minimum_separation_m,3)+" m");
+
+  metric(panel,"Isolated drones",
+    (r.isolated_drones || []).join(", ") || "None","#fbbf24");
+
+  metric(panel,"Healthy landing",
+    r.healthy_landing_verified ? "VERIFIED" : "NOT VERIFIED",
+    r.healthy_landing_verified ? "#34d399" : "#fb7185");
+
+  metric(panel,"Full swarm landing",
+    r.landing_verified ? "VERIFIED" : "NOT VERIFIED",
+    r.landing_verified ? "#34d399" : "#fbbf24");
+}
+
+function renderDrones(){
+  $("drones").replaceChildren();
+
+  for(const d of drones){
+    const card = document.createElement("div");
+    card.className = "drone";
+
+    const name = document.createElement("strong");
+    name.textContent = "D"+String(d.drone_id).padStart(2,"0");
+    name.style.color = d.failed ? "#fb7185" : "#38bdf8";
+
+    const state = document.createElement("small");
+    state.textContent = d.failed ? " FAILED" :
+      d.armed ? " ACTIVE" : " DISARMED";
+
+    const battery = document.createElement("div");
+    battery.className = "battery";
+
+    const fill = document.createElement("span");
+    fill.style.width =
+      Math.max(0,Math.min(100,Number(d.battery)))+"%";
+
+    battery.append(fill);
+
+    const info = document.createElement("small");
+    info.textContent =
+      "Battery: "+Number(d.battery).toFixed(1)+"%"+
+      " | Alt: "+Number(d.altitude).toFixed(1)+"m";
+
+    const role = document.createElement("div");
+
+    role.style.color = "#fbbf24";
+    role.style.fontSize = "11px";
+    role.style.marginTop = "7px";
+    role.textContent = d.role || "UNKNOWN";
+
+    card.append(name,state,battery,info,role);
+    $("drones").append(card);
+  }
+}
+
+$("followCamera").onclick = ()=>{
+
+  followCamera = !followCamera;
+
+  $("followCamera").textContent =
+    followCamera ? "Camera: Follow" : "Camera: Overview";
+};
+
+$("toggleMap").onclick = ()=>{
+
+  showMap = !showMap;
+
+  $("toggleMap").textContent =
+    showMap ? "Map: ON" : "Map: OFF";
+};
+
+$("toggleTrails").onclick = ()=>{
+
+  showTrails = !showTrails;
+
+  $("toggleTrails").textContent =
+    showTrails ? "Trails: ON" : "Trails: OFF";
+};
+
+$("viewMode").onclick = ()=>{
+
+  topView = !topView;
+
+  $("viewMode").textContent =
+    topView ? "Isometric View" : "Top View";
+};
+
+$("fullscreen").onclick = async ()=>{
+
+  try{
+    if(document.fullscreenElement){
+      await document.exitFullscreen();
+    }else{
+      await $("world").requestFullscreen();
+    }
+  }catch(error){
+    $("message").textContent = error.message;
+  }
+};
+
+const canvas = $("world");
+const ctx = canvas.getContext("2d");
+
+function draw(){
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  const ratio = window.devicePixelRatio || 1;
+
+  if(canvas.width !== Math.round(w*ratio) ||
+     canvas.height !== Math.round(h*ratio)){
+    canvas.width = Math.round(w*ratio);
+    canvas.height = Math.round(h*ratio);
+  }
+
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  const scale = Math.min(w/190,h/150)*zoom;
+
+  let centerN = 35;
+  let centerE = 55;
+
+  if(followCamera && drones.length){
+
+    const healthy = drones.filter(d=>!d.failed);
+    const group = healthy.length ? healthy : drones;
+
+    centerN = group.reduce((s,d)=>s+d.north,0)/group.length;
+    centerE = group.reduce((s,d)=>s+d.east,0)/group.length;
+  }
+
+  function project(n,e,a=0){
+    n -= centerN;
+    e -= centerE;
+
+    if(topView){
+      return [
+        w/2 + e*scale,
+        h/2 - n*scale
+      ];
+    }
+
+    return [
+      w/2+(e*Math.cos(angle)-n*Math.sin(angle))*scale,
+      h/2+(e*Math.sin(angle)+n*Math.cos(angle))*scale*.5
+        -a*scale
+    ];
+  }
+
+  function line(a,b,color,dashed=false){
+    ctx.beginPath();
+    ctx.setLineDash(dashed?[4,5]:[]);
+    ctx.strokeStyle = color;
+    ctx.moveTo(...a);
+    ctx.lineTo(...b);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  for(let n=-20;n<=100;n+=10){
+    line(project(n,0),project(n,150),"#20364a");
+  }
+
+  for(let e=0;e<=150;e+=10){
+    line(project(-20,e),project(100,e),"#20364a");
+  }
+
+  function polygon(points,fill,stroke){
+
+    ctx.beginPath();
+    ctx.moveTo(...points[0]);
+
+    for(const p of points.slice(1)){
+      ctx.lineTo(...p);
+    }
+
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+
+    if(stroke){
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+    }
+  }
+
+  if(showMap){
+
+    for(const cell of (environment.observed_cells || [])){
+
+      const [n,e,occupied] = cell;
+
+      polygon([
+        project(n-.5,e-.5),
+        project(n+.5,e-.5),
+        project(n+.5,e+.5),
+        project(n-.5,e+.5)
+      ], occupied === 1
+        ? "rgba(251,113,133,.65)"
+        : occupied === 2
+        ? "rgba(250,204,21,.30)"
+        : "rgba(52,211,153,.38)");
+    }
+  }
+
+  for(const obstacle of (environment.obstacles || [])){
+
+    const n1 = obstacle.north_min;
+    const n2 = obstacle.north_max;
+    const e1 = obstacle.east_min;
+    const e2 = obstacle.east_max;
+
+    // Illustrative height only.
+    const height = topView ? 0 : 12;
+
+    const base = [
+      project(n1,e1),
+      project(n2,e1),
+      project(n2,e2),
+      project(n1,e2)
+    ];
+
+    const roof = [
+      project(n1,e1,height),
+      project(n2,e1,height),
+      project(n2,e2,height),
+      project(n1,e2,height)
+    ];
+
+    if(!topView){
+
+      for(let i=0;i<4;i++){
+
+        const j=(i+1)%4;
+
+        polygon([
+          base[i],base[j],roof[j],roof[i]
+        ],i%2 ? "#30465a" : "#1c3045","#59768c");
+      }
+    }
+
+    polygon(
+      roof,
+      "#506477",
+      "#f59e0b"
+    );
+
+    const p=project(
+      (n1+n2)/2,
+      (e1+e2)/2,
+      height
+    );
+
+    ctx.fillStyle="#fbbf24";
+    ctx.font="bold 10px Segoe UI";
+    ctx.textAlign="center";
+    ctx.fillText(obstacle.name,p[0],p[1]);
+    ctx.textAlign="start";
+  }
+
+  if(showTrails){
+
+    for(const trail of Object.values(trails)){
+
+      for(let i=1;i<trail.length;i++){
+
+        const a = trail[i-1];
+        const b = trail[i];
+
+        line(
+          project(a.north,a.east,a.altitude),
+          project(b.north,b.east,b.altitude),
+          "rgba(56,189,248,.35)"
+        );
+      }
+    }
+  }
+
+  for(let i=0;i<drones.length;i++){
+    for(let j=i+1;j<drones.length;j++){
+      const a=drones[i],b=drones[j];
+
+      if(a.failed || b.failed)continue;
+
+      const distance=Math.hypot(
+        a.north-b.north,
+        a.east-b.east,
+        a.altitude-b.altitude
+      );
+
+      if(distance<=15){
+        line(
+          project(a.north,a.east,a.altitude),
+          project(b.north,b.east,b.altitude),
+          "#16789a",true
+        );
+      }
+    }
+  }
+
+  for(const d of drones){
+    const p=project(d.north,d.east,d.altitude);
+    const ground=project(d.north,d.east);
+
+    const color=d.failed?"#fb7185":"#38bdf8";
+
+    line(p,ground,"#52677b",true);
+
+    ctx.save();
+    ctx.translate(...p);
+    ctx.scale(1.2,1.2);
+
+    ctx.strokeStyle=color;
+    ctx.fillStyle=color;
+    ctx.shadowColor=color;
+    ctx.shadowBlur=12;
+    ctx.lineWidth=2;
+
+    ctx.beginPath();
+    ctx.moveTo(-9,-9);
+    ctx.lineTo(9,9);
+    ctx.moveTo(-9,9);
+    ctx.lineTo(9,-9);
+    ctx.stroke();
+
+    for(const x of [-9,9]){
+      for(const y of [-9,9]){
+        ctx.beginPath();
+        ctx.arc(x,y,4,0,Math.PI*2);
+        ctx.stroke();
+      }
+    }
+
+    ctx.fillRect(-4,-4,8,8);
+    ctx.shadowBlur=0;
+    ctx.font="11px Segoe UI";
+    ctx.fillText(
+      "D"+String(d.drone_id).padStart(2,"0"),
+      -12,-18
+    );
+
+    ctx.restore();
+  }
+
+  if(!drones.length){
+    ctx.fillStyle="#94a3b8";
+    ctx.font="15px Segoe UI";
+    ctx.textAlign="center";
+    ctx.fillText(
+      "Awaiting live swarm telemetry",
+      w/2,30
+    );
+    ctx.textAlign="start";
+  }
+
+  requestAnimationFrame(draw);
+}
+
+canvas.addEventListener("pointerdown",event=>{
+  dragging=true;
+  lastX=event.clientX;
+  canvas.setPointerCapture(event.pointerId);
+});
+
+canvas.addEventListener("pointermove",event=>{
+  if(dragging){
+    angle+=(event.clientX-lastX)*.008;
+    lastX=event.clientX;
+  }
+});
+
+canvas.addEventListener("pointerup",()=>dragging=false);
+canvas.addEventListener("pointercancel",()=>dragging=false);
+
+canvas.addEventListener("wheel",event=>{
+  event.preventDefault();
+  zoom=Math.max(.4,Math.min(4,
+    zoom*Math.exp(-event.deltaY*.001)
+  ));
+},{passive:false});
+
+api("/").then(()=>{
+  $("connection").textContent="SYSTEM ONLINE";
+  $("connection").className="online";
+  log("Connected to SwarmSim AI backend");
+}).catch(()=>{
+  $("connection").textContent="OFFLINE";
+});
+
+draw();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SwarmSim AI | Geospatial Command Center</title>
+
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Cesium.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Widgets/widgets.css">
+
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#071019;
+ --panel:#101e2b;
+ --border:#263b4c;
+ --cyan:#42d9f5;
+ --green:#35d99b;
+ --red:#ff6577;
+ --muted:#91a6b9;
+}
+body{
+ margin:0;background:var(--bg);
+ color:#e1edf5;font:13px Arial,sans-serif;
+}
+header{
+ height:66px;display:flex;align-items:center;
+ justify-content:space-between;padding:0 22px;
+ border-bottom:1px solid var(--border);
+}
+h1{font-size:21px;letter-spacing:2px;color:var(--cyan);margin:0}
+h2{font-size:13px;letter-spacing:1px;color:var(--cyan)}
+small{color:var(--muted)}
+.layout{
+ display:grid;
+ grid-template-columns:270px minmax(0,1fr) 280px;
+ min-height:calc(100vh - 66px);
+}
+aside{padding:14px;background:var(--panel);overflow:auto}
+.left{border-right:1px solid var(--border)}
+.right{border-left:1px solid var(--border)}
+.center{position:relative;min-height:700px}
+#globe{position:absolute;inset:0}
+.toolbar{
+ position:absolute;top:12px;left:12px;right:12px;
+ z-index:10;display:flex;gap:5px;flex-wrap:wrap;
+ pointer-events:none;
+}
+.toolbar>*{pointer-events:auto}
+button,select,input,textarea{
+ background:#142b3d;color:#e1edf5;
+ border:1px solid #365166;border-radius:5px;
+ padding:9px;font:inherit;
+}
+button{cursor:pointer}
+button:hover{border-color:var(--cyan)}
+button:disabled{opacity:.35;cursor:not-allowed}
+textarea{width:100%;height:100px;resize:vertical}
+select{max-width:100%}
+.primary{background:#087d9c}
+.danger{background:#762d40}
+.full{width:100%;margin:5px 0}
+.card{
+ padding:12px;margin-bottom:10px;
+ background:#0a1722;border:1px solid var(--border);
+ border-radius:7px;
+}
+.metric{font-size:25px;color:var(--cyan);font-weight:bold}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.metrics .card{margin:0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}
+#fleet button{width:100%;text-align:left;margin:3px 0}
+#events{max-height:240px;overflow:auto}
+#message{color:#ffce72;white-space:pre-wrap}
+#connection{color:var(--green)}
+label{display:block;margin:10px 0}
+a{color:var(--cyan)}
+@media(max-width:1050px){
+ .layout{grid-template-columns:220px minmax(0,1fr)}
+ .right{grid-column:1/-1}
+}
+@media(max-width:650px){
+ .layout{display:flex;flex-direction:column}
+ .center{min-height:550px}
+ header{height:auto;padding:12px}
+}
+
+/* SWARMSIM MODERN UI */
+
+:root {
+ --bg:#080f19;
+ --panel:#0e1927;
+ --border:#203449;
+ --cyan:#67e8f9;
+ --green:#34d399;
+ --muted:#8da4ba;
+}
+
+body {
+ font-family:Inter,"Segoe UI",Arial,sans-serif;
+ background:var(--bg);
+}
+
+header {
+ height:72px;
+ background:linear-gradient(110deg,#101f30,#080f19);
+ padding:0 24px;
+ box-shadow:0 4px 20px #0005;
+}
+
+h1 {
+ font-size:23px;
+ font-weight:800;
+ letter-spacing:3px;
+}
+
+h2 {
+ font-size:11px;
+ letter-spacing:1.8px;
+ margin:22px 0 12px;
+ color:#8ba9c2;
+}
+
+#connection {
+ border:1px solid #285346;
+ background:#10332c;
+ border-radius:30px;
+ padding:9px 16px;
+ font-size:11px;
+ font-weight:700;
+ letter-spacing:.7px;
+}
+
+.layout {
+ height:calc(100dvh - 72px);
+ min-height:0;
+ grid-template-columns:280px minmax(0,1fr) 300px;
+}
+
+aside {
+ min-height:0;
+ overflow-y:auto;
+ padding:16px;
+ scrollbar-width:thin;
+ scrollbar-color:#294258 transparent;
+ background:linear-gradient(180deg,#101d2c,#0a1420);
+}
+
+.center {
+ min-height:0;
+ height:100%;
+ overflow:hidden;
+}
+
+.card {
+ background:linear-gradient(145deg,#142437,#101c2b);
+ border:1px solid #253b50;
+ border-radius:12px;
+ padding:14px;
+ box-shadow:0 4px 12px #0002;
+}
+
+.metrics {
+ gap:9px;
+}
+
+.metric {
+ font-size:28px;
+ font-weight:750;
+ margin-top:5px;
+}
+
+button,select,input,textarea {
+ border-radius:9px;
+ border:1px solid #2a4158;
+ background:#13263a;
+ transition:background .18s,border-color .18s;
+}
+
+button:hover:not(:disabled) {
+ background:#20415b;
+ border-color:#67e8f9;
+}
+
+button:disabled {
+ opacity:.4;
+}
+
+.primary {
+ background:linear-gradient(120deg,#087e9e,#09627d);
+ font-weight:650;
+}
+
+.danger {
+ background:#542333;
+}
+
+textarea {
+ line-height:1.6;
+ padding:12px;
+}
+
+.toolbar {
+ padding:8px;
+ background:#091421dc;
+ border:1px solid #30485d;
+ border-radius:12px;
+ backdrop-filter:blur(14px);
+ width:fit-content;
+ max-width:calc(100% - 24px);
+ box-shadow:0 5px 20px #0005;
+}
+
+.toolbar button {
+ background:#152b3e;
+ font-size:11px;
+ padding:10px;
+}
+
+.summary-title {
+ font-size:15px;
+ font-weight:700;
+ color:#e5f4ff;
+ margin-bottom:12px;
+}
+
+.info-row {
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ padding:9px 0;
+ border-bottom:1px solid #ffffff0b;
+ font-size:12px;
+}
+
+.info-row span:first-child {
+ color:#8da4ba;
+}
+
+.info-row span:last-child {
+ text-align:right;
+ font-weight:600;
+ overflow-wrap:anywhere;
+}
+
+.status-chip {
+ display:inline-block;
+ padding:5px 9px;
+ background:#123c35;
+ color:#6ee7b7;
+ border-radius:20px;
+ font-size:10px;
+ font-weight:700;
+ margin-bottom:12px;
+}
+
+#plan,#details,#healing,#events {
+ font-family:inherit;
+ font-size:12px;
+ line-height:1.5;
+ white-space:normal;
+}
+
+#plan {
+ background:#0a1724;
+ border:1px solid #263e53;
+ border-radius:12px;
+ padding:14px;
+}
+
+#fleet button {
+ padding:12px;
+ background:#112235;
+ border-radius:9px;
+ margin:4px 0;
+}
+
+.fleet-top {
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+
+.fleet-id {
+ font-size:13px;
+ font-weight:750;
+}
+
+.fleet-status {
+ font-size:9px;
+ letter-spacing:.7px;
+}
+
+.fleet-bottom {
+ display:flex;
+ align-items:center;
+ gap:10px;
+ margin-top:9px;
+ color:#a3bbce;
+ font-size:10px;
+}
+
+.battery-track {
+ height:4px;
+ flex:1;
+ background:#2b4053;
+ border-radius:8px;
+ overflow:hidden;
+}
+
+.battery-fill {
+ height:100%;
+ border-radius:8px;
+}
+
+.event-card {
+ background:#132437;
+ border-left:3px solid #38bdf8;
+ border-radius:7px;
+ padding:11px;
+ margin:8px 0;
+ font-size:12px;
+ overflow-wrap:anywhere;
+}
+
+#weather {
+ line-height:1.8;
+}
+
+@media(max-width:1100px) {
+ .layout {
+  grid-template-columns:235px minmax(0,1fr) 245px;
+ }
+ aside {padding:11px}
+}
+
+@media(max-width:800px) {
+ .layout {
+  display:flex;
+  flex-direction:column;
+  height:auto;
+ }
+ .center {
+  order:-1;
+  height:65vh;
+  min-height:450px;
+ }
+ aside {overflow:visible}
+}
+
+
+/* SWARMSIM PREMIUM EARTH THEME */
+:root{
+ --bg:#F4F6F2;
+ --panel:#F8F9F7;
+ --border:#DDE4DF;
+ --cyan:#233D3B;
+ --green:#21765C;
+ --red:#B83D32;
+ --muted:#718581;
+ --accent:#FF5722;
+}
+
+body{
+ background:var(--bg);
+ color:#233D3B;
+ font-family:Inter,"Segoe UI",Arial,sans-serif;
+ font-size:13px;
+}
+
+header{
+ height:78px;
+ background:#FCFDFB;
+ border-bottom:1px solid #DDE4DF;
+ box-shadow:0 3px 16px #233D3B0B;
+ padding:0 26px;
+ gap:16px;
+}
+
+h1{
+ font-size:26px;
+ letter-spacing:-1.2px;
+ color:#233D3B;
+ font-weight:800;
+}
+
+h1 span{color:#FF5722}
+small{color:#718581}
+
+#location{
+ color:#233D3B;
+ font-weight:600;
+ font-size:12px;
+}
+
+#connection{
+ background:#E8F1EB;
+ border:1px solid #C8DED0;
+ color:#21765C;
+ font-size:10px;
+ letter-spacing:.5px;
+}
+
+.layout{
+ height:calc(100dvh - 78px);
+ grid-template-columns:290px minmax(0,1fr) 310px;
+ padding:12px;
+ gap:12px;
+}
+
+aside{
+ background:#F8F9F7;
+ border:1px solid #DDE4DF!important;
+ border-radius:16px;
+ padding:18px;
+ scrollbar-color:#C5D0C9 transparent;
+}
+
+.center{
+ border-radius:16px;
+ border:1px solid #DDE4DF;
+ overflow:hidden;
+ background:#91A3A4;
+}
+
+.eyebrow{
+ color:#D64A20;
+ font-size:10px;
+ font-weight:750;
+ letter-spacing:2px;
+ margin-top:5px;
+}
+
+h2{
+ color:#233D3B;
+ font-size:12px;
+ font-weight:750;
+ letter-spacing:.8px;
+ margin:22px 0 12px;
+}
+
+.eyebrow+h2{
+ font-size:23px;
+ letter-spacing:-.8px;
+ margin:8px 0 22px;
+}
+
+.card{
+ background:#FFFFFF;
+ border:1px solid #DFE6E0;
+ border-radius:13px;
+ box-shadow:0 3px 12px #233D3B06;
+ padding:14px;
+}
+
+.metric{
+ color:#233D3B;
+ font-size:29px;
+ letter-spacing:-1px;
+}
+
+.metrics{gap:10px}
+
+button,select,input,textarea{
+ color:#233D3B;
+ background:#FFFFFF;
+ border:1px solid #D4DED6;
+ border-radius:9px;
+ font-family:inherit;
+}
+
+textarea{
+ min-height:112px;
+ line-height:1.6;
+ background:#FFFFFF;
+}
+
+input[type=checkbox]{
+ accent-color:#FF5722;
+}
+
+button{
+ font-weight:600;
+ min-height:36px;
+}
+
+button:hover:not(:disabled){
+ background:#EEF3ED;
+ border-color:#91A3A4;
+}
+
+button.primary{
+ color:#FFFFFF;
+ background:#E94D20;
+ border-color:#E94D20;
+}
+
+button.primary:hover:not(:disabled){
+ background:#CE4017;
+ border-color:#CE4017;
+}
+
+button.danger{
+ background:#FFF0EA;
+ border-color:#F0C8B8;
+ color:#B83D32;
+}
+
+.toolbar{
+ background:#FCFDFBEE;
+ border:1px solid #FFFFFF;
+ border-radius:12px;
+ box-shadow:0 6px 25px #233D3B25;
+ padding:8px;
+}
+
+.toolbar button{
+ background:#FFFFFF;
+ color:#233D3B;
+ border-color:#DDE4DF;
+}
+
+.summary-title{color:#233D3B}
+
+.info-row{
+ border-bottom:1px solid #EDF0EC;
+}
+
+.info-row span:first-child{color:#718581}
+.info-row span:last-child{color:#233D3B}
+
+.status-chip{
+ background:#E8F1EB;
+ color:#21765C;
+}
+
+#plan{
+ background:#FFFFFF;
+ border-color:#DDE4DF;
+}
+
+#fleet button{
+ background:#FFFFFF;
+ border-color:#DDE4DF;
+}
+
+.fleet-bottom{color:#718581}
+.battery-track{background:#E3E9E4}
+
+.event-card{
+ background:#FFFFFF;
+ border:1px solid #DDE4DF;
+ border-left:3px solid #FF5722;
+ border-radius:10px;
+}
+
+#message{
+ color:#A84722;
+ line-height:1.6;
+}
+
+a{color:#C74A22}
+#weather{color:#49615B}
+
+@media(max-width:1100px){
+ .layout{
+  grid-template-columns:240px minmax(0,1fr) 250px;
+  gap:8px;
+  padding:8px;
+ }
+ aside{padding:12px}
+}
+
+@media(max-width:800px){
+ header{height:auto;min-height:78px;flex-wrap:wrap}
+ .layout{display:flex;height:auto}
+ .center{height:65vh;min-height:450px}
+ aside{overflow:visible}
+}
+
+</style>
+<script src="/shared/geo.js"></script>
+
+<link rel="stylesheet" href="/geospatial/shared/swarmsim-design.css">
+<link rel="stylesheet" href="/geospatial/shared/operational-nav.css">
+</head>
+
+<body>
+<div id="ss-navigation"></div>
+<header>
+ <div>
+  <h1><a href="/home" style="color:inherit;text-decoration:none">SwarmSim <span>AI</span></a></h1>
+  <small>Resilient autonomous intelligence</small>
+ </div>
+ <div id="connection">INITIALIZING</div>
+ <div id="location">Thanjavur, India</div>
+</header>
+
+<div class="layout">
+<aside class="left">
+
+<div class="eyebrow">01 / OPERATIONS</div><h2>Mission control</h2>
+
+<select id="mode" class="full">
+ <option value="LIGHTWEIGHT">10-drone intelligence mode</option>
+ <option value="HYBRID">Hybrid telemetry viewer</option>
+ <option value="DEMO">Illustrative demonstration</option>
+</select>
+
+<textarea id="command">Explore the area using 10 drones at altitude 10 meters with separation 5 meters for 3 cycles.</textarea>
+
+<button id="planButton" class="full primary">Generate mission plan</button>
+
+<label><input type="checkbox" id="recovery"> Approve failure recovery</label>
+<label><input type="checkbox" id="relay"> Approve relay healing</label>
+
+<button id="launch" class="full primary" disabled>Approve and launch</button>
+<button id="reject" class="full" disabled>Reject mission</button>
+
+<div id="plan">No mission planned.</div>
+
+<h2>SIMULATED FAILURE</h2>
+<select id="failureDrone"></select>
+<button id="inject" class="full danger" disabled>Inject simulated failure</button>
+
+<div id="message"></div>
+
+<h2>LIVE WEATHER</h2>
+<div class="card" id="weather">Loading weather...</div>
+
+<h2>MAP CONFIGURATION</h2>
+<input id="token" type="password" placeholder="Optional Cesium ion token" style="width:100%">
+<button id="terrain" class="full">Enable real terrain</button>
+<button id="buildings" class="full">Toggle 3D buildings</button>
+
+<p><small>Geographic visualization only. Indian locations are display references for lightweight simulation. PX4 telemetry retains its original simulation origin.</small></p>
+
+
+
+</aside>
+
+<main class="center" id="mapPanel">
+<div id="globe"></div>
+
+<div class="toolbar">
+<button id="satellite">Satellite</button>
+<button id="streets">Street map</button>
+<button id="home">Swarm overview</button>
+<button id="top">Top view</button>
+<button id="follow">Follow drone</button>
+<button id="fpv">Virtual FPV</button>
+<button id="openCamera"
+onclick="openMissionCamera()">
+    Drone Camera
+</button>
+
+<button id="fullscreen">Fullscreen</button>
+<select id="quality">
+<option value="low">Low graphics</option>
+<option value="medium">Medium graphics</option>
+<option value="high">High graphics</option>
+</select>
+</div>
+</main>
+
+<aside class="right">
+<div class="eyebrow">02 / INTELLIGENCE</div><h2>Swarm overview</h2>
+
+<div class="metrics">
+ <div class="card"><small>Fleet</small><div class="metric" id="count">—</div></div>
+ <div class="card"><small>Airborne</small><div class="metric" id="airborne">—</div></div>
+ <div class="card"><small>Isolated</small><div class="metric" id="isolated">—</div></div>
+ <div class="card"><small>Coverage</small><div class="metric" id="coverage">—</div></div>
+ <div class="card"><small>Partitions*</small><div class="metric" id="partitions">—</div></div>
+ <div class="card"><small>RTF</small><div class="metric" id="rtf">—</div></div>
+</div>
+
+<small>*Estimated proximity network</small>
+
+<label><input id="linksToggle" type="checkbox" checked> Communication links</label>
+<label><input id="trailsToggle" type="checkbox" checked> Flight trails</label>
+<label><input id="mappingToggle" type="checkbox" checked> Occupancy mapping</label>
+
+<h2>MISSION AREA</h2>
+
+<div class="card">
+ <label>
+  <input id="boundaryToggle" type="checkbox" checked>
+  Mission boundary
+ </label>
+
+ <div id="areaInfo" style="margin-top:10px">
+  No deployment selected.
+ </div>
+
+ <small style="display:block;margin-top:10px">
+  Yellow dashed line: planned boundary<br>
+  Green: observed free cells<br>
+  Red: simulated occupied cells<br>
+  Yellow: uncertain cells<br>
+  Unshaded: not mapped
+ </small>
+
+ <small style="display:block;margin-top:10px">
+  Boundary is visualization-only.
+  Simulated obstacles are not verified real buildings.
+ </small>
+</div>
+
+<h2>FLEET TRACKING</h2>
+<div id="fleet"></div>
+
+<h2>SELECTED DRONE</h2>
+<div class="card" id="details">Select a drone.</div>
+
+<h2>RECOVERY & RELAY HISTORY</h2>
+<div class="card" id="healing">No verified events.</div>
+
+<h2>MISSION EVENTS</h2>
+<div id="events">Waiting for mission.</div>
+
+</aside>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+for(let i=1;i<=10;i++){
+ const o=document.createElement("option");
+ o.value=i;
+ o.textContent="D"+String(i).padStart(2,"0");
+ $("failureDrone").append(o);
+}
+
+if(!window.Cesium){
+ $("connection").textContent="3D ENGINE UNAVAILABLE";
+ throw new Error("Cesium CDN unavailable");
+}
+
+const C=Cesium;
+
+// BATCH3B_LOCATION
+
+const deploymentId = new URLSearchParams(
+ window.location.search
+).get("deployment");
+
+let deployment = null;
+let initializing = true;
+let actionBusy = false;
+
+function openMissionCamera(){
+
+ if(!missionId){
+  tell("Plan a mission before opening its camera.");
+  return;
+ }
+
+ const query=new URLSearchParams({
+  mission:missionId
+ });
+
+ if(selected)query.set("drone",selected);
+
+ window.open(
+  "/geospatial/camera/geographic.html?"+query,
+  "_blank","noopener"
+ );
+}
+
+function hasOrigin(){
+ return Number.isFinite(LAT)&&Number.isFinite(LON);
+}
+let LAT=null;
+let LON=null;
+
+function updateOrigin(){
+ const mode=$("mode").value;
+
+ if(mode==="HYBRID"){
+  LAT=47.3979709;
+  LON=8.5461636;
+  $("location").textContent="Zurich — PX4 reference";
+ }else if(deployment && deployment.mode===mode){
+  LAT=deployment.origin.latitude;
+  LON=deployment.origin.longitude;
+  $("location").textContent=deployment.name;
+ }else{
+  LAT=null;
+  LON=null;
+  $("location").textContent="No deployment selected";
+ }
+
+ baseHeight=0;
+ viewer.terrainProvider=new C.EllipsoidTerrainProvider();
+}
+const R=6378137;
+
+let missionId=null;
+let missionStatus="IDLE";
+let selected=null;
+let drones=[];
+let busy=false;
+let pending=false;
+let failureQueued=false;
+let buildings=null;
+let baseHeight=0;
+let generation=0;
+let mapEntities=[];
+let mapKey="";
+let modelReady=false;
+
+const models=new Map();
+const trails=new Map();
+const trailEntities=new Map();
+const linkEntities=[];
+
+C.Ion.defaultAccessToken="";
+
+const viewer=new C.Viewer("globe",{
+ baseLayer:false,
+ animation:false,
+ timeline:false,
+ geocoder:false,
+ homeButton:false,
+ sceneModePicker:false,
+ navigationHelpButton:false,
+ baseLayerPicker:false,
+ fullscreenButton:false,
+ selectionIndicator:false,
+ infoBox:false,
+ requestRenderMode:true,
+ maximumRenderTimeChange:Infinity,
+ terrainProvider:new C.EllipsoidTerrainProvider()
+});
+
+viewer.scene.globe.baseColor=C.Color.fromCssColorString("#91A3A4");
+viewer.resolutionScale=0.8;
+viewer.scene.globe.maximumScreenSpaceError=4;
+
+function geo(e,n){
+ const p=window.SwarmGeo.enuToGeodetic(
+  LAT,LON,e,n
+ );
+ return {lat:p.latitude,lon:p.longitude};
+}
+
+// BATCH3D_MAPPING
+
+let deploymentOverlays=[];
+let overlayKey="";
+
+function drawDeploymentOverlay(){
+
+ const enabled=$("boundaryToggle").checked;
+
+ const key=JSON.stringify([
+  deployment?.id,
+  deployment?.origin,
+  deployment?.boundary,
+  enabled,
+  baseHeight
+ ]);
+
+ if(key===overlayKey &&
+    deploymentOverlays.every(
+     e=>viewer.entities.contains(e)
+    ))return;
+
+ for(const entity of deploymentOverlays){
+  viewer.entities.remove(entity);
+ }
+
+ deploymentOverlays=[];
+ overlayKey=key;
+
+ const info=$("areaInfo");
+
+ if(!deployment||!hasOrigin()){
+  info.textContent="No deployment selected.";
+  return;
+ }
+
+ const area=deployment.boundary_metrics?.area_m2;
+
+ info.textContent=
+  deployment.name+" | "+
+  (Number.isFinite(area)?
+   area.toLocaleString()+" m²":
+   "No defined boundary");
+
+ if(!enabled)return;
+
+ const orange=C.Color.fromCssColorString("#FFD229");
+
+ function add(options){
+  deploymentOverlays.push(
+   viewer.entities.add(options)
+  );
+ }
+
+ add({
+  position:C.Cartesian3.fromDegrees(LON,LAT),
+  point:{
+   pixelSize:12,
+   color:orange,
+   outlineColor:C.Color.WHITE,
+   outlineWidth:2,
+   heightReference:C.HeightReference.CLAMP_TO_GROUND,
+   disableDepthTestDistance:Infinity
+  },
+  label:{
+   text:"DEPLOYMENT ORIGIN",
+   font:"12px sans-serif",
+   fillColor:C.Color.WHITE,
+   showBackground:true,
+   backgroundColor:C.Color.BLACK.withAlpha(.7),
+   pixelOffset:new C.Cartesian2(0,-24),
+   heightReference:C.HeightReference.CLAMP_TO_GROUND,
+   disableDepthTestDistance:Infinity
+  }
+ });
+
+ const b=deployment.boundary;
+
+ if(!b)return;
+
+ let points=[];
+
+ function offset(center,east,north){
+  return window.SwarmGeo.enuToGeodetic(
+   center.latitude,center.longitude,east,north
+  );
+ }
+
+ const origin=b.center||deployment.origin;
+
+ if(b.type==="circle"){
+
+  for(let i=0;i<96;i++){
+   const angle=i*Math.PI*2/96;
+
+   points.push(offset(
+    origin,
+    b.radius_m*Math.cos(angle),
+    b.radius_m*Math.sin(angle)
+   ));
+  }
+
+ }else if(b.type==="rectangle"){
+
+  const w=b.width_m/2;
+  const h=b.height_m/2;
+
+  points=[
+   offset(origin,-w,-h),
+   offset(origin,w,-h),
+   offset(origin,w,h),
+   offset(origin,-w,h)
+  ];
+
+ }else if(b.type==="polygon"){
+  points=b.vertices||[];
+ }
+
+ if(points.length>=3){
+
+  const positions=points.map(p=>
+   C.Cartesian3.fromDegrees(
+    p.longitude,p.latitude
+   )
+  );
+
+  add({
+   polygon:{
+    hierarchy:new C.PolygonHierarchy(positions),
+    material:orange.withAlpha(.06),
+    classificationType:C.ClassificationType.TERRAIN
+   }
+  });
+
+  add({
+   polyline:{
+    positions:[...positions,positions[0]],
+    width:3,
+    clampToGround:true,
+    material:new C.PolylineDashMaterialProperty({
+     color:orange,
+     dashLength:16
+    })
+   }
+  });
+ }
+
+ viewer.scene.requestRender();
+}
+
+$("boundaryToggle").onchange=()=>{
+ overlayKey="";
+ drawDeploymentOverlay();
+};
+
+function pos(e,n,z=0){
+ const p=geo(e,n);
+ return C.Cartesian3.fromDegrees(p.lon,p.lat,baseHeight+z);
+}
+
+function tell(text){
+ $("message").textContent=text;
+}
+
+function overview(){
+ viewer.trackedEntity=undefined;
+
+ if(!hasOrigin()){
+  viewer.camera.flyTo({
+   destination:C.Rectangle.fromDegrees(68,6,98,37.6),
+   duration:1
+  });
+  return;
+ }
+ viewer.camera.flyTo({
+  destination:pos(
+   12,10,
+   Math.max(
+    170,
+    Math.sqrt(
+     deployment?.boundary_metrics?.area_m2||0
+    )*1.8
+   )
+  ),
+  orientation:{
+   heading:0,
+   pitch:C.Math.toRadians(-65),
+   roll:0
+  },
+  duration:1
+ });
+}
+
+async function imagery(type){
+ try{
+  let provider;
+  if(type==="satellite"){
+   provider=await C.ArcGisMapServerImageryProvider.fromUrl(
+    "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer"
+   );
+  }else{
+   provider=new C.OpenStreetMapImageryProvider({
+    url:"https://tile.openstreetmap.org/"
+   });
+  }
+  viewer.imageryLayers.removeAll();
+  viewer.imageryLayers.addImageryProvider(provider);
+  viewer.scene.requestRender();
+ }catch(e){
+  tell("Map service unavailable: "+e.message);
+ }
+}
+
+$("satellite").onclick=()=>imagery("satellite");
+$("streets").onclick=()=>imagery("street");
+$("home").onclick=overview;
+
+$("top").onclick=()=>{
+ if(!hasOrigin())return overview();
+ viewer.trackedEntity=undefined;
+ viewer.camera.flyTo({
+  destination:pos(12,10,180),
+  orientation:{heading:0,pitch:-Math.PI/2,roll:0}
+ });
+};
+
+$("terrain").onclick=async()=>{
+ try{
+  if(!hasOrigin())throw new Error("Select a deployment first");
+  const originGeneration=generation;
+  const token=$("token").value.trim();
+  if(!token)throw new Error("Enter an eligible Cesium ion token.");
+  C.Ion.defaultAccessToken=token;
+  const provider=await C.createWorldTerrainAsync();
+  const points=await C.sampleTerrainMostDetailed(provider,[
+   C.Cartographic.fromDegrees(LON,LAT)
+  ]);
+  if(!Number.isFinite(points[0].height))
+   throw new Error("Terrain elevation unavailable");
+  if(originGeneration!==generation)return;
+  baseHeight=points[0].height;
+  viewer.terrainProvider=provider;
+  mapKey="";
+  clearScene();
+  render();
+  overview();
+  tell("Terrain enabled. Altitudes use the sampled mission-origin height.");
+ }catch(e){tell(e.message)}
+};
+
+$("buildings").onclick=async()=>{
+ try{
+  if(buildings){
+   buildings.show=!buildings.show;
+  }else{
+   const token=$("token").value.trim();
+   if(!token)throw new Error("Cesium ion token required.");
+   C.Ion.defaultAccessToken=token;
+   buildings=await C.createOsmBuildingsAsync();
+   viewer.scene.primitives.add(buildings);
+  }
+  viewer.scene.requestRender();
+ }catch(e){tell(e.message)}
+};
+
+$("quality").onchange=()=>{
+ const q=$("quality").value;
+ viewer.resolutionScale={low:.7,medium:1,high:1.3}[q];
+ viewer.scene.globe.maximumScreenSpaceError={low:6,medium:3,high:2}[q];
+ viewer.scene.requestRender();
+};
+
+$("fullscreen").onclick=()=>{
+ if(document.fullscreenElement)document.exitFullscreen();
+ else $("mapPanel").requestFullscreen();
+};
+
+function color(d){
+ if(d.failed||d.isolated)return C.Color.SALMON;
+ if(d.connected===false||!d.in_air)return C.Color.GRAY;
+ if(d.role==="RELAY")return C.Color.ORANGE;
+ return d.backend==="px4"?C.Color.CYAN:C.Color.SPRINGGREEN;
+}
+
+function clearScene(){
+ viewer.trackedEntity=undefined;
+ viewer.entities.removeAll();
+ models.clear();
+ trails.clear();
+ trailEntities.clear();
+ linkEntities.length=0;
+ mapEntities=[];
+ mapKey="";
+}
+
+function normalize(d,mode){
+ const raw=d.id??d.drone_id;
+ return {
+  ...d,
+  id:typeof raw==="number"?"D"+String(raw).padStart(2,"0"):raw,
+  backend:d.backend??"lite",
+  in_air:d.in_air??(d.altitude>0.5&&d.armed),
+  mode
+ };
+}
+
+function render(){
+ if(!hasOrigin())return;
+ drawDeploymentOverlay();
+ const activeIds=new Set(drones.map(d=>d.id));
+
+ for(const [id,e] of models){
+  if(!activeIds.has(id)){
+   viewer.entities.remove(e);
+   models.delete(id);
+  }
+ }
+
+ for(const d of drones){
+  if(![d.east,d.north,d.altitude].every(Number.isFinite))continue;
+  const p=pos(d.east,d.north,d.altitude);
+  let entity=models.get(d.id);
+
+  if(!entity){
+   entity=viewer.entities.add({
+    id:d.id,
+    position:p,
+    model:{
+     uri:"/geospatial/assets/quadcopter.glb",
+     scale:1,
+     minimumPixelSize:24,
+     maximumScale:3,
+     colorBlendMode:C.ColorBlendMode.MIX,
+     colorBlendAmount:.25
+    },
+    label:{
+     text:d.id,
+     font:"12px Arial",
+     fillColor:C.Color.WHITE,
+     showBackground:true,
+     backgroundColor:C.Color.BLACK.withAlpha(.7),
+     pixelOffset:new C.Cartesian2(0,-28)
+    }
+   });
+   models.set(d.id,entity);
+  }
+
+  entity.position=p;
+  entity.model.color=color(d);
+
+  const history=trails.get(d.id)||[];
+  const last=history[history.length-1];
+
+  if(!last||C.Cartesian3.distance(last,p)>.2){
+   history.push(p);
+   if(history.length>200)history.shift();
+  }
+  trails.set(d.id,history);
+
+  let trail=trailEntities.get(d.id);
+  if(!trail){
+   trail=viewer.entities.add({
+    polyline:{
+     positions:history.slice(),
+     width:2,
+     material:color(d).withAlpha(.6)
+    }
+   });
+   trailEntities.set(d.id,trail);
+  }
+  trail.polyline.positions=history.slice();
+  trail.show=$("trailsToggle").checked;
+ }
+
+ for(const e of linkEntities)viewer.entities.remove(e);
+ linkEntities.length=0;
+
+ const healthy=drones.filter(d=>
+  d.in_air&&d.armed&&!d.failed&&!d.isolated&&
+  d.connected!==false&&
+  [d.east,d.north,d.altitude].every(Number.isFinite)
+ );
+
+ const graph=new Map(healthy.map(d=>[d.id,new Set()]));
+
+ for(let i=0;i<healthy.length;i++){
+  for(let j=i+1;j<healthy.length;j++){
+   const a=healthy[i],b=healthy[j];
+
+   if(Math.hypot(a.east-b.east,a.north-b.north,
+                 a.altitude-b.altitude)<=15){
+    graph.get(a.id).add(b.id);
+    graph.get(b.id).add(a.id);
+
+    if($("linksToggle").checked){
+     linkEntities.push(viewer.entities.add({
+      polyline:{
+       positions:[pos(a.east,a.north,a.altitude),
+                  pos(b.east,b.north,b.altitude)],
+       width:1.5,
+       material:C.Color.CYAN.withAlpha(.45)
+      }
+     }));
+    }
+   }
+  }
+ }
+
+ const remaining=new Set(graph.keys());
+ let partitions=0;
+
+ while(remaining.size){
+  partitions++;
+  const stack=[remaining.values().next().value];
+  while(stack.length){
+   const id=stack.pop();
+   if(!remaining.delete(id))continue;
+   stack.push(...graph.get(id));
+  }
+ }
+
+ $("partitions").textContent=healthy.length?partitions:"—";
+ $("count").textContent=drones.length;
+ $("airborne").textContent=drones.filter(d=>d.in_air).length;
+ $("isolated").textContent=drones.filter(d=>d.failed||d.isolated).length;
+
+ $("fleet").replaceChildren();
+
+ for(const d of drones){
+  const b=document.createElement("button");
+  renderFleetCard(b,d);
+  b.style.borderLeft="4px solid "+color(d).toCssColorString();
+  b.onclick=()=>selectDrone(d.id);
+  $("fleet").append(b);
+ }
+
+ if(selected)showDetails(selected);
+ viewer.scene.requestRender();
+}
+
+function showDetails(id){
+ const d=drones.find(x=>x.id===id);
+ if(!d)return;
+ renderDroneDetails(d);
+}
+
+function selectDrone(id){
+ selected=id;
+ showDetails(id);
+ viewer.selectedEntity=models.get(id);
+}
+
+viewer.screenSpaceEventHandler.setInputAction(m=>{
+ const picked=viewer.scene.pick(m.position);
+ if(picked?.id?.id&&models.has(picked.id.id)){
+  selectDrone(picked.id.id);
+ }
+},C.ScreenSpaceEventType.LEFT_CLICK);
+
+$("follow").onclick=()=>{
+ if(selected)viewer.trackedEntity=models.get(selected);
+ else tell("Select a drone first.");
+};
+
+$("fpv").onclick=()=>{
+ const d=drones.find(x=>x.id===selected);
+ if(!d)return tell("Select a drone first.");
+ viewer.trackedEntity=undefined;
+ viewer.camera.setView({
+  destination:pos(d.east,d.north,d.altitude+.3),
+  orientation:{
+   heading:0,
+   pitch:C.Math.toRadians(-12),
+   roll:0
+  }
+ });
+ tell("Virtual forward camera snapshot; not an onboard video feed.");
+};
+
+function occupancy(environment){
+ const cells=environment?.observed_cells;
+ if(!Array.isArray(cells))return;
+
+ const key=JSON.stringify(cells);
+ if(key===mapKey)return;
+ mapKey=key;
+
+ for(const e of mapEntities)viewer.entities.remove(e);
+ mapEntities=[];
+
+ // The existing snapshot uses north/east cell coordinates.
+ // Unsupported cell records are skipped rather than invented.
+ for(const raw of cells){
+  const cell=Array.isArray(raw)?
+   {north:raw[0],east:raw[1],occupancy:raw[2]}:raw;
+  if(!cell)continue;
+  if(!Number.isFinite(cell.north)||!Number.isFinite(cell.east))continue;
+
+  const a=geo(cell.east-.5,cell.north-.5);
+  const b=geo(cell.east+.5,cell.north+.5);
+  const shade=cell.occupancy===1?C.Color.RED:
+              cell.occupancy===0?C.Color.GREEN:C.Color.YELLOW;
+
+  mapEntities.push(viewer.entities.add({
+   show:$("mappingToggle").checked,
+   rectangle:{
+    coordinates:C.Rectangle.fromDegrees(a.lon,a.lat,b.lon,b.lat),
+    material:shade.withAlpha(.22),
+    height:baseHeight+.1
+   }
+  }));
+ }
+}
+
+$("linksToggle").onchange=render;
+$("trailsToggle").onchange=render;
+$("mappingToggle").onchange=()=>{
+ for(const e of mapEntities)e.show=$("mappingToggle").checked;
+ viewer.scene.requestRender();
+};
+
+async function api(path,data){
+ const response=await fetch(path,data===undefined?{
+  cache:"no-store"
+ }:{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify(data)
+ });
+ const result=await response.json();
+ if(!response.ok){
+  const detail=result.detail??result;
+  throw new Error(
+   typeof detail==="string"?detail:
+   detail.detail??JSON.stringify(detail)
+  );
+ }
+ return result;
+}
+
+function controls(){
+ const lite=$("mode").value==="LIGHTWEIGHT";
+ const running=["STARTING","RUNNING"].includes(missionStatus);
+ const ready=deployment &&
+  deployment.mode==="LIGHTWEIGHT" &&
+  deployment.status==="CONFIRMED" &&
+  deployment.fleet_size===10;
+
+ $("planButton").disabled=initializing||actionBusy||
+  !lite||!ready||running||pending;
+
+ $("launch").disabled=initializing||actionBusy||
+  !lite||!pending||running;
+
+ $("reject").disabled=initializing||actionBusy||
+  !lite||!pending||running;
+
+ $("mode").disabled=initializing||actionBusy||
+  running||pending||Boolean(deployment);
+}
+
+$("planButton").onclick=async()=>{
+ if(actionBusy||!deployment||
+    deployment.status!=="CONFIRMED")return;
+
+ actionBusy=true;
+ controls();
+
+ try{
+  const plan=await api("/api/plan",{
+   command:$("command").value,
+   deployment_id:deployment.id
+  });
+
+  deployment=plan.deployment;
+  missionId=plan.configuration.mission_id;
+  pending=true;
+  missionStatus="AWAITING_APPROVAL";
+  renderMissionPlan(plan);
+  tell("Deployment bound. Review before approval.");
+ }catch(e){tell(e.message)}
+ finally{
+  actionBusy=false;
+  controls();
+ }
+};
+
+async function approve(approved){
+ if(actionBusy||!pending||!missionId)return;
+ actionBusy=true;
+ $("launch").disabled=true;
+ $("reject").disabled=true;
+ try{
+  const result=await api("/api/missions/"+missionId+"/approve",{
+   approved,
+   approve_recovery:$("recovery").checked,
+   approve_relay:$("relay").checked
+  });
+  pending=false;
+  missionStatus=result.status;
+
+  if(approved){
+   deployment=result.deployment;
+  }else{
+   deployment=await api(
+    "/api/deployments/"+encodeURIComponent(deploymentId)
+   );
+   missionId=null;
+  }
+  failureQueued=false;
+  clearScene();
+  drones=[];
+  selected=null;
+  render();
+ }catch(e){tell(e.message)}
+ finally{
+  actionBusy=false;
+  controls();
+ }
+}
+
+$("launch").onclick=()=>approve(true);
+$("reject").onclick=()=>approve(false);
+
+$("inject").onclick=async()=>{
+ $("inject").disabled=true;
+ try{
+  await api("/api/missions/"+missionId+"/fail/"+$("failureDrone").value,{});
+  failureQueued=true;
+  tell("Simulated failure queued; waiting for backend confirmation.");
+ }catch(e){tell(e.message)}
+};
+
+$("mode").onchange=()=>{
+ generation++;
+ updateOrigin();
+ clearScene();
+ drones=[];
+ selected=null;
+ $("details").textContent="Select a drone.";
+ $("coverage").textContent="—";
+ $("rtf").textContent="—";
+ $("healing").textContent="No verified events.";
+ $("events").textContent="Waiting for telemetry.";
+ $("inject").disabled=true;
+ controls();
+ render();
+ overview();
+ weather();
+};
+
+async function poll(){
+ if(busy||initializing||actionBusy)return;
+ busy=true;
+ const g=generation;
+ try{
+  const mode=$("mode").value;
+  if(mode==="LIGHTWEIGHT"){
+   if(!missionId){
+    $("connection").textContent=deployment?
+     "DEPLOYMENT | "+deployment.status:
+     "SELECT DEPLOYMENT FIRST";
+    return;
+   }
+   const result=await api("/api/missions/"+missionId);
+   if(g!==generation)return;
+
+   missionStatus=result.status;
+   pending=result.status==="AWAITING_APPROVAL";
+
+   if(result.deployment &&
+      result.deployment.id===deploymentId){
+    deployment=result.deployment;
+   }
+
+   $("connection").textContent="LIGHTWEIGHT | "+result.status;
+   controls();
+
+   const t=result.telemetry;
+   if(!t)return;
+
+   drones=(t.drones||[]).map(d=>normalize(d,mode));
+
+   $("coverage").textContent=
+    t.environment?.coverage_percent!=null?
+    Number(t.environment.coverage_percent).toFixed(1)+"%":"—";
+
+   $("rtf").textContent="N/A";
+   occupancy(t.environment);
+
+
+   renderHistory([
+    ...(t.recovery_history||[]),
+    ...(t.network_healing||[])
+   ]);
+
+
+
+   renderMissionEvents(t,result);
+   updatePlanStatus(result.status);
+
+
+   $("inject").disabled=!(
+    result.status==="RUNNING"&&
+    t.phase==="EXPLORATION"&&!failureQueued
+   );
+  }else{
+   const t=await api("/api/geospatial/telemetry");
+   if(g!==generation)return;
+
+   if(t.mode!==mode){
+    $("connection").textContent="WAITING FOR "+mode+" DATA";
+    return;
+   }
+
+   const age=Date.now()/1000-t.timestamp;
+
+   $("connection").textContent=mode==="DEMO"?
+    "DEMO — ILLUSTRATIVE":
+    age>3?"HYBRID — STALE":"HYBRID — LIVE";
+
+   drones=(t.drones||[]).map(d=>normalize(d,mode));
+   $("rtf").textContent=Number.isFinite(t.rtf)?t.rtf.toFixed(3):"—";
+   $("coverage").textContent=t.mapping?.coverage_percent??"—";
+   renderHistory(t.relay_history||[]);
+   renderEventList(t.events||[]);
+  }
+
+  render();
+
+ }catch(e){
+  $("connection").textContent="TELEMETRY UNAVAILABLE";
+  tell(e.message);
+ }finally{
+  busy=false;
+ }
+}
+
+async function weather(){
+ if(!hasOrigin()){
+  $("weather").textContent="Select a deployment first.";
+  return;
+ }
+
+ const weatherGeneration=generation;
+
+ try{
+  const url="https://api.open-meteo.com/v1/forecast"+
+   "?latitude="+LAT+"&longitude="+LON+
+   "&current=temperature_2m,relative_humidity_2m,"+
+   "wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation";
+
+  const r=await fetch(url);
+  if(!r.ok)throw new Error("Weather service unavailable");
+  const w=(await r.json()).current;
+  if(weatherGeneration!==generation)return;
+
+  $("weather").textContent=
+   "Temperature: "+w.temperature_2m+" °C\n"+
+   "Humidity: "+w.relative_humidity_2m+"%\n"+
+   "Wind: "+w.wind_speed_10m+" km/h\n"+
+   "Direction: "+w.wind_direction_10m+"°\n"+
+   "Gusts: "+w.wind_gusts_10m+" km/h\n"+
+   "Precipitation: "+w.precipitation+" mm\n"+
+   "Updated: "+w.time+" UTC\n"+
+   "Source: Open-Meteo";
+  $("weather").style.whiteSpace="pre-line";
+
+ }catch(e){$("weather").textContent=e.message}
+}
+
+
+function makeElement(tag,cls,text){
+ const e=document.createElement(tag);
+ if(cls)e.className=cls;
+ if(text!==undefined)e.textContent=String(text);
+ return e;
+}
+
+function readable(value){
+ return String(value??"Unavailable")
+  .replaceAll("_"," ")
+  .toLowerCase()
+  .replace(/\b\w/g,c=>c.toUpperCase());
+}
+
+function infoRow(parent,label,value){
+ const row=makeElement("div","info-row");
+ row.append(
+  makeElement("span","",label),
+  makeElement("span","",value)
+ );
+ parent.append(row);
+}
+
+function renderMissionPlan(plan){
+ const target=$("plan");
+ const c=plan.configuration||{};
+ target.replaceChildren();
+
+ const chip=makeElement(
+  "div","status-chip","AWAITING APPROVAL"
+ );
+ chip.id="planStatus";
+
+ target.append(
+  chip,
+  makeElement("div","summary-title",
+   readable(plan.mission_type)),
+  makeElement("p","",plan.objective)
+ );
+
+ infoRow(target,"Fleet",c.drone_count+" drones");
+ infoRow(target,"Altitude",c.mission_altitude+" m");
+ infoRow(target,"Safety separation",
+  c.minimum_separation+" m");
+ infoRow(target,"Exploration cycles",c.max_cycles);
+ infoRow(target,"Self-healing",
+  c.enable_recovery?"Enabled":"Disabled");
+ infoRow(target,"Network healing",
+  c.enable_network_healing?"Enabled":"Disabled");
+ infoRow(target,"Checkpoint recovery",
+  c.enable_checkpoints?"Enabled":"Disabled");
+}
+
+function updatePlanStatus(status){
+ const chip=$("planStatus");
+ if(chip)chip.textContent=readable(status).toUpperCase();
+}
+
+function droneStatus(d){
+ if(d.failed||d.isolated)return "ISOLATED";
+ if(d.connected===false)return "DISCONNECTED";
+ if(d.in_air)return "AIRBORNE";
+ if(d.armed)return "ARMED";
+ return "GROUNDED";
+}
+
+function renderFleetCard(button,d){
+ const top=makeElement("div","fleet-top");
+ const status=makeElement(
+  "span","fleet-status",droneStatus(d)
+ );
+
+ status.style.color=d.failed||d.isolated?
+     "#FB7185":d.in_air?"#4ADE80":"#B8C4DF";
+
+ top.append(
+  makeElement("span","fleet-id",d.id),
+  status
+ );
+
+ const bottom=makeElement("div","fleet-bottom");
+
+ const track=makeElement("div","battery-track");
+ const fill=makeElement("div","battery-fill");
+
+ const battery=Number.isFinite(d.battery)?
+  Math.max(0,Math.min(100,d.battery)):null;
+
+ fill.style.width=(battery??0)+"%";
+ fill.style.background=battery===null?"#64748b":
+  battery>50?"#34d399":
+  battery>25?"#fbbf24":"#fb7185";
+
+ track.append(fill);
+
+ bottom.append(
+  makeElement("span","",d.backend.toUpperCase()),
+  track,
+  makeElement("span","",
+   battery===null?"N/A":battery.toFixed(1)+"%")
+ );
+
+ button.replaceChildren(top,bottom);
+}
+
+function renderDroneDetails(d){
+ const target=$("details");
+ target.replaceChildren();
+
+ const chip=makeElement(
+  "div","status-chip",droneStatus(d)
+ );
+ chip.style.color=d.failed||d.isolated?
+     "#B83D32":"#21765C";
+
+ target.append(
+  chip,
+  makeElement("div","summary-title",d.id)
+ );
+
+ const g=geo(d.east,d.north);
+
+ infoRow(target,"Platform",d.backend.toUpperCase());
+ infoRow(target,"Role",readable(d.role));
+ infoRow(target,"Altitude",
+  Number(d.altitude).toFixed(1)+" m");
+ infoRow(target,"Battery",
+  Number.isFinite(d.battery)?
+  d.battery.toFixed(1)+"%":"N/A");
+ infoRow(target,"Latitude",g.lat.toFixed(6));
+ infoRow(target,"Longitude",g.lon.toFixed(6));
+ infoRow(target,"Armed",d.armed?"Yes":"No");
+}
+
+function renderHistory(history){
+ const target=$("healing");
+ target.replaceChildren();
+
+ if(!history.length){
+  target.textContent="No recovery or relay events recorded.";
+  return;
+ }
+
+ for(const h of history.slice(-8).reverse()){
+  const card=makeElement("div","event-card");
+
+  card.append(makeElement(
+   "div","summary-title",
+   readable(h.status??h.event??h.action??"Recovery record")
+  ));
+
+  if(h.drone_id!==undefined)
+   infoRow(card,"Drone",h.drone_id);
+
+  if(h.failed_drone!==undefined)
+   infoRow(card,"Failed drone",h.failed_drone);
+
+  if(h.replacement_drone!==undefined)
+   infoRow(card,"Replacement",h.replacement_drone);
+
+  if(h.partitions_before!==undefined)
+   infoRow(card,"Partitions before",
+     Array.isArray(h.partitions_before)?
+     h.partitions_before.length:h.partitions_before);
+
+  const after=h.actual_partitions_after??h.partitions_after;
+
+  if(after!==undefined)
+   infoRow(card,"Partitions after",
+     Array.isArray(after)?after.length:after);
+
+  if(h.reason)
+   infoRow(card,"Reason",readable(h.reason));
+
+  target.append(card);
+ }
+}
+
+function renderMissionEvents(t,result){
+ const target=$("events");
+ target.replaceChildren();
+
+ const card=makeElement("div","event-card");
+
+ infoRow(card,"Mission",readable(result.status));
+ infoRow(card,"Phase",readable(t.phase));
+
+ if(Number.isFinite(t.simulation_time)){
+  infoRow(card,"Simulation time",
+   t.simulation_time.toFixed(1)+" s");
+ }
+
+ if(result.error){
+  card.append(makeElement("p","",result.error));
+  card.style.borderLeftColor="#fb7185";
+ }
+
+ target.append(card);
+}
+
+function renderEventList(events){
+ const target=$("events");
+ target.replaceChildren();
+
+ for(const event of events.slice(-12).reverse()){
+  const label=typeof event==="string"?event:
+   event.event??event.message??event.status??"Mission event";
+
+  target.append(makeElement(
+   "div","event-card",readable(label)
+  ));
+ }
+}
+
+async function initializeDeployment(){
+
+ const plannerLink=document.createElement("a");
+ plannerLink.href="/deployment-planner";
+ plannerLink.textContent="← Deployment Planner";
+ plannerLink.style.display="block";
+ plannerLink.style.marginBottom="12px";
+ $("command").before(plannerLink);
+
+ controls();
+
+ try{
+  if(deploymentId){
+   deployment=await api(
+    "/api/deployments/"+encodeURIComponent(deploymentId)
+   );
+
+   $("mode").value=deployment.mode;
+
+   if(deployment.mission_id &&
+      deployment.mode==="LIGHTWEIGHT"){
+
+    try{
+     const result=await api(
+      "/api/missions/"+
+      encodeURIComponent(deployment.mission_id)
+     );
+
+     missionId=deployment.mission_id;
+     missionStatus=result.status;
+     pending=missionStatus==="AWAITING_APPROVAL";
+
+     if(result.plan){
+      renderMissionPlan(result.plan);
+      updatePlanStatus(missionStatus);
+     }
+
+    }catch(e){
+     tell("Historical deployment: live mission unavailable.");
+    }
+   }
+
+   if(deployment.fleet_size!==10 &&
+      deployment.mode==="LIGHTWEIGHT"){
+    tell("Return to Deployment Planner and select 10 drones.");
+   }
+
+  }else{
+   tell("Choose and confirm a location in Deployment Planner.");
+  }
+
+ }catch(e){
+  deployment=null;
+  tell(e.message);
+ }finally{
+  generation++;
+  updateOrigin();
+  drawDeploymentOverlay();
+  overview();
+  weather();
+  initializing=false;
+  controls();
+  poll();
+ }
+}
+
+imagery("satellite");
+initializeDeployment();
+
+setInterval(()=>{
+ if(!document.hidden)poll();
+},1000);
+
+setInterval(weather,600000);
+</script>
+<link rel="stylesheet" href="/geospatial/shared/operations-theme.css?v=3">
+<script src="/geospatial/shared/swarmsim-nav.js"></script>
+
+<!-- SWARMSIM AUTOMATIC CESIUM CONFIG -->
+<script src="/geospatial/shared/cesium-config.js"></script>
+</body>
+</html>

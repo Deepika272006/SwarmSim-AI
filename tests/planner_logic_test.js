@@ -1,0 +1,27 @@
+// Run: node tests/planner_logic_test.js   (skipped by apply_batch2.sh if node is missing)
+const assert = require("assert");
+require("../frontend/geospatial/shared/geo.js");
+const L = require("../frontend/geospatial/shared/planner_logic.js");
+assert.strictEqual(L.parseCoord("21.25", -90, 90), 21.25);
+assert.strictEqual(L.parseCoord("abc", -90, 90), null);
+assert.strictEqual(L.parseCoord("", -90, 90), null);
+assert.strictEqual(L.parseCoord("91", -90, 90), null);
+assert.strictEqual(L.parseCoord("NaN", -90, 90), null);
+assert.strictEqual(L.parseCoord("1e3", -90, 90000), null);
+assert.strictEqual(L.parseCoord("-.5", -90, 90), -0.5);
+const o = { latitude: 21.25, longitude: 75.3 };
+assert.ok(Math.abs(L.boundaryAreaM2({ type: "circle", radius: 200 }, o) - 125663.706) < 0.01);
+assert.strictEqual(L.boundaryAreaM2({ type: "rectangle", width: 400, height: 300 }, o), 120000);
+const sq = [[-100,-100],[100,-100],[100,100],[-100,100]].map(p => { const g = globalThis.SwarmGeo.enuToGeodetic(21.25, 75.3, p[0], p[1]); return { latitude: g.latitude, longitude: g.longitude }; });
+assert.ok(Math.abs(L.boundaryAreaM2({ type: "polygon", vertices: sq }, o) - 40000) < 5);
+const rc = L.rectCorners(21.25, 75.3, 400, 300);
+assert.strictEqual(rc.length, 4);
+assert.strictEqual(L.validateArea({ type: "circle", radius: 5 }) !== null, true);
+assert.strictEqual(L.validateArea({ type: "circle", radius: 200 }), null);
+assert.strictEqual(L.validateArea({ type: "polygon", vertices: [1, 2] }) !== null, true);
+assert.strictEqual(L.validateArea({ type: "none" }), null);
+assert.strictEqual(L.buildBoundary({ type: "none" }, o), null);
+assert.deepStrictEqual(L.buildBoundary({ type: "circle", radius: 50 }, o).center, { latitude: 21.25, longitude: 75.3 });
+assert.ok(/Hybrid/.test(L.friendlyError(409, { error: "HYBRID_ORIGIN_FIXED" })));
+assert.ok(/HTTP 500/.test(L.friendlyError(500, null)));
+console.log("planner_logic tests passed");

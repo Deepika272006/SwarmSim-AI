@@ -1,0 +1,88 @@
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+swarm-env/
+
+# Private configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials.json
+secrets.json
+
+# Runtime data
+/data/
+/logs/
+/backups/
+/frontend/live/
+/results/
+
+# Databases
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Captured media and network logs
+*.webm
+*.mp4
+*.pcap
+*.pcapng
+*.log
+
+# Development archives
+*.zip
+*.tgz
+*.tar.gz
+
+# Temporary development patches
+/apply_*.py
+/apply_*.sh
+/finish_batch*.py
+/improve_media_gallery.py
+/integrate_permanent_media.py
+/swarmsim_inspect.sh
+
+# Source dumps
+/SWARMSIM_COMPLETE_SOURCE.txt
+/batch3_sources.txt
+/geospatial_current.txt
+/inspection_report.txt
+/swarmsim_inspect*.txt
+/swarmsim_website_source.txt
+
+# Operating system and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Build outputs
+build/
+dist/
+*.egg-info/
+
+# Historical source backups
+*.backup
+*.bak
+*.old
+*.pre_*
+*.before_*
+*.orig
+*~
+
+/experiments/*.json
+*_backup.py

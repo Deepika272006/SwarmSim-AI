@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SwarmSim AI | Geographical Camera</title>
+
+<script src="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Cesium.js"></script>
+
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Widgets/widgets.css">
+
+<style>
+*{box-sizing:border-box}
+body{
+    margin:0;
+    background:#F4F6F2;
+    color:#233D3B;
+    font-family:Arial,sans-serif;
+}
+header{
+    padding:20px 4%;
+    background:white;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+header h2{margin:0}
+header span{color:#FF5722}
+a{color:#233D3B;text-decoration:none}
+main{padding:24px;max-width:1500px;margin:auto}
+.layout{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 300px;
+    gap:18px;
+}
+.panel{
+    background:white;
+    border:1px solid #DCE4E0;
+    border-radius:12px;
+    padding:16px;
+}
+.camera-frame{
+    position:relative;
+    height:65vh;
+    min-height:350px;
+    background:#202827;
+    border-radius:8px;
+    overflow:hidden;
+}
+#globe{position:absolute;inset:0}
+#hud{
+    position:absolute;
+    top:12px;
+    left:12px;
+    padding:14px;
+    background:#202827dd;
+    color:white;
+    border-radius:6px;
+    font:13px monospace;
+    line-height:1.8;
+    pointer-events:none;
+    white-space:pre-line;
+}
+#reticle{
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    color:white;
+    font-size:32px;
+    pointer-events:none;
+}
+button,select{
+    width:100%;
+    padding:12px;
+    margin:6px 0;
+    border:1px solid #DCE4E0;
+    border-radius:6px;
+    background:white;
+    color:#233D3B;
+}
+button{cursor:pointer}
+button.primary{
+    background:#FF5722;
+    color:white;
+    border:0;
+}
+label{font-size:12px;font-weight:bold}
+input[type=range]{
+    width:100%;
+    accent-color:#FF5722;
+}
+small{color:#647773;line-height:1.6}
+#status{font-size:13px;margin:12px 0}
+@media(max-width:850px){
+    .layout{grid-template-columns:1fr}
+}
+</style>
+<script src="/shared/geo.js"></script>
+
+<link rel="stylesheet" href="/geospatial/shared/swarmsim-design.css">
+<link rel="stylesheet" href="/geospatial/shared/operational-nav.css">
+<script src="/geospatial/shared/camera-history.js"></script>
+
+<link rel="stylesheet"
+ href="/geospatial/shared/media-storage.css">
+<script src="/geospatial/shared/media-storage.js"></script>
+<!-- SWARMSIM_PERMANENT_MEDIA -->
+</head>
+
+<body>
+<div id="ss-navigation"></div>
+<header>
+    <h2>SwarmSim <span>AI</span></h2>
+    <a href="/command-center">Command Center</a>
+</header>
+
+<main>
+<small>04 / GEOSPATIAL INTELLIGENCE</small>
+<h1>Geographical drone camera</h1>
+
+<div class="layout">
+<section class="panel">
+
+<div class="camera-frame" id="frame">
+    <div id="globe"></div>
+    <div id="hud">Waiting for telemetry...</div>
+    <div id="reticle">+</div>
+</div>
+
+<div id="status">Initializing...</div>
+
+<small>
+    Geographical virtual camera using satellite imagery.
+    Not live aerial photography.
+    Drone movement comes from simulation telemetry.
+</small>
+
+</section>
+
+<aside class="panel">
+
+<h2>Camera controls</h2>
+
+<label>DEPLOYMENT REFERENCE</label>
+<p id="deploymentReference">No mission selected</p>
+
+<label>MISSION</label>
+<select id="mission">
+    <option value="">Select mission</option>
+</select>
+
+<label>DRONE</label>
+<select id="drone"></select>
+
+<label>CAMERA MODE</label>
+<select id="mode">
+    <option value="FPV">Geographical FPV</option>
+    <option value="SURVEY">Downward survey</option>
+</select>
+
+<label>GIMBAL ROTATION</label>
+<input type="range" id="yaw"
+min="-180" max="180" value="0" step="5">
+
+<label>CAMERA PITCH</label>
+<input type="range" id="pitch"
+min="5" max="85" value="60">
+
+<label>CAMERA ZOOM</label>
+<input type="range" id="zoom"
+min="1" max="4" value="1" step="0.1">
+
+<button id="overview">Area overview</button>
+
+<button id="follow" class="primary">
+    Follow selected drone
+</button>
+
+<button id="capture">Capture geographical image</button>
+
+<button id="fullscreen">Fullscreen camera</button>
+
+<button id="refresh">Refresh missions</button>
+
+<button onclick="location.href='/geospatial/camera/index.html'">
+    Open synthetic RGB / thermal camera
+</button>
+
+
+    <h3>3D environment</h3>
+
+    <label>CESIUM ION TOKEN</label>
+    <input id="ionToken" type="password"
+        placeholder="Paste your access token"
+        autocomplete="off"
+        style="width:100%;padding:10px;
+        border:1px solid #DCE4E0;
+        border-radius:6px">
+
+    <button id="enableTerrain">
+        Enable real terrain
+    </button>
+
+    <button id="enableBuildings">
+        Enable 3D buildings
+    </button>
+
+    <button id="resetEnvironment">
+        Reset to satellite mode
+    </button>
+
+    <label>CAMERA ALTITUDE MODE</label>
+
+    <select id="altitudeMode">
+        <option value="PREVIEW">
+            Elevated preview
+        </option>
+        <option value="ACTUAL">
+            Actual simulated altitude
+        </option>
+    </select>
+
+    <label>PREVIEW HEIGHT</label>
+    <select id="previewHeight">
+        <option value="60">60 meters</option>
+        <option value="100">100 meters</option>
+        <option value="150">150 meters</option>
+        <option value="250">250 meters</option>
+    </select>
+
+    <p id="environmentStatus">
+        Satellite mode active
+    </p>
+
+    <h3>Imagery information</h3>
+<small>
+    Source: Esri World Imagery.<br>
+    Terrain: Optional geographical elevation.<br>
+    Location: Confirmed mission deployment.<br>
+    Buildings: Optional OSM geometry.
+</small>
+
+</aside>
+</div>
+</main>
+
+<script>
+const C=Cesium;
+const $=id=>document.getElementById(id);
+
+// Same lightweight origin as the command center.
+// BATCH3C_CAMERA
+let LAT=null;
+let LON=null;
+
+const params=new URLSearchParams(location.search);
+const requestedMission=params.get("mission");
+const requestedDrone=params.get("drone");
+
+let currentOriginMission=null;
+let requestedDroneApplied=false;
+
+function hasOrigin(){
+    return Number.isFinite(LAT)&&Number.isFinite(LON);
+}
+
+function applyMissionOrigin(result,mission){
+
+    const dep=result.deployment;
+
+    if(!dep||!dep.origin||
+       !Number.isFinite(dep.origin.latitude)||
+       !Number.isFinite(dep.origin.longitude)){
+
+        LAT=null;
+        LON=null;
+        latest=null;
+        $("deploymentReference").textContent=
+            "Legacy mission — geographical origin unknown";
+        return false;
+    }
+
+    const changed=
+        currentOriginMission!==mission||
+        LAT!==dep.origin.latitude||
+        LON!==dep.origin.longitude;
+
+    LAT=dep.origin.latitude;
+    LON=dep.origin.longitude;
+
+    $("deploymentReference").textContent=
+        dep.name+" | "+
+        LAT.toFixed(6)+", "+LON.toFixed(6);
+
+    const back=document.querySelector(
+        'header a[href^="/command-center"]'
+    );
+
+    if(back){
+        back.href="/command-center?deployment="+
+            encodeURIComponent(dep.id);
+    }
+
+    if(changed){
+        terrainGeneration++;
+        sampledPosition=null;
+        groundHeight=0;
+        previous.clear();
+        currentOriginMission=mission;
+    }
+
+    return true;
+}
+const R=6378137;
+
+C.Ion.defaultAccessToken="";
+
+const viewer=new C.Viewer("globe",{
+    baseLayer:false,
+    terrainProvider:new C.EllipsoidTerrainProvider(),
+    animation:false,
+    timeline:false,
+    geocoder:false,
+    homeButton:false,
+    sceneModePicker:false,
+    baseLayerPicker:false,
+    navigationHelpButton:false,
+    fullscreenButton:false,
+    infoBox:false,
+    selectionIndicator:false,
+    requestRenderMode:true,
+    maximumRenderTimeChange:Infinity,
+
+    contextOptions:{
+        webgl:{preserveDrawingBuffer:true}
+    }
+});
+
+viewer.resolutionScale=1.0;
+viewer.scene.globe.maximumScreenSpaceError=1.5;
+
+let following=true;
+
+let terrainActive=false;
+let buildingTiles=null;
+let groundHeight=0;
+let environmentBusy=false;
+let terrainGeneration=0;
+let sampledPosition=null;
+let terrainSampling=false;
+
+function cameraHeight(z){
+    const actual=Math.max(z,0.5);
+
+    if($("altitudeMode").value==="ACTUAL"){
+        return actual;
+    }
+
+    return Math.max(
+        actual,
+        Number($("previewHeight").value)
+    );
+}
+
+async function updateGroundHeight(){
+    if(!terrainActive||!latest||terrainSampling)return;
+
+    const d=latest.drone;
+    const g=geo(d.east,d.north);
+
+    if(sampledPosition&&Math.hypot(
+        d.east-sampledPosition.east,
+        d.north-sampledPosition.north
+    )<2)return;
+
+    terrainSampling=true;
+    const generation=terrainGeneration;
+    const provider=viewer.terrainProvider;
+
+    try{
+        const points=await C.sampleTerrainMostDetailed(
+            provider,
+            [C.Cartographic.fromDegrees(g.lon,g.lat)]
+        );
+
+        if(generation!==terrainGeneration)return;
+
+        if(Number.isFinite(points[0].height)){
+            groundHeight=points[0].height;
+            sampledPosition={
+                east:d.east,
+                north:d.north
+            };
+            updateCamera();
+        }
+    }catch(error){
+        $("environmentStatus").textContent=
+            "Terrain sampling unavailable: "+error.message;
+    }finally{
+        terrainSampling=false;
+    }
+}
+
+let busy=false;
+let latest=null;
+let imageryReady=false;
+
+const previous=new Map();
+
+function geo(east,north){
+ const p=window.SwarmGeo.enuToGeodetic(
+  LAT,LON,east,north
+ );
+ return {lat:p.latitude,lon:p.longitude};
+}
+
+async function loadImagery(){
+    try{
+        const provider=
+            await C.ArcGisMapServerImageryProvider.fromUrl(
+                "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer"
+            );
+
+        viewer.imageryLayers.addImageryProvider(provider);
+        imageryReady=true;
+
+        viewer.scene.requestRender();
+
+    }catch(error){
+        $("status").textContent=
+            "Satellite imagery unavailable: "+error.message;
+    }
+}
+
+function overview(){
+    following=false;
+
+    if(!hasOrigin()){
+        viewer.camera.setView({
+            destination:C.Rectangle.fromDegrees(
+                68,6,98,37.6
+            )
+        });
+        viewer.scene.requestRender();
+        return;
+    }
+
+    viewer.camera.setView({
+        destination:C.Cartesian3.fromDegrees(
+            LON,LAT,350
+        ),
+        orientation:{
+            heading:0,
+            pitch:C.Math.toRadians(-90),
+            roll:0
+        }
+    });
+
+    viewer.scene.requestRender();
+}
+
+async function api(path){
+    const response=await fetch(path,{
+        cache:"no-store"
+    });
+
+    if(!response.ok){
+        throw new Error("HTTP "+response.status);
+    }
+
+    return response.json();
+}
+
+async function loadMissions(){
+    try{
+        const data=await SwarmCameraAPI.get("/api/missions");
+
+        const missions=Array.isArray(data)
+            ?data:data.missions;
+
+        if(!Array.isArray(missions)){
+            throw new Error("Unsupported mission list");
+        }
+
+        const old=$("mission").value||
+            requestedMission||"";
+
+        $("mission").replaceChildren(
+            new Option("Select mission","")
+        );
+
+        for(const m of missions){
+            const id=m.mission_id||
+                m.id||
+                m.plan?.configuration?.mission_id;
+
+            if(id){
+                $("mission").add(
+                    new Option(
+                        id+" — "+m.status,id
+                    )
+                );
+            }
+        }
+
+        if([...$("mission").options]
+            .some(o=>o.value===old)){
+            $("mission").value=old;
+        }
+
+    }catch(error){
+        $("status").textContent=error.message;
+    }
+}
+
+function updateCamera(){
+    if(!latest||!hasOrigin())return;
+
+    const d=latest.drone;
+
+    const e=Number(d.east);
+    const n=Number(d.north);
+    const z=Number(d.altitude);
+
+    if(![e,n,z].every(Number.isFinite))return;
+
+    const position=geo(e,n);
+
+    const heading=latest.heading+
+        C.Math.toRadians(Number($("yaw").value));
+
+    const survey=$("mode").value==="SURVEY";
+
+    const pitch=survey
+        ?-90
+        :-Number($("pitch").value);
+
+    const zoom=Number($("zoom").value);
+
+    if(following){
+        viewer.camera.setView({
+            destination:C.Cartesian3.fromDegrees(
+                position.lon,
+                position.lat,
+                groundHeight+cameraHeight(z)
+            ),
+            orientation:{
+                heading,
+                pitch:C.Math.toRadians(pitch),
+                roll:0
+            }
+        });
+
+        if(viewer.camera.frustum instanceof
+            C.PerspectiveFrustum){
+
+            viewer.camera.frustum.fov=
+                2*Math.atan(
+                    Math.tan(Math.PI/6)/zoom
+                );
+        }
+    }
+
+    $("hud").textContent=
+        latest.id+" | GEOGRAPHICAL "+
+        $("mode").value+"\n"+
+        "DRONE ALT "+z.toFixed(2)+" m\n"+
+        "PREVIEW ALT "+cameraHeight(z).toFixed(2)+" m\n"+
+        "LAT "+position.lat.toFixed(6)+"\n"+
+        "LON "+position.lon.toFixed(6)+"\n"+
+        "BAT "+(
+            Number.isFinite(d.battery)
+                ?d.battery.toFixed(1)+"%"
+                :"N/A"
+        )+"\n"+
+        "ZOOM "+zoom.toFixed(1)+"x\n"+
+        latest.status+
+        (following?" | FOLLOW":" | OVERVIEW");
+
+    viewer.scene.requestRender();
+}
+
+async function poll(){
+    if(busy)return;
+
+    const mission=$("mission").value;
+
+    if(!mission)return;
+
+    busy=true;
+
+    try{
+        const result=await SwarmCameraAPI.get("/api/missions/"+encodeURIComponent(mission)
+        );
+
+        if(mission!==$("mission").value)return;
+
+        if(!applyMissionOrigin(result,mission)){
+            $("hud").textContent=
+                "Geographical origin unavailable";
+            $("status").textContent=
+                "Select a mission with a confirmed deployment.";
+            overview();
+            return;
+        }
+
+        const drones=result.telemetry?.drones;
+
+        if(!Array.isArray(drones)||!drones.length){
+            latest=null;
+            $("status").textContent="Waiting for telemetry";
+            return;
+        }
+
+        const selected=$("drone").value;
+
+        const desiredDrone=
+            !requestedDroneApplied&&requestedDrone?
+            requestedDrone.replace(/^D/,"").replace(/^0+/,""):
+            null;
+
+        $("drone").replaceChildren();
+
+        for(const d of drones){
+            const raw=d.drone_id??d.id;
+            if(raw==null)continue;
+
+            const id=String(raw);
+
+            $("drone").add(new Option(
+                "D"+id.replace(/^D/,"").padStart(2,"0"),
+                id
+            ));
+        }
+
+        if([...$("drone").options]
+            .some(o=>o.value===selected)){
+            $("drone").value=selected;
+        }
+
+        if(desiredDrone!==null){
+            const option=[...$("drone").options].find(
+                o=>o.value.replace(/^D/,"")
+                    .replace(/^0+/,"")===desiredDrone
+            );
+
+            if(option){
+                $("drone").value=option.value;
+                requestedDroneApplied=true;
+            }
+        }
+
+        const d=drones.find(d=>
+            String(d.drone_id??d.id)===$("drone").value
+        );
+
+        if(!d||d.failed||d.isolated||
+            d.connected===false){
+
+            latest=null;
+            $("hud").textContent="Camera unavailable";
+            return;
+        }
+
+        const id="D"+String(d.drone_id??d.id)
+            .replace(/^D/,"").padStart(2,"0");
+
+        const key=mission+":"+id;
+        const old=previous.get(key);
+
+        let heading=old?.heading??0;
+
+        if(old){
+            const de=d.east-old.east;
+            const dn=d.north-old.north;
+
+            if(Math.hypot(de,dn)>0.05){
+                heading=Math.atan2(de,dn);
+            }
+        }
+
+        previous.set(key,{
+            east:d.east,
+            north:d.north,
+            heading
+        });
+
+        latest={
+            drone:d,
+            id,
+            heading,
+            mission,
+            status:result.status
+        };
+
+        updateCamera();
+        updateGroundHeight();
+
+        $("status").textContent=
+            result.status+
+            " | Latest simulation snapshot"+
+            (imageryReady?" | Imagery provider ready":
+                " | Imagery not ready");
+
+    }catch(error){
+        latest=null;
+        $("hud").textContent="Telemetry unavailable";
+        $("status").textContent=error.message;
+
+    }finally{
+        busy=false;
+    }
+}
+
+$("mission").onchange=()=>{
+    latest=null;
+    LAT=null;
+    LON=null;
+    currentOriginMission=null;
+    terrainGeneration++;
+    sampledPosition=null;
+    groundHeight=0;
+    previous.clear();
+    requestedDroneApplied=true;
+    $("deploymentReference").textContent=
+        "Loading mission deployment...";
+    overview();
+    following=true;
+    $("hud").textContent="Waiting for mission telemetry";
+    poll();
+};
+
+$("drone").onchange=()=>{
+    latest=null;
+    terrainGeneration++;
+    sampledPosition=null;
+    groundHeight=0;
+    following=true;
+    poll();
+};
+
+$("mode").onchange=()=>{
+    following=true;
+    updateCamera();
+};
+
+for(const id of ["yaw","pitch","zoom"]){
+    $(id).oninput=updateCamera;
+}
+
+$("overview").onclick=overview;
+
+$("follow").onclick=()=>{
+    following=true;
+    updateCamera();
+};
+
+$("refresh").onclick=loadMissions;
+
+$("fullscreen").onclick=()=>{
+    $("frame").requestFullscreen().catch(error=>{
+        $("status").textContent=error.message;
+    });
+};
+
+$("capture").onclick=()=>{
+    if(!latest||!imageryReady||!following){
+        $("status").textContent=
+            "Select a valid drone and follow its camera first.";
+        return;
+    }
+
+    try{
+        viewer.render();
+
+        // Include visible imagery attribution in saved frame.
+        const output=document.createElement("canvas");
+        const source=viewer.scene.canvas;
+
+        output.width=source.width;
+        output.height=source.height+55;
+
+        const ctx=output.getContext("2d");
+
+        ctx.drawImage(source,0,0);
+
+        ctx.fillStyle="#202827";
+        ctx.fillRect(
+            0,source.height,output.width,55
+        );
+
+        ctx.fillStyle="white";
+        ctx.font="12px Arial";
+
+        ctx.fillText(
+            "SwarmSim AI | "+latest.id+
+            " | Geographical simulation",
+            10,source.height+17
+        );
+
+        ctx.fillText(
+            "Imagery: Esri World Imagery",
+            10,source.height+34
+        );
+
+        const credits=viewer.cesiumWidget
+            .creditContainer.innerText;
+
+        ctx.fillText(
+            credits.replace(/\s+/g," ").slice(0,180),
+            10,source.height+49
+        );
+
+        const a=document.createElement("a");
+
+        a.href=output.toDataURL("image/png");
+        a.download=latest.mission+"_"+latest.id+
+            "_GEO_"+Date.now()+".png";
+
+        a.click();
+
+    }catch(error){
+        $("status").textContent=
+            "Capture failed: "+error.message;
+    }
+};
+
+
+function getToken(){
+    const token=$("ionToken").value.trim();
+
+    if(!token){
+        throw new Error("Enter a Cesium ion access token.");
+    }
+
+    C.Ion.defaultAccessToken=token;
+}
+
+$("enableTerrain").onclick=async()=>{
+    if(environmentBusy)return;
+    environmentBusy=true;
+
+    try{
+        getToken();
+
+        $("environmentStatus").textContent=
+            "Loading geographical terrain...";
+
+        const provider=await C.createWorldTerrainAsync();
+
+        viewer.terrainProvider=provider;
+
+        terrainGeneration++;
+        terrainActive=true;
+        sampledPosition=null;
+
+        await updateGroundHeight();
+
+        $("environmentStatus").textContent=
+            "Terrain provider enabled.";
+
+        viewer.scene.requestRender();
+
+    }catch(error){
+        $("environmentStatus").textContent=
+            "Terrain unavailable: "+error.message;
+    }finally{
+        environmentBusy=false;
+    }
+};
+
+$("enableBuildings").onclick=async()=>{
+    if(environmentBusy)return;
+    environmentBusy=true;
+
+    try{
+        if(buildingTiles){
+            viewer.scene.primitives.remove(buildingTiles);
+            buildingTiles=null;
+
+            $("enableBuildings").textContent=
+                "Enable 3D buildings";
+
+            $("environmentStatus").textContent=
+                "3D buildings disabled.";
+
+            viewer.scene.requestRender();
+            return;
+        }
+
+        getToken();
+
+        $("environmentStatus").textContent=
+            "Loading geographical buildings...";
+
+        buildingTiles=await C.createOsmBuildingsAsync();
+
+        viewer.scene.primitives.add(buildingTiles);
+
+        $("enableBuildings").textContent=
+            "Disable 3D buildings";
+
+        $("environmentStatus").textContent=
+            "Building layer enabled. Coverage varies.";
+
+        viewer.scene.requestRender();
+
+    }catch(error){
+        $("environmentStatus").textContent=
+            "Buildings unavailable: "+error.message;
+    }finally{
+        environmentBusy=false;
+    }
+};
+
+$("resetEnvironment").onclick=()=>{
+    if(environmentBusy)return;
+
+    terrainGeneration++;
+    terrainActive=false;
+    sampledPosition=null;
+    groundHeight=0;
+
+    viewer.terrainProvider=
+        new C.EllipsoidTerrainProvider();
+
+    if(buildingTiles){
+        viewer.scene.primitives.remove(buildingTiles);
+        buildingTiles=null;
+    }
+
+    $("enableBuildings").textContent=
+        "Enable 3D buildings";
+
+    $("environmentStatus").textContent=
+        "Satellite mode active.";
+
+    updateCamera();
+    viewer.scene.requestRender();
+};
+
+$("altitudeMode").onchange=updateCamera;
+$("previewHeight").onchange=updateCamera;
+
+overview();
+loadImagery();
+loadMissions();
+
+setInterval(()=>{
+    if(!document.hidden)poll();
+},500);
+</script>
+<link rel="stylesheet" href="/geospatial/shared/operations-theme.css?v=3">
+<script src="/geospatial/shared/swarmsim-nav.js"></script>
+
+<script src="/geospatial/camera/geo_recorder.js"></script>
+
+<script src="/geospatial/perception/geo_detector.js"></script>
+<script src="/geospatial/perception/geo_vision_ui.js"></script>
+
+
+<!-- SWARMSIM MEDIA GALLERY V1 -->
+
+<style>
+#ss-media-section {
+    margin-top: 24px;
+    padding: 24px;
+    background: #1D2747;
+    border: 1px solid #465579;
+    border-radius: 16px;
+    color: #F5F7FF;
+}
+
+#ss-media-section h2 {
+    color: #FFD229 !important;
+    font-size: 24px;
+    margin: 0 0 8px;
+}
+
+#ss-media-section .gallery-description {
+    color: #B8C4DF !important;
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+#ss-media-section .ss-gallery-grid {
+    display: grid !important;
+    grid-template-columns:
+        repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 20px;
+    max-height: none !important;
+    overflow: visible !important;
+}
+
+.ss-gallery-grid > div {
+    background: #141832 !important;
+    border: 1px solid #465579 !important;
+    border-radius: 12px;
+    padding: 16px;
+    min-width: 0;
+}
+
+.ss-gallery-grid img,
+.ss-gallery-grid video {
+    display: block;
+    width: 100% !important;
+    max-width: 100% !important;
+    aspect-ratio: 16 / 9;
+    height: auto !important;
+    object-fit: contain;
+    background: #0C1025;
+    border-radius: 8px;
+}
+
+.ss-gallery-grid a[download] {
+    display: block;
+    background: #FFD229 !important;
+    color: #121735 !important;
+    padding: 14px;
+    text-align: center;
+    font-weight: 700;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.ss-gallery-grid button {
+    width: 100%;
+    margin-top: 10px;
+}
+
+#ss-gallery-count {
+    color: #FFD229;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+@media(max-width: 700px) {
+    #ss-media-section {
+        padding: 14px;
+    }
+}
+</style>
+
+<script>
+(function () {
+    function relocateGallery() {
+        if (document.getElementById("ss-media-section"))
+            return;
+
+        const heading = Array.from(
+            document.querySelectorAll("h2,h3,h4")
+        ).find(el =>
+            el.textContent.trim().toLowerCase()
+            === "captured media"
+        );
+
+        if (!heading) {
+            console.warn("Media gallery heading not found");
+            return;
+        }
+
+        const gallery = heading.nextElementSibling;
+
+        if (!gallery || !gallery.id) {
+            console.warn("Gallery container not identified");
+            return;
+        }
+
+        const canvas = document.querySelector(
+            ".cesium-widget canvas"
+        );
+
+        if (!canvas) return;
+
+        const cameraPanel = canvas.closest(
+            "section, article, .panel, .card"
+        );
+
+        if (!cameraPanel ||
+            cameraPanel.contains(gallery)) {
+            console.warn("Camera panel not identified");
+            return;
+        }
+
+        const section = document.createElement("section");
+        section.id = "ss-media-section";
+
+        section.innerHTML = `
+            <h2>Captured Media Gallery</h2>
+            <p class="gallery-description">
+                Review geographical simulation images
+                and recorded drone camera footage.
+            </p>
+            <div id="ss-gallery-count"></div>
+        `;
+
+        gallery.classList.add("ss-gallery-grid");
+
+        cameraPanel.appendChild(section);
+        section.appendChild(gallery);
+
+        heading.remove();
+
+        function updateCount() {
+            const count = gallery.querySelectorAll(
+                "img, video"
+            ).length;
+
+            document.getElementById(
+                "ss-gallery-count"
+            ).textContent = count
+                ? count + " captured media items"
+                : "No media captured yet.";
+        }
+
+        new MutationObserver(updateCount).observe(
+            gallery,
+            {childList: true, subtree: true}
+        );
+
+        updateCount();
+
+        console.log("SWARMSIM MEDIA GALLERY READY");
+    }
+
+    if (document.readyState === "complete") {
+        relocateGallery();
+    } else {
+        window.addEventListener(
+            "load", relocateGallery, {once: true}
+        );
+    }
+})();
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    SwarmMedia.mount("geographical");
+});
+</script>
+
+<!-- SWARMSIM AUTOMATIC CESIUM CONFIG -->
+<script src="/geospatial/shared/cesium-config.js"></script>
+</body>
+</html>

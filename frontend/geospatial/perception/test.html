@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>SwarmSim Vision Test</title>
+</head>
+<body style="font-family:Arial;padding:30px">
+
+<h1>SwarmSim perception test</h1>
+
+<canvas id="test" width="640" height="480"
+style="max-width:100%;border:1px solid #ccc">
+</canvas>
+
+<pre id="result"></pre>
+
+<script src="/geospatial/perception/detector.js"></script>
+
+<script>
+const canvas=document.getElementById("test");
+const ctx=canvas.getContext("2d");
+const detector=new SwarmVision();
+
+ctx.fillStyle="#788B55";
+ctx.fillRect(0,0,640,480);
+
+const empty=detector.detect(canvas);
+
+ctx.fillStyle="#A5AAA5";
+ctx.fillRect(100,150,120,100);
+ctx.fillRect(350,180,100,80);
+
+const detected=detector.detect(canvas);
+
+detector.draw(canvas,detected);
+
+const passed=
+    empty.length===0&&
+    detected.length===2&&
+    detected.some(d=>
+        Math.abs(d.x-100)<=2&&
+        Math.abs(d.y-150)<=2&&
+        Math.abs(d.width-120)<=2&&
+        Math.abs(d.height-100)<=2
+    )&&
+    detected.some(d=>
+        Math.abs(d.x-350)<=2&&
+        Math.abs(d.y-180)<=2&&
+        Math.abs(d.width-100)<=2&&
+        Math.abs(d.height-80)<=2
+    );
+
+document.getElementById("result").textContent=
+    "Empty scene detections: "+empty.length+"\n"+
+    "Expected detections: 2\n"+
+    "Actual detections: "+detected.length+"\n"+
+    "Bounding box test: "+(passed?"PASS":"FAIL");
+</script>
+
+</body>
+</html>

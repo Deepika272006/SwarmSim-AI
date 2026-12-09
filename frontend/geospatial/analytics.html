@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+<title>Mission Analytics | SwarmSim AI</title>
+
+<link rel="stylesheet"
+href="/geospatial/shared/swarmsim-design.css">
+
+<link rel="stylesheet"
+href="/geospatial/shared/mission-insights.css">
+</head>
+
+<body data-insights="analytics">
+
+<div id="ss-navigation"></div>
+
+<main class="insights">
+
+<div class="ss-eyebrow">
+SWARM INTELLIGENCE / PERFORMANCE
+</div>
+
+<h1>Mission Analytics</h1>
+<p>Evaluate exploration, safety and swarm resilience.</p>
+
+<div id="status" class="status-text">
+Connecting to mission API...
+</div>
+
+
+    <div class="insight-controls">
+        <select id="missionSelect"
+                aria-label="Select mission">
+            <option value="">Select mission</option>
+        </select>
+        <button class="ss-button" id="refreshButton">
+            REFRESH DATA
+        </button>
+    </div>
+
+    <div id="metrics" class="metric-grid"></div>
+
+    <div id="details"></div>
+
+
+<p>
+Data source: SwarmSim simulation API.
+Unavailable measurements are displayed as N/A.
+Completed and other terminal missions are archived in the permanent SQLite database.
+</p>
+
+</main>
+
+<footer class="ss-footer">
+SWARMSIM AI | GenHacks 2026
+</footer>
+
+<script src="/geospatial/shared/swarmsim-nav.js"></script>
+<script src="/geospatial/shared/mission-insights.js"></script>
+
+
+<script src="/geospatial/shared/benchmarks.js"></script>
+</body>
+</html>

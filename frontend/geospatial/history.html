@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1">
+<title>Mission History | SwarmSim AI</title>
+
+<link rel="stylesheet"
+href="/geospatial/shared/swarmsim-design.css">
+
+<link rel="stylesheet"
+href="/geospatial/shared/mission-insights.css">
+</head>
+
+<body data-insights="history">
+
+<div id="ss-navigation"></div>
+
+<main class="insights">
+
+<div class="ss-eyebrow">
+SWARM INTELLIGENCE / PERFORMANCE
+</div>
+
+<h1>Mission History</h1>
+<p>Review missions and their deployment records.</p>
+
+<div id="status" class="status-text">
+Connecting to mission API...
+</div>
+
+
+    <div class="insight-controls">
+        <input id="search"
+               placeholder="Search mission or status"
+               aria-label="Search missions">
+        <button class="ss-button" id="refreshButton">
+            REFRESH HISTORY
+        </button>
+    </div>
+
+    <div id="metrics" class="metric-grid"></div>
+
+    <section class="insight-card table-wrap">
+        <h2>Mission Records</h2>
+        <table class="insight-table">
+            <thead>
+                <tr>
+                    <th>Mission ID</th>
+                    <th>Deployment</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="missionRows"></tbody>
+        </table>
+    </section>
+
+
+<p>
+Data source: SwarmSim simulation API.
+Unavailable measurements are displayed as N/A.
+Completed and other terminal missions are archived in the permanent SQLite database.
+</p>
+
+</main>
+
+<footer class="ss-footer">
+SWARMSIM AI | GenHacks 2026
+</footer>
+
+<script src="/geospatial/shared/swarmsim-nav.js"></script>
+<script src="/geospatial/shared/mission-insights.js"></script>
+
+</body>
+</html>

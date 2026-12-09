@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1">
+<title>ABOUT SWARMSIM AI | SwarmSim AI</title>
+<link rel="stylesheet"
+href="/geospatial/shared/swarmsim-design.css">
+<style>
+.page-hero {
+    padding: 80px 6% 55px;
+    background: radial-gradient(
+        ellipse at right,#293C70,transparent 65%
+    ),#121735;
+    border-bottom: 1px solid #34415F;
+}
+
+.page-hero h1 {
+    font-size: clamp(36px,5vw,72px);
+    line-height: 1.1;
+    max-width: 1000px;
+    margin: 22px 0;
+    text-transform: uppercase;
+}
+
+.page-hero p {
+    color: #B8C4DF;
+    font-size: 19px;
+    line-height: 1.7;
+    max-width: 800px;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 22px;
+    padding: 50px 6%;
+}
+
+.feature-card {
+    background: #1D2747;
+    border: 1px solid #34415F;
+    border-top: 3px solid #FFD229;
+    padding: 30px;
+    min-height: 220px;
+    transition: transform .2s;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+}
+
+.feature-number {
+    color: #FFD229;
+    font-size: 34px;
+    font-weight: 800;
+}
+
+.feature-card h2 {
+    font-size: 23px;
+    color: #F5F7FF;
+}
+
+.feature-card p {
+    color: #B8C4DF;
+    line-height: 1.8;
+}
+
+.page-actions {
+    padding: 40px 6% 70px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.notice {
+    margin: 0 6% 30px;
+    padding: 20px;
+    border-left: 3px solid #FFD229;
+    background: #1D2747;
+    color: #B8C4DF;
+    line-height: 1.7;
+}
+
+@media(max-width:1000px) {
+    .feature-grid {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+}
+
+@media(max-width:650px) {
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+<body>
+
+<div id="ss-navigation"></div>
+
+<main>
+
+<section class="page-hero">
+    <div class="ss-eyebrow">ABOUT SWARMSIM AI</div>
+    <h1>Building resilient autonomy.</h1>
+    <p>A research-oriented virtual drone swarm platform developed for GenHacks 2026.</p>
+</section>
+
+<section class="feature-grid">
+
+        <article class="feature-card">
+            <div class="feature-number">01</div>
+            <h2>Our Vision</h2>
+            <p>Explore autonomous drone systems capable of adapting to failures.</p>
+        </article>
+
+        <article class="feature-card">
+            <div class="feature-number">02</div>
+            <h2>The Problem</h2>
+            <p>Drone failures and communication disruptions can interrupt coordinated missions.</p>
+        </article>
+
+        <article class="feature-card">
+            <div class="feature-number">03</div>
+            <h2>Our Approach</h2>
+            <p>Combine collective exploration, task recovery and communication healing.</p>
+        </article>
+
+        <article class="feature-card">
+            <div class="feature-number">04</div>
+            <h2>Virtual Hardware</h2>
+            <p>Develop and evaluate swarm algorithms without physical drone hardware.</p>
+        </article>
+
+        <article class="feature-card">
+            <div class="feature-number">05</div>
+            <h2>Research Focus</h2>
+            <p>Evaluate coverage, recovery, connectivity and safety through simulation.</p>
+        </article>
+
+        <article class="feature-card">
+            <div class="feature-number">06</div>
+            <h2>Responsible Simulation</h2>
+            <p>Geographical imagery is a display reference, not live aerial surveillance.</p>
+        </article>
+
+</section>
+
+<div class="notice">
+    SwarmSim AI is a simulation platform.
+    Geographical imagery does not represent live drone footage.
+    Application scenarios are illustrative and are not
+    validated real-world deployments.
+</div>
+
+<div class="page-actions">
+
+    <a class="ss-button" href="/deployment-planner">
+        CONFIGURE DEPLOYMENT
+    </a>
+    <a class="ss-button ss-outline" href="/command-center">
+        COMMAND CENTER
+    </a>
+
+</div>
+
+</main>
+
+<footer class="ss-footer">
+    <strong>SWARMSIM AI</strong>
+    <p>Autonomous. Collaborative. Self-healing.</p>
+    <p>GenHacks 2026 | Virtual Swarm Intelligence</p>
+</footer>
+
+<script src="/geospatial/shared/swarmsim-nav.js"></script>
+</body>
+</html>

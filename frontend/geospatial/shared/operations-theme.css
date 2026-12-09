@@ -1,0 +1,532 @@
+
+:root {
+    color-scheme: dark;
+    --bg: #121735;
+    --surface: #1D2747;
+    --text: #F5F7FF;
+    --muted: #9CA8C5;
+    --border: #34415F;
+    --accent: #FFD229;
+    --orange: #FFD229;
+    --teal: #1D2747;
+}
+
+body {
+    background: #121735 !important;
+    color: #F5F7FF !important;
+}
+
+header, nav {
+    background: #121735 !important;
+    color: #F5F7FF !important;
+    border-color: #34415F !important;
+}
+
+aside, .sidebar, .panel, .card,
+.metric, .stat, .toolbar,
+.weather, .fleet-card, .drone-card {
+    background: #1D2747 !important;
+    color: #F5F7FF !important;
+    border-color: #34415F !important;
+    box-shadow: none !important;
+}
+
+h1, h2, h3, h4, label {
+    color: #F5F7FF !important;
+}
+
+small, .muted, .subtitle, .hint {
+    color: #9CA8C5 !important;
+}
+
+.eyebrow, header h1 span,
+nav .logo span {
+    color: #FFD229 !important;
+}
+
+input:not([type=checkbox]):not([type=range]),
+textarea, select {
+    background: #121735 !important;
+    color: #F5F7FF !important;
+    border-color: #34415F !important;
+}
+
+input[type=checkbox],
+input[type=range] {
+    accent-color: #FFD229;
+}
+
+button {
+    background: #222D4B;
+    color: #F5F7FF;
+    border-color: #34415F !important;
+}
+
+button:hover:not(:disabled) {
+    border-color: #FFD229 !important;
+}
+
+button.primary,
+#planButton,
+#launch,
+#confirmButton {
+    background: #FFD229 !important;
+    color: #121735 !important;
+    font-weight: 800;
+}
+
+button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+a {
+    color: #FFD229;
+}
+
+hr, section {
+    border-color: #34415F !important;
+}
+
+.leaflet-control,
+.leaflet-control a,
+.leaflet-popup-content-wrapper {
+    color-scheme: light;
+    color: #202827 !important;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #121735;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #465579;
+    border-radius: 8px;
+}
+
+/* Unified aerospace theme corrections */
+
+html body {
+    background: #121735 !important;
+    color: #F5F7FF !important;
+}
+
+body header,
+body aside,
+body .sidebar,
+body .panel,
+body .card,
+body .metric,
+body .stat,
+body .toolbar,
+body .fleet-card,
+body .drone-card {
+    background: #1D2747 !important;
+    color: #F5F7FF !important;
+    border-color: #34415F !important;
+}
+
+body aside p,
+body aside small,
+body aside label,
+body .sidebar p,
+body .sidebar small,
+body .sidebar label,
+body .hint,
+body .muted,
+body .description,
+body .help {
+    color: #B8C4DF !important;
+}
+
+body .eyebrow,
+body header h1 span {
+    color: #FFD229 !important;
+}
+
+body .toolbar button,
+body aside button,
+body .sidebar button {
+    background: #222D4B !important;
+    color: #F5F7FF !important;
+    border-color: #465579 !important;
+}
+
+body button.primary,
+body #planButton,
+body #launch,
+body #confirmButton {
+    background: #FFD229 !important;
+    color: #121735 !important;
+}
+
+body button:disabled {
+    opacity: .5 !important;
+}
+
+body input::placeholder,
+body textarea::placeholder {
+    color: #9CA8C5 !important;
+}
+
+body input[type="checkbox"],
+body input[type="range"] {
+    accent-color: #FFD229 !important;
+}
+
+body .leaflet-container {
+    color: #202827;
+}
+
+body .leaflet-control a {
+    background: white !important;
+    color: #202827 !important;
+}
+
+
+/* Final operational contrast corrections */
+
+body #location {
+    color: #F5F7FF !important;
+    font-weight: 600;
+}
+
+body #connection {
+    background: #121735 !important;
+    color: #FFD229 !important;
+    border: 1px solid #465579 !important;
+}
+
+body #message {
+    color: #FFD229 !important;
+    line-height: 1.6;
+}
+
+body aside a {
+    color: #FFD229 !important;
+}
+
+body aside p,
+body aside small {
+    color: #B8C4DF !important;
+}
+
+body button:focus-visible,
+body input:focus-visible,
+body select:focus-visible,
+body textarea:focus-visible {
+    outline: 2px solid #FFD229;
+    outline-offset: 2px;
+}
+
+
+body {
+    font-size: 13px;
+}
+
+body h1 {
+    font-size: 25px !important;
+}
+
+body h2 {
+    font-size: 21px !important;
+}
+
+body h3 {
+    font-size: 16px !important;
+}
+
+body button,
+body input,
+body select,
+body textarea {
+    font-size: 13px !important;
+}
+
+body aside p,
+body aside label,
+body .sidebar p {
+    font-size: 13px;
+}
+
+body .toolbar button {
+    padding: 9px 12px;
+}
+
+
+/* Camera control panel contrast */
+
+body div:has(> input[type="range"]),
+body div:has(> label + input[type="range"]),
+body div:has(> div > input[type="range"]),
+body div:has(> div > label + input[type="range"]),
+body div:has(> label > input[type="checkbox"]) {
+    background-color: #1D2747 !important;
+    border-color: #34415F !important;
+    color: #F5F7FF !important;
+}
+
+body label {
+    color: #D5DEF2 !important;
+}
+
+body input[type="range"],
+body input[type="checkbox"] {
+    accent-color: #FFD229 !important;
+    color-scheme: dark;
+}
+
+body [id*="Status"],
+body [id*="status"] {
+    color: #B8C4DF !important;
+}
+
+
+/* Geographical camera download buttons */
+
+body #geoGallery a[download],
+body #geoGallery a[download]:visited {
+    background: #FFD229 !important;
+    color: #121735 !important;
+    -webkit-text-fill-color: #121735 !important;
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    text-align: center !important;
+    text-decoration: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+body #geoGallery a[download]:hover {
+    background: #FFE466 !important;
+    color: #121735 !important;
+}
+
+body #geoStart:not(:disabled) {
+    background: #FFD229 !important;
+    color: #121735 !important;
+}
+
+body #geoStop:not(:disabled) {
+    background: #B91C1C !important;
+    color: #FFFFFF !important;
+}
+
+body #geoGallery video,
+body #geoGallery img {
+    width: 100%;
+    border-radius: 6px;
+    display: block;
+}
+
+
+/* Command Center mission information card */
+
+body #plan {
+    background: #1D2747 !important;
+    color: #F5F7FF !important;
+    border-color: #465579 !important;
+}
+
+body #plan h2,
+body #plan h3,
+body #plan strong,
+body #plan b {
+    color: #F5F7FF !important;
+}
+
+body #plan p,
+body #plan span,
+body #plan dt {
+    color: #B8C4DF !important;
+}
+
+body #plan dd {
+    color: #F5F7FF !important;
+}
+
+body #plan hr {
+    border-color: #34415F !important;
+}
+
+
+/* Final mission card typography */
+
+body #plan h1,
+body #plan h2,
+body #plan h3,
+body #plan h4,
+body #plan h5,
+body #plan .title,
+body #plan .plan-title {
+    color: #F5F7FF !important;
+}
+
+body #plan .badge,
+body #plan .status,
+body #plan .pill {
+    background: #121735 !important;
+    color: #FFD229 !important;
+    border: 1px solid #465579 !important;
+}
+
+body #plan div,
+body #plan li,
+body #plan tr,
+body #plan dl {
+    border-color: #34415F !important;
+}
+
+body #plan strong,
+body #plan b {
+    color: #F5F7FF !important;
+}
+
+
+/* Mission card complete contrast correction */
+
+html body #plan,
+html body #plan * {
+    color: #F5F7FF !important;
+    -webkit-text-fill-color: #F5F7FF !important;
+    border-color: #34415F !important;
+}
+
+html body #plan {
+    background: #1D2747 !important;
+}
+
+html body #plan span,
+html body #plan strong,
+html body #plan b {
+    background-color: transparent !important;
+}
+
+html body #plan span {
+    color: #FFD229 !important;
+    -webkit-text-fill-color: #FFD229 !important;
+}
+
+
+/* Mission card final readable colors */
+
+html body #plan,
+html body #plan * {
+    color: #F5F7FF !important;
+    -webkit-text-fill-color: #F5F7FF !important;
+}
+
+html body #plan > :first-child {
+    background-color: #FFD229 !important;
+    color: #121735 !important;
+    -webkit-text-fill-color: #121735 !important;
+}
+
+html body #plan > :first-child * {
+    color: #121735 !important;
+    -webkit-text-fill-color: #121735 !important;
+}
+
+
+
+/* FINAL COMMAND CENTER CONTRAST */
+
+/* Mission information */
+html body #plan,
+html body #plan * {
+    color: #F5F7FF !important;
+    -webkit-text-fill-color: #F5F7FF !important;
+    border-color: #34415F !important;
+}
+
+html body #plan .summary-title {
+    color: #F5F7FF !important;
+    -webkit-text-fill-color: #F5F7FF !important;
+    font-weight: 700;
+}
+
+html body #plan #planStatus {
+    background: #FFD229 !important;
+    color: #121735 !important;
+    -webkit-text-fill-color: #121735 !important;
+    border: 0 !important;
+    font-weight: 700;
+}
+
+/* Recovery and mission event cards */
+html body #healing .event-card,
+html body #events .event-card,
+html body .event-card {
+    background: #242E4D !important;
+    color: #F5F7FF !important;
+    border-top-color: #465579 !important;
+    border-right-color: #465579 !important;
+    border-bottom-color: #465579 !important;
+    border-radius: 8px;
+}
+
+html body .event-card * {
+    color: #F5F7FF !important;
+    -webkit-text-fill-color: #F5F7FF !important;
+    border-color: #34415F !important;
+}
+
+html body .event-card .summary-title {
+    color: #FFD229 !important;
+    -webkit-text-fill-color: #FFD229 !important;
+}
+
+/* Drone fleet information */
+html body .fleet-status {
+    font-weight: 700;
+    opacity: 1 !important;
+    -webkit-text-fill-color: currentColor !important;
+}
+
+html body .fleet-id {
+    color: #F5F7FF !important;
+}
+
+/* Consistent sidebar typography */
+html body aside h2,
+html body aside h3,
+html body aside h4 {
+    color: #F5F7FF !important;
+}
+
+
+/* Final geographical media gallery */
+body #geoGallery a[download],
+body #geoGallery a[download]:visited,
+body #geoGallery a[download]:hover {
+    background: #FFD229 !important;
+    color: #121735 !important;
+    font-weight: 700 !important;
+    opacity: 1 !important;
+    text-decoration: none !important;
+}
+
+body #geoGallery video,
+body #geoGallery img {
+    display: block;
+    width: 100%;
+    border-radius: 6px;
+}
+
+body #geoStatus {
+    color: #F5F7FF !important;
+}
+
+body #geoCount {
+    color: #FFD229 !important;
+}
+
+body #geoClasses {
+    color: #F5F7FF !important;
+    line-height: 1.8;
+    font-size: 13px;
+}

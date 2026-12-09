@@ -1,0 +1,166 @@
+
+.insights {
+    padding: 32px 5%;
+    max-width: 1600px;
+    margin: auto;
+}
+
+.insights h1 {
+    font-size: 36px;
+    margin: 12px 0;
+}
+
+.insights p {
+    color: #B8C4DF;
+}
+
+.metric-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 16px;
+    margin: 25px 0;
+}
+
+.insight-card {
+    background: #1D2747;
+    border: 1px solid #34415F;
+    border-radius: 8px;
+    padding: 22px;
+}
+
+.metric-value {
+    font-size: 32px;
+    color: #FFD229;
+    font-weight: 800;
+    margin-top: 10px;
+}
+
+.metric-label {
+    color: #B8C4DF;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.insight-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.insight-table th,
+.insight-table td {
+    text-align: left;
+    padding: 14px 12px;
+    border-bottom: 1px solid #34415F;
+}
+
+.insight-table th {
+    color: #FFD229;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.insight-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.insight-controls select,
+.insight-controls input {
+    padding: 12px;
+    color: #F5F7FF;
+    background: #121735;
+    border: 1px solid #465579;
+    border-radius: 5px;
+}
+
+.insight-card h2 {
+    font-size: 20px;
+}
+
+.bar-track {
+    height: 12px;
+    background: #121735;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    background: #FFD229;
+}
+
+.status-text {
+    color: #B8C4DF;
+    margin: 15px 0;
+}
+
+@media(max-width:800px) {
+    .metric-grid {
+        grid-template-columns: repeat(2,1fr);
+    }
+}
+
+@media(max-width:450px) {
+    .metric-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Compact research dashboard */
+
+.insights {
+    padding: 24px 4%;
+}
+
+.insights h1 {
+    font-size: 30px;
+    line-height: 1.2;
+}
+
+.insights p {
+    font-size: 14px;
+}
+
+.metric-grid {
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.insight-card {
+    padding: 18px;
+}
+
+.metric-value {
+    font-size: clamp(20px,2vw,28px);
+    overflow-wrap: anywhere;
+}
+
+.metric-label {
+    font-size: 11px;
+}
+
+.insight-card h2 {
+    font-size: 18px;
+}
+
+.insight-controls {
+    margin: 15px 0;
+}
+
+.benchmark-grid {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 16px;
+}
+
+@media(max-width:750px) {
+    .benchmark-grid {
+        grid-template-columns: 1fr;
+    }
+}

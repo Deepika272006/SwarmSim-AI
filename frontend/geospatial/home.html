@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwarmSim AI — Intelligence Beyond Flight</title>
+
+<link rel="stylesheet"
+href="/geospatial/shared/swarmsim-design.css">
+
+<style>
+.hero {
+ min-height: 680px;
+ position: relative;
+ overflow: hidden;
+ display: grid;
+ grid-template-columns: 1fr 1fr;
+ align-items: center;
+ padding: 70px 6%;
+ background:
+ radial-gradient(ellipse at 75% 45%, #293C70, transparent 55%),
+ linear-gradient(135deg,#0C1025,#121735);
+}
+
+.hero-content {
+ position: relative;
+ z-index: 2;
+}
+
+.hero h1 {
+ font-size: clamp(46px,6.5vw,104px);
+ line-height: .98;
+ letter-spacing: -3px;
+ margin: 24px 0;
+ font-weight: 900;
+}
+
+.hero h1 span {
+ color: var(--yellow);
+}
+
+.hero h3 {
+ font-size: 23px;
+ font-weight: 500;
+}
+
+.hero p {
+ color: var(--muted);
+ max-width: 570px;
+ font-size: 17px;
+ line-height: 1.8;
+}
+
+.actions {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 14px;
+ margin-top: 30px;
+}
+
+.hero-visual {
+ position: relative;
+ min-height: 480px;
+ display: grid;
+ place-items: center;
+}
+
+.radar {
+ position: absolute;
+ width: 90%;
+ aspect-ratio: 1;
+ border: 1px solid #397BFF55;
+ border-radius: 50%;
+ background: repeating-radial-gradient(
+ circle, transparent 0 48px,
+ #397BFF25 49px 50px
+ );
+}
+
+.radar::before,
+.radar::after {
+ content: "";
+ position: absolute;
+ background: #397BFF44;
+}
+
+.radar::before {
+ width: 100%;
+ height: 1px;
+ top: 50%;
+}
+
+.radar::after {
+ height: 100%;
+ width: 1px;
+ left: 50%;
+}
+
+.drone-art {
+ position: relative;
+ width: 100%;
+ max-width: 620px;
+ filter: drop-shadow(0 20px 30px #0008);
+}
+
+.visual-label {
+ position: absolute;
+ bottom: 10px;
+ right: 0;
+ color: var(--yellow);
+ font: 12px monospace;
+ letter-spacing: 2px;
+}
+
+.stats {
+ display: grid;
+ grid-template-columns: repeat(4,1fr);
+ background: #1D2747;
+ border-block: 1px solid var(--border);
+}
+
+.stat {
+ padding: 35px;
+ text-align: center;
+ border-right: 1px solid var(--border);
+}
+
+.stat strong {
+ display: block;
+ font-size: 48px;
+ color: var(--yellow);
+}
+
+.stat span {
+ font-size: 12px;
+ color: var(--muted);
+ letter-spacing: 2px;
+}
+
+.section-title {
+ font-size: clamp(32px,4vw,55px);
+ margin: 14px 0 35px;
+ text-transform: uppercase;
+}
+
+.number {
+ color: var(--yellow);
+ font: 30px monospace;
+}
+
+.ss-card h3 {
+ font-size: 23px;
+}
+
+.ss-card {
+ transition: transform .2s,border-color .2s;
+}
+
+.ss-card:hover {
+ transform: translateY(-4px);
+}
+
+.workflow {
+ display: grid;
+ grid-template-columns: repeat(4,1fr);
+ gap: 15px;
+}
+
+.workflow article {
+ padding: 24px;
+ border-top: 3px solid var(--yellow);
+ background: var(--surface);
+}
+
+.workflow p {
+ color: var(--muted);
+ line-height: 1.7;
+}
+
+.cta {
+ padding: 80px 6%;
+ text-align: center;
+ background: linear-gradient(120deg,#1D2747,#293C70);
+}
+
+@media(max-width:900px) {
+ .hero {
+  grid-template-columns: 1fr;
+  padding-top: 45px;
+ }
+ .hero-visual {
+  min-height: 300px;
+ }
+ .stats,.workflow {
+  grid-template-columns: repeat(2,1fr);
+ }
+}
+
+@media(max-width:480px) {
+ .hero h1 {
+  letter-spacing: -1px;
+ }
+ .stat {
+  padding: 22px 8px;
+ }
+ .stat strong {
+  font-size: 35px;
+ }
+ .workflow {
+  grid-template-columns: 1fr;
+ }
+}
+</style>
+</head>
+
+<body>
+
+<div id="ss-navigation"></div>
+
+<main>
+
+<section class="hero">
+
+<div class="hero-content">
+
+<div class="ss-eyebrow">
+AUTONOMOUS SWARM INTELLIGENCE / 2026
+</div>
+
+<h1>
+INTELLIGENCE<br>
+<span>BEYOND</span><br>
+FLIGHT.
+</h1>
+
+<h3>Autonomous. Collaborative. Self-healing.</h3>
+
+<p>
+A resilient autonomous drone swarm simulation platform
+engineered for collective exploration, intelligent mission
+planning and autonomous failure recovery.
+</p>
+
+<div class="actions">
+<a class="ss-button" href="/deployment-planner">
+DEPLOY YOUR SWARM
+</a>
+
+<a class="ss-button ss-outline" href="#technology">
+EXPLORE TECHNOLOGY
+</a>
+</div>
+
+</div>
+
+<div class="hero-visual">
+
+<div class="radar"></div>
+
+<svg class="drone-art" viewBox="0 0 650 420"
+role="img" aria-label="Conceptual quadcopter illustration">
+
+<defs>
+ <linearGradient id="metal" x2="0.8" y2="1">
+  <stop stop-color="#A8B8D8"/>
+  <stop offset=".4" stop-color="#465779"/>
+  <stop offset="1" stop-color="#11182B"/>
+ </linearGradient>
+ <linearGradient id="arm">
+  <stop stop-color="#283755"/>
+  <stop offset=".5" stop-color="#91A3C5"/>
+  <stop offset="1" stop-color="#182139"/>
+ </linearGradient>
+</defs>
+
+<g fill="none" stroke="#397BFF" opacity=".4">
+ <ellipse cx="325" cy="340" rx="240" ry="38"/>
+ <ellipse cx="325" cy="340" rx="180" ry="28"/>
+ <path d="M85 340H565M325 302V378"/>
+</g>
+
+<g stroke="url(#arm)" stroke-width="26"
+stroke-linecap="round">
+ <path d="M325 205L115 110"/>
+ <path d="M325 205L535 110"/>
+ <path d="M325 205L95 280"/>
+ <path d="M325 205L555 280"/>
+</g>
+
+<g fill="#11182B" stroke="#60749A" stroke-width="3">
+ <ellipse cx="115" cy="110" rx="27" ry="18"/>
+ <ellipse cx="535" cy="110" rx="27" ry="18"/>
+ <ellipse cx="95" cy="280" rx="27" ry="18"/>
+ <ellipse cx="555" cy="280" rx="27" ry="18"/>
+</g>
+
+<g fill="#9CA8C5" fill-opacity=".35"
+stroke="#397BFF" stroke-opacity=".5">
+ <ellipse cx="115" cy="100" rx="92" ry="13"/>
+ <ellipse cx="535" cy="100" rx="92" ry="13"/>
+ <ellipse cx="95" cy="270" rx="92" ry="13"/>
+ <ellipse cx="555" cy="270" rx="92" ry="13"/>
+</g>
+
+<path d="M260 145L390 145L430 215L365 275
+L285 275L220 215Z"
+fill="url(#metal)" stroke="#9CA8C5" stroke-width="2"/>
+
+<path d="M260 145L390 145L365 180L285 180Z"
+fill="#182139"/>
+
+<path d="M238 213L275 235M412 213L375 235"
+stroke="#FFD229" stroke-width="7"/>
+
+<rect x="290" y="235" width="70" height="55"
+rx="12" fill="#10182B" stroke="#53688C"/>
+
+<circle cx="325" cy="262" r="20" fill="#080D1D"
+stroke="#397BFF" stroke-width="3"/>
+
+<circle cx="320" cy="257" r="7" fill="#397BFF"/>
+
+<g fill="#FFD229">
+ <circle cx="115" cy="110" r="5"/>
+ <circle cx="535" cy="110" r="5"/>
+ <circle cx="95" cy="280" r="5"/>
+ <circle cx="555" cy="280" r="5"/>
+</g>
+
+<text x="325" y="209" text-anchor="middle"
+fill="#FFD229" font-size="16"
+font-family="monospace" font-weight="bold">
+SWARM / X10
+</text>
+
+</svg>
+
+<div class="visual-label">
+VIRTUAL QUADCOPTER / CONCEPT
+</div>
+
+</div>
+</section>
+
+<section class="stats">
+<div class="stat">
+<strong>10</strong><span>VIRTUAL DRONES</span>
+</div>
+<div class="stat">
+<strong>06</strong><span>CORE INNOVATIONS</span>
+</div>
+<div class="stat">
+<strong>02</strong><span>SIMULATION MODES</span>
+</div>
+<div class="stat">
+<strong>01</strong><span>UNIFIED PLATFORM</span>
+</div>
+</section>
+
+<section class="ss-section" id="technology">
+
+<div class="ss-eyebrow">01 / CORE TECHNOLOGY</div>
+<h2 class="section-title">Intelligence in every drone.</h2>
+
+<div class="ss-grid">
+
+<article class="ss-card">
+<div class="number">01</div>
+<h3>Dynamic Role Allocation</h3>
+<p>Coordinate drone responsibilities according to
+mission requirements and swarm conditions.</p>
+</article>
+
+<article class="ss-card">
+<div class="number">02</div>
+<h3>Collective Mapping</h3>
+<p>Combine simulated sensor observations into
+a shared environmental occupancy map.</p>
+</article>
+
+<article class="ss-card">
+<div class="number">03</div>
+<h3>Autonomous Self-Healing</h3>
+<p>Recover unfinished tasks and reorganize
+healthy drones following simulated failures.</p>
+</article>
+
+<article class="ss-card">
+<div class="number">04</div>
+<h3>Intelligent Exploration</h3>
+<p>Prioritize unexplored and uncertain regions
+using autonomous exploration strategies.</p>
+</article>
+
+<article class="ss-card">
+<div class="number">05</div>
+<h3>Communication Healing</h3>
+<p>Adapt relay positions to improve simulated
+swarm connectivity.</p>
+</article>
+
+<article class="ss-card">
+<div class="number">06</div>
+<h3>Mission Intelligence</h3>
+<p>Convert supported natural-language instructions
+into structured, reviewable mission plans.</p>
+</article>
+
+</div>
+</section>
+
+<section class="ss-section">
+
+<div class="ss-eyebrow">02 / MISSION WORKFLOW</div>
+<h2 class="section-title">From command to coordination.</h2>
+
+<div class="workflow">
+
+<article>
+<div class="number">01</div>
+<h3>Configure</h3>
+<p>Select a geographical deployment and mission area.</p>
+</article>
+
+<article>
+<div class="number">02</div>
+<h3>Authorize</h3>
+<p>Generate and review a structured mission plan.</p>
+</article>
+
+<article>
+<div class="number">03</div>
+<h3>Execute</h3>
+<p>Monitor ten autonomous virtual drones.</p>
+</article>
+
+<article>
+<div class="number">04</div>
+<h3>Recover</h3>
+<p>Test failure recovery and communication healing.</p>
+</article>
+
+</div>
+</section>
+
+<section class="ss-section">
+
+<div class="ss-eyebrow">03 / OPERATIONS</div>
+<h2 class="section-title">Your mission. Your control.</h2>
+
+<div class="ss-grid">
+
+<article class="ss-card">
+<h3>Deployment Planner</h3>
+<p>Select geographical locations, define mission
+boundaries and configure your virtual swarm.</p>
+<a class="ss-button" href="/deployment-planner">
+CONFIGURE DEPLOYMENT
+</a>
+</article>
+
+<article class="ss-card">
+<h3>Command Center</h3>
+<p>Monitor drone telemetry, flight trails,
+mapping and autonomous recovery.</p>
+<a class="ss-button" href="/command-center">
+OPEN COMMAND CENTER
+</a>
+</article>
+
+<article class="ss-card">
+<h3>Drone Cameras</h3>
+<p>Explore synthetic camera output and
+mission-linked geographical imagery.</p>
+<a class="ss-button"
+href="/geospatial/camera/index.html">
+OPEN CAMERAS
+</a>
+</article>
+
+</div>
+</section>
+
+<section class="cta">
+<div class="ss-eyebrow">THE FUTURE OF SWARM INTELLIGENCE</div>
+<h2 class="section-title">Ready for your next mission?</h2>
+<a class="ss-button" href="/deployment-planner">
+DEPLOY YOUR SWARM
+</a>
+</section>
+
+</main>
+
+<footer class="ss-footer">
+<strong>SWARMSIM AI</strong>
+<p>Resilient autonomous intelligence — GenHacks 2026</p>
+<p>Research-oriented simulation platform.
+Not a physical drone control or live aerial surveillance system.</p>
+</footer>
+
+<script src="/geospatial/shared/swarmsim-nav.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deployment Planner — SwarmSim AI</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--orange:#FF5722;--teal:#233D3B;--mist:#91A3A4;--off:#F8F9F7;--char:#202827;--bg:#F4F6F2;--ok:#21765C;--warn:#F59E0B;--bad:#B83D32;
+--head:'Oswald','Barlow Condensed','Arial Narrow',sans-serif;--body:'Inter','Segoe UI',Arial,sans-serif;--mono:ui-monospace,Consolas,Menlo,monospace}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font-family:var(--body);background:var(--bg);color:var(--char);display:flex;flex-direction:column;overflow-x:hidden}
+header{background:var(--teal);color:var(--off);display:flex;align-items:center;gap:20px;padding:0 16px;height:52px;flex:none}
+.logo{font-family:var(--head);font-size:22px;letter-spacing:.08em;text-decoration:none;color:#fff}.logo b{color:var(--orange);font-weight:600}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav a{color:var(--off);text-decoration:none;font-size:13px;padding:6px 10px;border-radius:3px}
+nav a:hover,nav a:focus-visible{background:rgba(255,255,255,.12);outline:none}nav a[aria-current=page]{border-bottom:2px solid var(--orange)}
+main{flex:1;display:flex;min-height:0}
+aside{width:390px;max-width:100%;overflow-y:auto;background:var(--off);border-right:1px solid #d7dcd8;padding:12px 14px 24px}
+#map{flex:1;min-height:360px}
+h1{font-family:var(--head);font-weight:500;font-size:22px;color:var(--teal);margin:0 0 2px;letter-spacing:.03em}
+h2{font-family:var(--head);font-weight:500;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
+.sub{font-size:12px;color:#5b6b6c;margin:0 0 12px}
+section{border-top:1px solid #d7dcd8;padding:12px 0}
+label{display:block;font-size:12px;color:#44514f;margin:6px 0 2px}
+input,select,button{font:inherit;font-size:13px}
+input[type=text],input[type=number],select{width:100%;padding:7px 8px;border:1px solid #b9c3c1;border-radius:3px;background:#fff;color:var(--char)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
+input:disabled,select:disabled{background:#eceeec;color:#78807f}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+button{border:1px solid var(--teal);background:#fff;color:var(--teal);padding:7px 10px;border-radius:3px;cursor:pointer}
+button:hover:not(:disabled){background:#e9efed}button:disabled{opacity:.5;cursor:not-allowed}
+button.primary{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}button.primary:hover:not(:disabled){background:#e64a19}
+.seg{display:flex}.seg button{flex:1;border-radius:0;margin-left:-1px}.seg button[aria-pressed=true]{background:var(--teal);color:#fff}
+.note{font-size:11.5px;color:#5b6b6c;margin:6px 0 0}.tag{display:inline-block;font-size:11px;padding:2px 6px;border-radius:2px;background:#fff3cd;color:#7a5200;border:1px solid #ecd48a}
+.status{font-size:12.5px;margin-top:6px}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:#8a5a00}
+#results{list-style:none;margin:2px 0 0;padding:0;border:1px solid #b9c3c1;border-radius:3px;background:#fff;max-height:220px;overflow-y:auto}
+#results[hidden]{display:none}#results li{padding:7px 8px;font-size:13px;cursor:pointer;border-bottom:1px solid #eef0ee}
+#results li[aria-selected=true],#results li:hover{background:#ffe9e1}#results small{display:block;color:#5b6b6c}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:12.5px}dt{color:#5b6b6c}dd{margin:0;font-family:var(--mono);word-break:break-word}
+.hidden{display:none!important}
+@media(max-width:900px){main{flex-direction:column}aside{width:100%;max-height:none;border-right:0;border-bottom:1px solid #d7dcd8}#map{min-height:420px}}
+.leaflet-container{font-family:var(--body)}
+</style>
+
+<link rel="stylesheet" href="/geospatial/shared/swarmsim-design.css">
+<link rel="stylesheet" href="/geospatial/shared/operational-nav.css">
+</head>
+<body>
+<div id="ss-navigation"></div>
+<header>
+  <a class="logo" href="/home" aria-label="SwarmSim AI home">SWARM<b>SIM</b> AI</a>
+
+
+<button type="button"
+        id="ssNewDeployment"
+        style="
+            background:#FFD229;
+            color:#121735;
+            padding:10px 16px;
+            border:0;
+            border-radius:5px;
+            font-weight:700;
+            cursor:pointer;
+        ">
+    + New Deployment
+</button>
+
+</header>
+<main>
+<aside aria-label="Deployment controls">
+  <h1>Deployment Planner</h1>
+  <p class="sub">No location is preselected. Choose where the swarm is displayed, define the mission area and confirm. The server stores and locks the deployment.</p>
+
+  <section aria-labelledby="h-mode">
+    <h2 id="h-mode">Simulation mode</h2>
+    <div class="seg" role="group" aria-label="Simulation mode">
+      <button type="button" data-mode="LIGHTWEIGHT" aria-pressed="true">Lightweight</button>
+      <button type="button" data-mode="HYBRID" aria-pressed="false">Hybrid (PX4)</button>
+      <button type="button" data-mode="DEMO" aria-pressed="false">Demo</button>
+    </div>
+    <p class="note" id="modeNote"></p>
+  </section>
+
+  <section aria-labelledby="h-loc" id="locSection">
+    <h2 id="h-loc">1 · Deployment location</h2>
+    <label for="q">Search city, town, village, district or landmark</label>
+    <input type="text" id="q" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list" placeholder="e.g. Chopda, Thanjavur, Jaipur">
+    <ul id="results" role="listbox" hidden></ul>
+    <p class="note" id="searchNote">Search by Photon (komoot) · © OpenStreetMap contributors. Rate-limited; coordinates or map click always work.</p>
+    <label>Or click the map, or enter coordinates</label>
+    <div class="row">
+      <input type="text" id="lat" inputmode="decimal" placeholder="Latitude" aria-label="Latitude">
+      <input type="text" id="lon" inputmode="decimal" placeholder="Longitude" aria-label="Longitude">
+    </div>
+    <div class="row" style="margin-top:6px">
+      <button type="button" id="applyCoords">Use coordinates</button>
+      <button type="button" id="geoBtn">Use my location</button>
+    </div>
+    <label for="name">Deployment name</label>
+    <input type="text" id="name" maxlength="120" placeholder="Name this deployment">
+    <div class="status" id="locStatus" role="status" aria-live="polite">No location selected.</div>
+  </section>
+
+  <section aria-labelledby="h-area" id="areaSection">
+    <h2 id="h-area">2 · Mission area</h2>
+    <div class="seg" role="group" aria-label="Boundary type">
+      <button type="button" data-area="none" aria-pressed="true">None</button>
+      <button type="button" data-area="circle" aria-pressed="false">Circle</button>
+      <button type="button" data-area="rectangle" aria-pressed="false">Rectangle</button>
+      <button type="button" data-area="polygon" aria-pressed="false">Polygon</button>
+    </div>
+    <div id="areaCircle" class="hidden"><label for="radius">Radius (m)</label><input type="number" id="radius" min="10" max="2820" step="10" value="200"></div>
+    <div id="areaRect" class="hidden"><div class="row"><div><label for="rw">Width E–W (m)</label><input type="number" id="rw" min="10" max="5000" value="400"></div><div><label for="rh">Height N–S (m)</label><input type="number" id="rh" min="10" max="5000" value="300"></div></div></div>
+    <div id="areaCenter" class="hidden"><label>Boundary centre (defaults to the deployment origin)</label>
+      <div class="row"><input type="text" id="clat" inputmode="decimal" placeholder="Centre latitude" aria-label="Boundary centre latitude"><input type="text" id="clon" inputmode="decimal" placeholder="Centre longitude" aria-label="Boundary centre longitude"></div></div>
+    <div id="areaPoly" class="hidden">
+      <div class="row" style="margin-top:6px"><button type="button" id="drawPoly" aria-pressed="false">Draw vertices</button><button type="button" id="undoPoly">Undo</button></div>
+      <p class="note">Click the map to add vertices (while drawing); drag a vertex to edit it. At least 3 are needed.</p>
+    </div>
+    <div class="row" style="margin-top:8px"><button type="button" id="clearArea">Clear boundary</button><button type="button" id="resetAll">Reset deployment</button></div>
+    <div class="status" id="areaStatus" role="status" aria-live="polite"></div>
+    <p class="note"><span class="tag">Visualization-only mission boundary</span> The simulation engine does not enforce this boundary; it is stored and displayed only.</p>
+  </section>
+
+  <section aria-labelledby="h-wx">
+    <h2 id="h-wx">Weather at location</h2>
+    <dl id="wx"><dt>Status</dt><dd>Select a location</dd></dl>
+    <p class="note">Open-Meteo. Geographical environmental information only; it is not applied to simulation physics.</p>
+  </section>
+
+  <section aria-labelledby="h-conf">
+    <h2 id="h-conf">3 · Confirm deployment</h2>
+    <dl id="summary"></dl>
+    <div class="row" style="margin-top:10px"><button type="button" class="primary" id="confirmBtn" disabled>Confirm deployment</button></div>
+    <div class="status" id="confStatus" role="status" aria-live="polite"></div>
+    <div id="after" class="hidden" style="margin-top:8px">
+      <div class="row"><a id="openCC" href="/command-center"><button type="button" class="primary" style="width:100%">Open Command Center</button></a><button type="button" id="newDep">New deployment</button></div>
+      <p class="note" id="afterNote"></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-rec">
+    <h2 id="h-rec">Recent deployments</h2>
+    <div id="recent" class="note">Loading…</div>
+  </section>
+</aside>
+<div id="map" role="application" aria-label="India map for choosing the deployment location"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/shared/geo.js"></script>
+<script src="/shared/planner_logic.js"></script>
+<script>
+"use strict";
+const P = window.PlannerLogic, GEO = window.SwarmGeo;
+const $ = id => document.getElementById(id);
+const KEY = "swarmsim.deployment_id";            // identifier only; server is authoritative
+const INDIA = [[6.0, 68.0], [37.6, 97.6]];
+const S = { mode: "LIGHTWEIGHT", origin: null, nameTouched: false, validation: null, dep: null, hybridRef: null,
+            area: { type: "none", radius: 200, width: 400, height: 300, center: null, vertices: [] }, drawing: false,
+            weather: null };
+
+function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+function setList(dl, rows) { dl.replaceChildren(); rows.forEach(([k, v]) => { dl.append(el("dt", k), el("dd", v)); }); }
+function say(id, text, cls) { const n = $(id); n.textContent = text || ""; n.className = "status " + (cls || ""); }
+const locked = () => !!S.dep && S.dep.status !== "CONFIRMED";
+const fmt = (v, d = 5) => (typeof v === "number" ? v.toFixed(d) : "—");
+
+/* ---------------- map ---------------- */
+const map = L.map("map", { zoomControl: true, worldCopyJump: false, minZoom: 3 });
+map.fitBounds(INDIA);
+const street = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors" });
+const sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  { maxZoom: 19, attribution: "Imagery © Esri, Maxar, Earthstar Geographics" });
+street.addTo(map);
+L.control.layers({ "Street map": street, "Satellite imagery": sat }, null, { position: "topright" }).addTo(map);
+const layer = L.layerGroup().addTo(map);
+let marker = null;
+
+function redraw() {
+  layer.clearLayers(); marker = null;
+  const style = { color: "#FFD229", weight: 2, fillColor: "#FFD229", fillOpacity: .12, dashArray: "6 4" };
+  if (S.origin) {
+    marker = L.marker([S.origin.latitude, S.origin.longitude], { draggable: !locked() && S.mode !== "HYBRID", title: "Deployment origin" }).addTo(layer);
+    marker.on("dragend", () => { const p = marker.getLatLng(); setOrigin(p.lat, p.lng, null); });
+  }
+  const a = S.area, c = a.center || S.origin;
+  if (a.type === "circle" && c) L.circle([c.latitude, c.longitude], Object.assign({ radius: a.radius }, style)).addTo(layer);
+  if (a.type === "rectangle" && c) L.polygon(P.rectCorners(c.latitude, c.longitude, a.width, a.height), style).addTo(layer);
+  if (a.type === "polygon") {
+    if (a.vertices.length >= 3) L.polygon(a.vertices.map(v => [v.latitude, v.longitude]), style).addTo(layer);
+    else if (a.vertices.length === 2) L.polyline(a.vertices.map(v => [v.latitude, v.longitude]), style).addTo(layer);
+    a.vertices.forEach((v, i) => {
+      if (!locked()) {
+        const icon = L.divIcon({ className: "", html: '<div style="width:12px;height:12px;border:2px solid #233D3B;background:#fff;border-radius:50%"></div>', iconSize: [16, 16], iconAnchor: [8, 8] });
+        const dm = L.marker([v.latitude, v.longitude], { draggable: true, icon: icon, title: "Vertex " + (i + 1) }).addTo(layer);
+        dm.on("dragend", () => { const p = dm.getLatLng(); a.vertices[i] = { latitude: p.lat, longitude: p.lng }; markDirty(); refresh(); });
+      }
+    });
+  }
+}
+
+map.on("click", ev => {
+  if (locked() || S.mode === "HYBRID") return;
+  if (S.drawing) { S.area.vertices.push({ latitude: ev.latlng.lat, longitude: ev.latlng.lng }); markDirty(); refresh(); return; }
+  setOrigin(ev.latlng.lat, ev.latlng.lng, null);
+});
+
+/* ---------------- state changes ---------------- */
+function markDirty() { if (S.dep && S.dep.status === "CONFIRMED") say("confStatus", "Changes not yet saved to the server.", "warn"); }
+
+let valAbort = null;
+async function setOrigin(lat, lon, label) {
+  if (locked()) return;
+  S.origin = { latitude: lat, longitude: lon };
+  if (label) { $("name").value = label; S.nameTouched = false; }
+  else if (!S.nameTouched) $("name").value = "Custom location " + lat.toFixed(4) + ", " + lon.toFixed(4);
+  $("lat").value = lat.toFixed(6); $("lon").value = lon.toFixed(6);
+  S.validation = null; markDirty(); refresh();
+  if (valAbort) valAbort.abort(); valAbort = new AbortController();
+  try {
+    const r = await fetch("/api/deployments/validate-location", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ latitude: lat, longitude: lon, mode: S.mode }), signal: valAbort.signal });
+    const body = await r.json();
+    if (!S.origin || S.origin.latitude !== lat || S.origin.longitude !== lon) return;   // outdated
+    S.validation = r.ok ? body : { valid: false, reason: P.friendlyError(r.status, body) };
+  } catch (e) { if (e.name === "AbortError") return; S.validation = { valid: false, reason: "Could not reach the server to validate the location." }; }
+  refresh();
+  loadWeather(lat, lon);
+}
+
+let wxAbort = null;
+async function loadWeather(lat, lon) {
+  if (wxAbort) wxAbort.abort(); wxAbort = new AbortController();
+  S.weather = { state: "loading" }; renderWeather();
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon +
+    "&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=ms&timezone=auto";
+  try {
+    const r = await fetch(url, { signal: wxAbort.signal });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const j = await r.json();
+    if (!S.origin || S.origin.latitude !== lat || S.origin.longitude !== lon) return;
+    S.weather = { state: "ok", cur: j.current, units: j.current_units };
+  } catch (e) { if (e.name === "AbortError") return; S.weather = { state: "error" }; }
+  renderWeather(); renderSummary();
+}
+function renderWeather() {
+  const w = S.weather, dl = $("wx");
+  if (!w) return setList(dl, [["Status", S.origin ? "…" : "Select a location"]]);
+  if (w.state === "loading") return setList(dl, [["Status", "Loading…"]]);
+  if (w.state === "error") return setList(dl, [["Status", "Weather unavailable (service error)"]]);
+  const c = w.cur, u = w.units;
+  setList(dl, [["Temperature", c.temperature_2m + " " + u.temperature_2m], ["Humidity", c.relative_humidity_2m + " " + u.relative_humidity_2m],
+    ["Wind", c.wind_speed_10m + " " + u.wind_speed_10m + " from " + c.wind_direction_10m + u.wind_direction_10m],
+    ["Gusts", c.wind_gusts_10m + " " + u.wind_gusts_10m], ["Precipitation", c.precipitation + " " + u.precipitation],
+    ["Observed", c.time + " (local time at site)"], ["Source", "Open-Meteo"]]);
+}
+
+/* ---------------- search (Photon) ---------------- */
+let sTimer = null, sAbort = null, items = [], active = -1;
+function closeResults() { $("results").hidden = true; $("q").setAttribute("aria-expanded", "false"); active = -1; }
+function showResults(list) {
+  const ul = $("results"); ul.replaceChildren(); items = list;
+  list.forEach((it, i) => { const li = el("li"); li.setAttribute("role", "option"); li.id = "opt" + i; li.append(el("span", it.title), el("small", it.sub));
+    li.addEventListener("mousedown", e => { e.preventDefault(); choose(i); }); ul.append(li); });
+  if (!list.length) { const li = el("li", "No matches in India"); li.setAttribute("role", "option"); ul.append(li); }
+  ul.hidden = false; $("q").setAttribute("aria-expanded", "true");
+}
+function choose(i) { const it = items[i]; if (!it) return; closeResults(); $("q").value = it.title;
+  setOrigin(it.lat, it.lon, it.label); map.setView([it.lat, it.lon], 13); }
+$("q").addEventListener("input", () => {
+  clearTimeout(sTimer); const q = $("q").value.trim();
+  if (sAbort) sAbort.abort();
+  if (q.length < 3 || locked() || S.mode === "HYBRID") { closeResults(); return; }
+  sTimer = setTimeout(async () => {
+    sAbort = new AbortController();
+    try {
+      const r = await fetch("https://photon.komoot.io/api/?limit=8&lang=en&bbox=68,6,98,38&q=" + encodeURIComponent(q), { signal: sAbort.signal });
+      if (r.status === 429) { say("locStatus", "Search is temporarily rate-limited. Use the map or coordinates.", "warn"); return; }
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      const out = (j.features || []).filter(f => !f.properties.countrycode || f.properties.countrycode === "IN").map(f => {
+        const p = f.properties, g = f.geometry.coordinates;
+        const sub = [p.city || p.county || p.district, p.state].filter(Boolean).join(", ");
+        const title = p.name || sub || "Unnamed place";
+        return { title, sub: sub || (p.osm_value || ""), lat: g[1], lon: g[0], label: [title, p.state].filter(Boolean).join(", ") };
+      });
+      showResults(out);
+    } catch (e) { if (e.name !== "AbortError") say("locStatus", "Search unavailable. Use the map or enter coordinates.", "warn"); }
+  }, 300);
+});
+$("q").addEventListener("keydown", e => {
+  const n = items.length;
+  if (e.key === "ArrowDown" && n) { active = (active + 1) % n; }
+  else if (e.key === "ArrowUp" && n) { active = (active - 1 + n) % n; }
+  else if (e.key === "Enter" && active >= 0) { e.preventDefault(); choose(active); return; }
+  else if (e.key === "Escape") { closeResults(); return; } else return;
+  e.preventDefault();
+  [...$("results").children].forEach((li, i) => li.setAttribute("aria-selected", String(i === active)));
+  $("q").setAttribute("aria-activedescendant", "opt" + active);
+});
+$("q").addEventListener("blur", () => setTimeout(closeResults, 120));
+
+/* ---------------- manual / geolocation ---------------- */
+$("applyCoords").addEventListener("click", () => {
+  const la = P.parseCoord($("lat").value, -90, 90), lo = P.parseCoord($("lon").value, -180, 180);
+  if (la === null || lo === null) { say("locStatus", "Enter numeric latitude (-90 to 90) and longitude (-180 to 180).", "bad"); return; }
+  setOrigin(la, lo, null); map.setView([la, lo], 13);
+});
+$("geoBtn").addEventListener("click", () => {
+  if (!navigator.geolocation) { say("locStatus", "Location is not available in this browser.", "warn"); return; }
+  say("locStatus", "Waiting for location permission…");
+  navigator.geolocation.getCurrentPosition(p => { setOrigin(p.coords.latitude, p.coords.longitude, "My location"); map.setView([p.coords.latitude, p.coords.longitude], 13); },
+    err => say("locStatus", err.code === 1 ? "Location permission denied. Nothing was used." : "Could not determine your location.", "warn"),
+    { enableHighAccuracy: false, timeout: 15000, maximumAge: 0 });
+});
+$("name").addEventListener("input", () => { S.nameTouched = true; refresh(); });
+
+/* ---------------- mode ---------------- */
+document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => { if (!locked()) setMode(b.dataset.mode); }));
+function setMode(m) {
+  S.mode = m;
+  document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
+  const notes = { LIGHTWEIGHT: "Lightweight intelligence: ten simulated drones at the geographic display origin you choose.",
+    HYBRID: "Hybrid mode keeps the original PX4 simulation origin. It cannot be relocated to Indian coordinates.",
+    DEMO: "Illustrative demo: clearly labelled demonstration data, never launched as a live mission." };
+  $("modeNote").textContent = notes[m];
+  if (m === "HYBRID" && S.hybridRef) { S.nameTouched = false; setOrigin(S.hybridRef.latitude, S.hybridRef.longitude, "PX4 hybrid simulation reference"); map.setView([S.hybridRef.latitude, S.hybridRef.longitude], 12); }
+  else if (m !== "HYBRID" && S.origin && S.hybridRef && Math.abs(S.origin.latitude - S.hybridRef.latitude) < 1e-6) { S.origin = null; S.validation = null; S.area.center = null; map.fitBounds(INDIA); }
+  refresh();
+}
+
+/* ---------------- area ---------------- */
+document.querySelectorAll("[data-area]").forEach(b => b.addEventListener("click", () => { if (!locked()) { S.area.type = b.dataset.area; if (S.area.type !== "polygon") S.drawing = false; markDirty(); refresh(); } }));
+$("radius").addEventListener("input", () => { S.area.radius = Number($("radius").value); markDirty(); refresh(); });
+$("rw").addEventListener("input", () => { S.area.width = Number($("rw").value); markDirty(); refresh(); });
+$("rh").addEventListener("input", () => { S.area.height = Number($("rh").value); markDirty(); refresh(); });
+function readCentre() {
+  const la = P.parseCoord($("clat").value, -90, 90), lo = P.parseCoord($("clon").value, -180, 180);
+  S.area.center = (la !== null && lo !== null) ? { latitude: la, longitude: lo } : null; markDirty(); refresh();
+}
+$("clat").addEventListener("change", readCentre); $("clon").addEventListener("change", readCentre);
+$("drawPoly").addEventListener("click", () => { S.drawing = !S.drawing; refresh(); });
+$("undoPoly").addEventListener("click", () => { S.area.vertices.pop(); markDirty(); refresh(); });
+$("clearArea").addEventListener("click", () => { if (locked()) return; S.area = Object.assign(S.area, { type: "none", center: null, vertices: [] }); S.drawing = false; $("clat").value = $("clon").value = ""; markDirty(); refresh(); });
+$("resetAll").addEventListener("click", resetAll);
+function resetAll() {
+  S.origin = null; S.validation = null; S.weather = null; S.dep = null; S.drawing = false; S.nameTouched = false;
+  S.area = { type: "none", radius: 200, width: 400, height: 300, center: null, vertices: [] };
+  ["q", "lat", "lon", "name", "clat", "clon"].forEach(i => $(i).value = "");
+  localStorage.removeItem(KEY); say("confStatus", ""); $("after").classList.add("hidden");
+  map.fitBounds(INDIA); renderWeather(); refresh();
+}
+$("newDep").addEventListener("click", resetAll);
+
+/* ---------------- render ---------------- */
+function areaProblem() { return P.validateArea(S.area); }
+function refresh() {
+  const lk = locked();
+  ["q", "lat", "lon", "name", "applyCoords", "geoBtn", "radius", "rw", "rh", "clat", "clon", "drawPoly", "undoPoly", "clearArea"].forEach(i => { $(i).disabled = lk || (S.mode === "HYBRID" && ["q", "lat", "lon", "applyCoords", "geoBtn"].includes(i)); });
+  document.querySelectorAll("[data-mode],[data-area]").forEach(b => b.disabled = lk);
+  document.querySelectorAll("[data-area]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.area === S.area.type)));
+  $("areaCircle").classList.toggle("hidden", S.area.type !== "circle");
+  $("areaRect").classList.toggle("hidden", S.area.type !== "rectangle");
+  $("areaCenter").classList.toggle("hidden", !["circle", "rectangle"].includes(S.area.type));
+  $("areaPoly").classList.toggle("hidden", S.area.type !== "polygon");
+  $("drawPoly").setAttribute("aria-pressed", String(S.drawing)); $("drawPoly").textContent = S.drawing ? "Stop drawing" : "Draw vertices";
+  map.getContainer().style.cursor = S.drawing ? "crosshair" : "";
+  if (!S.origin) say("locStatus", S.mode === "HYBRID" ? "Hybrid reference loading…" : "No location selected.");
+  else if (!S.validation) say("locStatus", "Validating location…");
+  else if (S.validation.valid) say("locStatus", "Inside supported region (" + (S.validation.region_source || "").replace("_", " ") + ")." + (S.validation.region_source === "approximate_outline" ? " Approximate outline; not an official boundary." : ""), "ok");
+  else say("locStatus", S.validation.reason || "Location not allowed.", "bad");
+  const prob = areaProblem(), ar = S.origin ? P.boundaryAreaM2(S.area, S.origin) : null;
+  if (S.area.type === "none") say("areaStatus", "No mission area. The deployment origin alone will be stored.");
+  else if (prob) say("areaStatus", prob, "bad");
+  else if (ar !== null) say("areaStatus", "Area " + Math.round(ar).toLocaleString() + " m² (" + (ar / 1e6).toFixed(4) + " km²). The server recomputes this on confirmation.", "ok");
+  else say("areaStatus", "Select a deployment location to size the area.", "warn");
+  redraw(); renderSummary();
+}
+function renderSummary() {
+  const o = S.origin, a = S.area, w = S.weather;
+  const ar = o ? P.boundaryAreaM2(a, o) : null;
+  setList($("summary"), [
+    ["Location", $("name").value.trim() || "—"], ["Latitude", o ? fmt(o.latitude) : "—"], ["Longitude", o ? fmt(o.longitude) : "—"],
+    ["Mission area", a.type === "none" ? "None" : a.type + (ar !== null ? ", " + Math.round(ar).toLocaleString() + " m²" : "")],
+    ["Boundary enforcement", a.type === "none" ? "No boundary" : "Visualization-only mission boundary"],
+    ["Fleet size", "10 drones"], ["Simulation mode", S.mode],
+    ["Terrain", "Not checked in planner (Cesium ion token needed in Command Center)"],
+    ["Weather", !w ? "—" : w.state === "ok" ? "Available" : w.state === "loading" ? "Loading" : "Unavailable"],
+    ["Server status", S.dep ? S.dep.status + " · " + S.dep.id : "Not confirmed"]]);
+  const ok = !!o && !!$("name").value.trim() && !areaProblem() && (S.mode === "HYBRID" || (S.validation && S.validation.valid)) && !locked();
+  const b = $("confirmBtn"); b.disabled = !ok; b.textContent = S.dep ? "Update confirmed deployment" : "Confirm deployment";
+}
+
+/* ---------------- confirm / persistence ---------------- */
+$("confirmBtn").addEventListener("click", async () => {
+  const body = { name: $("name").value.trim(), mode: S.mode, fleet_size: 10, confirmed: true,
+    boundary: P.buildBoundary(S.area, S.origin || { latitude: 0, longitude: 0 }),
+    weather_available: S.weather ? S.weather.state === "ok" : null, terrain_available: null };
+  if (S.mode !== "HYBRID") body.origin = { latitude: S.origin.latitude, longitude: S.origin.longitude };
+  $("confirmBtn").disabled = true; say("confStatus", "Saving to server…");
+  try {
+    const r = await fetch(S.dep ? "/api/deployments/" + encodeURIComponent(S.dep.id) : "/api/deployments", { method: S.dep ? "PUT" : "POST",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => null);
+    if (!r.ok) { say("confStatus", P.friendlyError(r.status, j), "bad"); renderSummary(); return; }
+    S.dep = j; localStorage.setItem(KEY, j.id);
+    say("confStatus", "Deployment confirmed and stored on the server (" + j.id + ").", "ok"); showAfter(); refresh(); loadRecent();
+  } catch (e) { say("confStatus", "Could not reach the server.", "bad"); renderSummary(); }
+});
+function showAfter() {
+  const d = S.dep; $("after").classList.remove("hidden");
+  $("openCC").href = "/command-center?deployment=" + encodeURIComponent(d.id);
+  $("afterNote").textContent = d.status === "CONFIRMED"
+    ? "Confirmed. The Command Center will bind it to a mission when planning is connected (next batch)."
+    : "This deployment is " + d.status + " and cannot be changed. Start a new deployment to use another location.";
+}
+function loadRecord(d) {
+  S.dep = d; S.mode = d.mode; S.origin = { latitude: d.origin.latitude, longitude: d.origin.longitude };
+  S.validation = { valid: true, region_source: d.region_source }; S.nameTouched = true; $("name").value = d.name;
+  $("lat").value = d.origin.latitude.toFixed(6); $("lon").value = d.origin.longitude.toFixed(6);
+  const b = d.boundary; S.area = { type: "none", radius: 200, width: 400, height: 300, center: null, vertices: [] };
+  if (b) { S.area.type = b.type; if (b.center) S.area.center = { latitude: b.center.latitude, longitude: b.center.longitude };
+    if (b.radius_m) S.area.radius = b.radius_m; if (b.width_m) { S.area.width = b.width_m; S.area.height = b.height_m; }
+    if (b.vertices) S.area.vertices = b.vertices.map(v => ({ latitude: v.latitude, longitude: v.longitude })); }
+  $("radius").value = S.area.radius; $("rw").value = S.area.width; $("rh").value = S.area.height;
+  document.querySelectorAll("[data-mode]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.mode === S.mode)));
+  localStorage.setItem(KEY, d.id); showAfter(); refresh(); map.setView([S.origin.latitude, S.origin.longitude], 14); loadWeather(S.origin.latitude, S.origin.longitude);
+  say("confStatus", "Restored from server: " + d.status + ".", d.status === "CONFIRMED" ? "ok" : "warn");
+}
+async function loadRecent() {
+  const box = $("recent");
+  try {
+    const r = await fetch("/api/deployments?limit=8"); const j = await r.json(); box.replaceChildren();
+    if (!j.deployments.length) { box.textContent = "None yet."; return; }
+    j.deployments.forEach(d => { const row = el("div"); row.style.cssText = "display:flex;gap:6px;align-items:center;margin:4px 0";
+      const t = el("span", d.name + " · " + d.status); t.style.cssText = "flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";
+      const bt = el("button", "Open"); bt.type = "button"; bt.addEventListener("click", () => loadRecord(d)); row.append(t, bt); box.append(row); });
+  } catch (e) { box.textContent = "Could not load deployments."; }
+}
+(async function init() {
+  setMode("LIGHTWEIGHT"); renderWeather(); refresh(); loadRecent();
+  try { const c = await (await fetch("/api/deployments/config")).json(); S.hybridRef = c.hybrid_reference; } catch (e) { /* hybrid disabled below */ }
+  if (!S.hybridRef) document.querySelector('[data-mode="HYBRID"]').disabled = true;
+  const id = localStorage.getItem(KEY);
+  if (id) { try { const r = await fetch("/api/deployments/" + encodeURIComponent(id));
+    if (r.ok) loadRecord(await r.json()); else { localStorage.removeItem(KEY); if (r.status === 404) say("confStatus", "The previously stored deployment no longer exists on the server.", "warn"); } } catch (e) {} }
+})();
+</script>
+<link rel="stylesheet" href="/geospatial/shared/operations-theme.css?v=3">
+<script src="/geospatial/shared/swarmsim-nav.js"></script>
+
+<script>
+document.getElementById(
+    "ssNewDeployment"
+).addEventListener("click", () => {
+
+    if (!confirm(
+        "Start a new deployment? Saved missions " +
+        "and previous deployments will be preserved."
+    )) return;
+
+    localStorage.removeItem(
+        "swarmsim.deployment_id"
+    );
+
+    window.location.assign(
+        "/deployment-planner"
+    );
+});
+</script>
+
+</body>
+</html>
