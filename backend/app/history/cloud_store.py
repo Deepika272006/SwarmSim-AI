@@ -49,7 +49,7 @@ def request(method="GET", params=None, payload=None, prefer=None,
             table="mission_history"):
     url, key = credentials()
 
-    if table not in {"mission_history", "deployments"}:
+    if table not in {"mission_history", "deployments", "media"}:
         raise ValueError("Unsupported storage table")
 
     endpoint = url + "/rest/v1/" + table

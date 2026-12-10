@@ -8,6 +8,8 @@ from threading import Lock
 
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import FileResponse
+from starlette.concurrency import run_in_threadpool
+from backend.app.media import cloud_media
 
 router = APIRouter(
     prefix="/api/media",
@@ -58,6 +60,9 @@ def public_record(row):
     return item
 
 def get_record(media_id):
+    if cloud_media.enabled():
+        return cloud_media.get_record(media_id)
+
     with database() as db:
         row = db.execute(
             "SELECT * FROM media WHERE id=?",
@@ -74,6 +79,14 @@ def list_media(
     mission_id: str = "",
     camera_type: str = ""
 ):
+    if cloud_media.enabled():
+        return [
+            public_record(r)
+            for r in cloud_media.list_records(
+                mission_id, camera_type
+            )
+        ]
+
     sql = "SELECT * FROM media WHERE 1=1"
     params = []
 
@@ -94,6 +107,15 @@ def list_media(
 
 @router.get("/storage")
 def storage_status():
+    if cloud_media.enabled():
+        records = cloud_media.list_records()
+        return {
+            "items": len(records),
+            "used_bytes": sum(r["size"] for r in records),
+            "limit_bytes": MAX_STORAGE,
+            "maximum_file_bytes": MAX_FILE
+        }
+
     with database() as db:
         row = db.execute("""
             SELECT COUNT(*) AS count,
@@ -178,6 +200,39 @@ async def save_media(
         if not valid:
             raise HTTPException(400, "Invalid media file")
 
+        if cloud_media.enabled():
+            record = {
+                "id": media_id,
+                "filename": filename,
+                "media_type": mime,
+                "mission_id": mission_id,
+                "drone_id": drone_id,
+                "camera_type": camera_type,
+                "created_at": datetime.now(
+                    timezone.utc
+                ).isoformat(),
+                "duration": duration,
+                "size": size
+            }
+
+            def save_cloud():
+                with write_lock:
+                    records = cloud_media.list_records()
+                    used = sum(r["size"] for r in records)
+
+                    if used + size > MAX_STORAGE:
+                        raise HTTPException(
+                            507, "Media storage limit reached"
+                        )
+
+                    return cloud_media.save(
+                        record, temporary
+                    )
+
+            saved = await run_in_threadpool(save_cloud)
+            temporary.unlink(missing_ok=True)
+            return public_record(saved)
+
         with write_lock:
             with database() as db:
                 used = db.execute(
@@ -214,8 +269,27 @@ async def save_media(
     return public_record(get_record(media_id))
 
 @router.get("/{media_id}/file")
-def read_media(media_id: str, download: bool = False):
+def read_media(
+    media_id: str,
+    request: Request,
+    download: bool = False
+):
     item = get_record(media_id)
+    if cloud_media.enabled():
+        extension = Path(item["filename"]).suffix
+
+        name = (
+            "SwarmSim_" + item["mission_id"] + "_"
+            + item["drone_id"] + "_" + media_id[:8]
+            + extension
+        )
+
+        return cloud_media.read(
+            item,
+            download_name=name if download else None,
+            byte_range=request.headers.get("range")
+        )
+
     path = FILES / item["filename"]
 
     if not path.is_file():
@@ -238,6 +312,10 @@ def read_media(media_id: str, download: bool = False):
 
 @router.delete("/{media_id}")
 def delete_media(media_id: str):
+    if cloud_media.enabled():
+        with write_lock:
+            return cloud_media.delete(media_id)
+
     with write_lock:
         item = get_record(media_id)
 
