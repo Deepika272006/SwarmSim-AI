@@ -16,7 +16,7 @@ class TrajectoryScheduler:
 
         self.detector = TrajectoryDetector(
             speed=speed,
-            min_separation=min_separation
+            min_separation=min_separation + 1e-6
         )
 
         self.delay_step = delay_step

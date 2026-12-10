@@ -32,7 +32,22 @@ engine.step = tracked_step
 mission = AutonomousExplorationMission(engine, max_cycles=3)
 r = mission.run()
 
+safety = r["executor_metrics"]["runtime_safety"]
+
 checks = {
+    "7 D05 participates and moves": (
+        5 in r["participating_drones"]
+        and moved[5] > 1.0
+    ),
+    "9 complete runtime safety verification": (
+        safety["safety_checks"] > 0
+        and safety["approved_steps"] == safety["safety_checks"]
+        and safety["rejected_steps"] == 0
+        and safety["pairs_checked"] == 45 * safety["safety_checks"]
+        and safety["emergency_holds"] == 0
+        and safety["abort_latched"] is False
+        and safety["minimum_predicted_separation_m"] >= 5.0
+    ),
     "1 mission COMPLETED": r["mission_status"] == "COMPLETED",
     "2 landing verified": r["landing_verified"] is True,
     "3 separation >= 5 m": r["minimum_separation_m"] >= 5.0,
@@ -43,7 +58,7 @@ checks = {
 }
 
 print("\nRESULTS")
-for name, ok in checks.items():
+for name, ok in sorted(checks.items()):
     print("PASS" if ok else "FAIL", "|", name)
 
 for key in ("termination_reason", "cycles_completed", "coverage_gain_cells",
@@ -71,4 +86,4 @@ if not all(checks.values()):
     print("\nVERDICT: FAILED")
     sys.exit(1)
 
-print("\nVERDICT: 7 CHECKS PASSED; CHECKS 7 AND 9 NEED REVIEW")
+print("\nVERDICT: ALL 9 CHECKS PASSED")
