@@ -37,7 +37,8 @@ class MissionConfiguration:
 
         if self.drone_count != 10:
             raise ValueError(
-                "Current simulator requires ten drones"
+                f"Invalid fleet size: You requested {self.drone_count} drones. "
+                "Current intelligence mode requires exactly 10 drones."
             )
 
         limits = {

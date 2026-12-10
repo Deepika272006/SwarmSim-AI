@@ -639,9 +639,20 @@ a{color:#C74A22}
  <option value="DEMO">Illustrative demonstration</option>
 </select>
 
-<textarea id="command">Explore the area using 10 drones at altitude 10 meters with separation 5 meters for 3 cycles.</textarea>
+<textarea id="command" placeholder="Describe your mission in natural language..."></textarea>
 
-<button id="planButton" class="full primary">Generate mission plan</button>
+<button id="planButton" class="full primary" disabled>Generate mission plan</button>
+
+<div id="missionError" role="alert" hidden
+ style="background:#392331;color:#FCA5A5;
+ border:1px solid #EF4444;border-radius:10px;
+ padding:12px;margin:10px 0;font-size:14px;
+ line-height:1.6;overflow-wrap:anywhere">
+</div>
+
+<p style="color:#B8C5E0;font-size:12px">
+ Current intelligence mode requires exactly 10 drones.
+</p>
 
 <label><input type="checkbox" id="recovery"> Approve failure recovery</label>
 <label><input type="checkbox" id="relay"> Approve relay healing</label>
@@ -1524,6 +1535,43 @@ async function api(path,data){
  return result;
 }
 
+function showMissionError(message){
+ const target=$("missionError");
+ target.textContent=message;
+ target.hidden=!message;
+
+ $("command").setAttribute(
+  "aria-invalid",String(Boolean(message))
+ );
+}
+
+function validateMissionCommand(){
+ const command=$("command").value.trim();
+
+ if(!command){
+  return "Please enter a mission command.";
+ }
+
+ const counts=command.matchAll(
+  /(?<![\w.])([+-]?\d+(?:\.\d+)?)\s*drones?\b/gi
+ );
+
+ for(const match of counts){
+  const count=Number(match[1]);
+
+  if(!Number.isInteger(count)||count<=0){
+   return "Drone count must be a positive whole number.";
+  }
+
+  if(count!==10){
+   return "Invalid fleet size: You requested "+
+    count+" drones. Current intelligence mode requires exactly 10 drones.";
+  }
+ }
+
+ return "";
+}
+
 function controls(){
  const lite=$("mode").value==="LIGHTWEIGHT";
  const running=[
@@ -1546,7 +1594,11 @@ function controls(){
   deployment.fleet_size===10;
 
  $("planButton").disabled=initializing||actionBusy||
-  !lite||!ready||running||pending;
+  !lite||!ready||running||pending||
+  !$("command").value.trim();
+
+ $("command").disabled=
+  initializing||actionBusy||running||pending;
 
  $("launch").disabled=initializing||actionBusy||
   !lite||!pending||running;
@@ -1558,9 +1610,25 @@ function controls(){
   running||pending||Boolean(deployment);
 }
 
+$("command").addEventListener("input",()=>{
+ const command=$("command").value.trim();
+
+ showMissionError(
+  command?validateMissionCommand():""
+ );
+
+ controls();
+});
+
 $("planButton").onclick=async()=>{
  if(actionBusy||!deployment||
     deployment.status!=="CONFIRMED")return;
+
+ const validationError=validateMissionCommand();
+
+ showMissionError(validationError);
+
+ if(validationError)return;
 
  actionBusy=true;
  controls();
@@ -1576,8 +1644,12 @@ $("planButton").onclick=async()=>{
   pending=true;
   missionStatus="AWAITING_APPROVAL";
   renderMissionPlan(plan);
+  showMissionError("");
   tell("Deployment bound. Review before approval.");
- }catch(e){tell(e.message)}
+ }catch(e){
+  showMissionError(e.message);
+  tell(e.message);
+ }
  finally{
   actionBusy=false;
   controls();

@@ -88,9 +88,28 @@ class MissionInterpreter:
             )
 
         drone_count = self.extract(
-            r"(\d+)\s*drones?",
-            text, 10, int
+            r"(?<![\w.])([+-]?\d+(?:\.\d+)?)\s*drones?\b",
+            text, 10, float
         )
+
+        if not float(drone_count).is_integer():
+            raise ValueError(
+                "Drone count must be a whole number."
+            )
+
+        drone_count = int(drone_count)
+
+        if drone_count > 10:
+            raise ValueError(
+                f"Invalid fleet size: You requested {drone_count} drones. "
+                "Maximum supported fleet size is 10 drones. "
+                "Please revise your mission command."
+            )
+
+        if drone_count < 1:
+            raise ValueError(
+                "Fleet size must be greater than zero."
+            )
 
         altitude = self.extract(
             r"(?:altitude|height|elevation)\s*"
