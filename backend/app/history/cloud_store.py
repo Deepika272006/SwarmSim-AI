@@ -45,10 +45,14 @@ def credentials():
     return url, key
 
 
-def request(method="GET", params=None, payload=None, prefer=None):
+def request(method="GET", params=None, payload=None, prefer=None,
+            table="mission_history"):
     url, key = credentials()
 
-    endpoint = url + "/rest/v1/mission_history"
+    if table not in {"mission_history", "deployments"}:
+        raise ValueError("Unsupported storage table")
+
+    endpoint = url + "/rest/v1/" + table
 
     if params:
         endpoint += "?" + urlencode(params)

@@ -7,6 +7,8 @@ from . import geo
 from .models import DeploymentRequest
 from .region import in_supported_region, region_source
 from .store import Store
+from .cloud_store import CloudStore
+from backend.app.history.cloud_store import enabled as cloud_enabled
 
 # Fixed geographic reference used by the existing hybrid (PX4) display
 # (frontend/geospatial/index.html updateOrigin). Hybrid deployments cannot move.
@@ -29,7 +31,7 @@ class DeploymentError(Exception):
 def get_store():
     global _store
     if _store is None:
-        _store = Store()
+        _store = CloudStore() if cloud_enabled() else Store()
     return _store
 
 
