@@ -727,6 +727,10 @@ onclick="openMissionCamera()">
 
 <div class="metrics">
  <div class="card"><small>Fleet</small><div class="metric" id="count">—</div></div>
+ <div class="card">
+ <small>Swarm distance from origin</small>
+ <div class="metric" id="originDistance">—</div>
+ </div>
  <div class="card"><small>Airborne</small><div class="metric" id="airborne">—</div></div>
  <div class="card"><small>Isolated</small><div class="metric" id="isolated">—</div></div>
  <div class="card"><small>Coverage</small><div class="metric" id="coverage">—</div></div>
@@ -965,14 +969,21 @@ function drawDeploymentOverlay(){
  }
 
  add({
-  position:C.Cartesian3.fromDegrees(LON,LAT),
+  id:"fixed-deployment-origin",
+  position:new C.ConstantPositionProperty(
+   C.Cartesian3.fromDegrees(
+    deployment.origin.longitude,
+    deployment.origin.latitude,
+    baseHeight+0.5
+   )
+  ),
   point:{
    pixelSize:10,
    color:orange,
    outlineColor:C.Color.WHITE,
    outlineWidth:2,
    heightReference:C.HeightReference.NONE,
-   disableDepthTestDistance:Infinity
+   disableDepthTestDistance:0
   },
   billboard:{
    image:(()=>{
@@ -1003,7 +1014,7 @@ function drawDeploymentOverlay(){
    verticalOrigin:C.VerticalOrigin.BOTTOM,
    pixelOffset:new C.Cartesian2(0,-16),
    heightReference:C.HeightReference.NONE,
-   disableDepthTestDistance:Infinity
+   disableDepthTestDistance:0
   }
  });
 
@@ -1084,6 +1095,7 @@ function drawDeploymentOverlay(){
 $("boundaryToggle").onchange=()=>{
  overlayKey="";
  drawDeploymentOverlay();
+ drawSwarmReference();
 };
 
 function pos(e,n,z=0){
@@ -1095,8 +1107,119 @@ function tell(text){
  $("message").textContent=text;
 }
 
-function overview(){
+
+// INTELLIGENT_DEPLOYMENT_VISUALIZATION
+
+const launchFormation = [
+ [8.5,2.5],[-0.5,2.5],[-6.5,9.5],
+ [20.5,2.5],[14.5,9.5],[20.5,17.5],
+ [4.5,24.5],[5.5,11.5],[-1.5,17.5],
+ [11.5,18.5]
+];
+
+function swarmCentre(){
+ const healthy=drones.filter(d=>
+  !d.failed &&
+  !d.isolated &&
+  d.connected!==false &&
+  Number.isFinite(d.north) &&
+  Number.isFinite(d.east)
+ );
+
+ if(!healthy.length)return null;
+
+ return {
+  east:healthy.reduce((a,d)=>a+d.east,0)/healthy.length,
+  north:healthy.reduce((a,d)=>a+d.north,0)/healthy.length
+ };
+}
+
+function drawSwarmReference(){
+
+ const ids=["launch-zone","live-swarm-centre","origin-distance-line"];
+
+ ids.forEach(id=>{
+  viewer.entities.removeById(id);
+ });
+
+ const metric=$("originDistance");
+
+ if(metric)metric.textContent="—";
+
+ if(!hasOrigin())return;
+ if($("mode").value==="HYBRID")return;
+ if(!$("boundaryToggle").checked)return;
+
+ const corners=[
+  [-1,-10],[28,-10],
+  [28,24],[-1,24],[-1,-10]
+ ];
+
+ viewer.entities.add({
+  id:"launch-zone",
+  polyline:{
+   positions:corners.map(p=>pos(p[0],p[1],0.2)),
+   width:2,
+   clampToGround:true,
+   material:new C.PolylineDashMaterialProperty({
+    color:C.Color.YELLOW.withAlpha(0.8),
+    dashLength:12
+   })
+  }
+ });
+
+ const centre=swarmCentre();
+
+ if(!centre)return;
+
+ const distance=Math.hypot(
+  centre.east,centre.north
+ );
+
+ if(metric)metric.textContent=distance.toFixed(2)+" m";
+
+ viewer.entities.add({
+  id:"live-swarm-centre",
+  position:pos(centre.east,centre.north,0.3),
+  point:{
+   pixelSize:8,
+   color:C.Color.CYAN,
+   outlineColor:C.Color.WHITE,
+   outlineWidth:2,
+   disableDepthTestDistance:Infinity
+  },
+  label:{
+   text:"SWARM CENTRE",
+   font:"bold 12px sans-serif",
+   fillColor:C.Color.CYAN,
+   showBackground:true,
+   backgroundColor:C.Color.BLACK.withAlpha(0.8),
+   pixelOffset:new C.Cartesian2(0,18),
+   disableDepthTestDistance:Infinity
+  }
+ });
+
+ viewer.entities.add({
+  id:"origin-distance-line",
+  polyline:{
+   positions:[
+    pos(0,0,0.3),
+    pos(centre.east,centre.north,0.3)
+   ],
+   width:2,
+   material:new C.PolylineDashMaterialProperty({
+    color:C.Color.CYAN.withAlpha(0.7)
+   })
+  }
+ });
+
+ viewer.scene.requestRender();
+}
+
+function frameSwarm(topView=false){
+
  viewer.trackedEntity=undefined;
+ viewer.camera.cancelFlight();
 
  if(!hasOrigin()){
   viewer.camera.flyTo({
@@ -1105,23 +1228,54 @@ function overview(){
   });
   return;
  }
+
+ const points=[[0,0]];
+
+ for(const d of drones){
+  if(Number.isFinite(d.east)&&Number.isFinite(d.north)){
+   points.push([d.east,d.north]);
+  }
+ }
+
+ if(points.length===1 &&
+    $("mode").value!=="HYBRID"){
+  launchFormation.forEach(p=>points.push([p[1],p[0]]));
+ }
+
+ const east=points.map(p=>p[0]);
+ const north=points.map(p=>p[1]);
+
+ const minE=Math.min(...east);
+ const maxE=Math.max(...east);
+ const minN=Math.min(...north);
+ const maxN=Math.max(...north);
+
+ const centreE=(minE+maxE)/2;
+ const centreN=(minN+maxN)/2;
+
+ const span=Math.max(maxE-minE,maxN-minN,30);
+
+ const altitude=Math.max(
+  110,
+  span*3,
+  ...drones.map(d=>
+   Number.isFinite(d.altitude)?d.altitude+80:0
+  )
+ );
+
  viewer.camera.flyTo({
-  destination:pos(
-   12,10,
-   Math.max(
-    170,
-    Math.sqrt(
-     deployment?.boundary_metrics?.area_m2||0
-    )*1.8
-   )
-  ),
+  destination:pos(centreE,centreN,altitude),
   orientation:{
    heading:0,
-   pitch:C.Math.toRadians(-65),
+   pitch:topView?-Math.PI/2:C.Math.toRadians(-75),
    roll:0
   },
   duration:1
  });
+}
+
+function overview(){
+ frameSwarm(false);
 }
 
 async function imagery(type){
@@ -1148,14 +1302,7 @@ $("satellite").onclick=()=>imagery("satellite");
 $("streets").onclick=()=>imagery("street");
 $("home").onclick=overview;
 
-$("top").onclick=()=>{
- if(!hasOrigin())return overview();
- viewer.trackedEntity=undefined;
- viewer.camera.flyTo({
-  destination:pos(12,10,180),
-  orientation:{heading:0,pitch:-Math.PI/2,roll:0}
- });
-};
+$("top").onclick=()=>frameSwarm(true);
 
 $("terrain").onclick=async()=>{
  try{
@@ -1238,6 +1385,7 @@ function normalize(d,mode){
 }
 
 function render(){
+ drawSwarmReference();
  if(!hasOrigin())return;
  drawDeploymentOverlay();
  const activeIds=new Set(drones.map(d=>d.id));
