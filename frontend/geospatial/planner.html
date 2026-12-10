@@ -45,11 +45,88 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:1
 
 <link rel="stylesheet" href="/geospatial/shared/swarmsim-design.css">
 <link rel="stylesheet" href="/geospatial/shared/operational-nav.css">
+<link rel="stylesheet" href="/geospatial/shared/operations-theme.css?v=4">
+
+<style>
+html {
+    background: #121735;
+    color-scheme: dark;
+}
+
+body {
+    background: #121735;
+    color: #F5F7FF;
+}
+
+#ss-navigation {
+    min-height: 76px;
+}
+</style>
+
+<script defer src="/geospatial/shared/swarmsim-nav.js"></script>
+
+<style>
+.deployment-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.deployment-heading span {
+    color: #FFD229;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.deployment-heading strong {
+    color: #F5F7FF;
+    font-size: 18px;
+}
+
+#map {
+    background: #1D2747 !important;
+}
+
+.ss-map-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 900;
+    background: #121735;
+    color: #F5F7FF;
+    border: 1px solid #34415F;
+    border-radius: 12px;
+    padding: 20px 24px;
+    text-align: center;
+    pointer-events: none;
+    max-width: 80%;
+    box-shadow: 0 8px 30px #0004;
+}
+
+.ss-map-spinner {
+    width: 28px;
+    height: 28px;
+    margin: 0 auto 12px;
+    border: 3px solid #34415F;
+    border-top-color: #FFD229;
+    border-radius: 50%;
+    animation: ssSpin .8s linear infinite;
+}
+
+@keyframes ssSpin {
+    to { transform: rotate(360deg); }
+}
+</style>
 </head>
 <body>
 <div id="ss-navigation"></div>
 <header>
-  <a class="logo" href="/home" aria-label="SwarmSim AI home">SWARM<b>SIM</b> AI</a>
+  <div class="deployment-heading">
+    <span>MISSION OPERATIONS</span>
+    <strong>Deployment Configuration</strong>
+</div>
 
 
 <button type="button"
@@ -172,6 +249,38 @@ map.fitBounds(INDIA);
 const street = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap contributors" });
 const sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
   { maxZoom: 19, attribution: "Imagery © Esri, Maxar, Earthstar Geographics" });
+const mapLoading = document.createElement("div");
+mapLoading.className = "ss-map-loading";
+mapLoading.setAttribute("role", "status");
+
+mapLoading.innerHTML = `
+    <div class="ss-map-spinner"></div>
+    <strong>Loading geographical map...</strong>
+    <p style="font-size:12px;color:#9CA8C5">
+        Preparing deployment environment
+    </p>
+`;
+
+map.getContainer().appendChild(mapLoading);
+
+let mapReady = false;
+
+function finishMapLoading() {
+    mapReady = true;
+    mapLoading.remove();
+}
+
+street.once("tileload", finishMapLoading);
+sat.once("tileload", finishMapLoading);
+
+setTimeout(() => {
+    if (!mapReady) {
+        mapLoading.textContent =
+            "Map imagery is taking longer than expected. " +
+            "You can still enter deployment coordinates manually.";
+    }
+}, 12000);
+
 street.addTo(map);
 L.control.layers({ "Street map": street, "Satellite imagery": sat }, null, { position: "topright" }).addTo(map);
 const layer = L.layerGroup().addTo(map);
@@ -412,7 +521,7 @@ function showAfter() {
   const d = S.dep; $("after").classList.remove("hidden");
   $("openCC").href = "/command-center?deployment=" + encodeURIComponent(d.id);
   $("afterNote").textContent = d.status === "CONFIRMED"
-    ? "Confirmed. The Command Center will bind it to a mission when planning is connected (next batch)."
+    ? "Deployment confirmed. Open the Command Center to create and approve your mission."
     : "This deployment is " + d.status + " and cannot be changed. Start a new deployment to use another location.";
 }
 function loadRecord(d) {
@@ -447,8 +556,8 @@ async function loadRecent() {
     if (r.ok) loadRecord(await r.json()); else { localStorage.removeItem(KEY); if (r.status === 404) say("confStatus", "The previously stored deployment no longer exists on the server.", "warn"); } } catch (e) {} }
 })();
 </script>
-<link rel="stylesheet" href="/geospatial/shared/operations-theme.css?v=3">
-<script src="/geospatial/shared/swarmsim-nav.js"></script>
+
+
 
 <script>
 document.getElementById(
