@@ -289,8 +289,11 @@ def execute_mission(mission_id, recovery, relay):
 
     finally:
 
-        with lock:
-            active_mission = None
+        try:
+            persist_terminal_mission(mission_id)
+        finally:
+            with lock:
+                active_mission = None
 
 
 @app.post("/api/missions/{mission_id}/approve")
@@ -327,6 +330,8 @@ def approve_mission(
                     raise deployment_error(error)
 
             entry["status"] = "REJECTED"
+
+            persist_terminal_mission(mission_id)
 
             return {
                 "mission_id": mission_id,
@@ -413,6 +418,9 @@ def approve_mission(
             active_mission = None
             entry["status"] = "FAILED"
             entry["error"] = str(error)
+
+            persist_terminal_mission(mission_id)
+
             raise HTTPException(
                 500, "Mission worker failed to start"
             )
@@ -429,8 +437,37 @@ def approve_mission(
 
 from backend.app.history.store import (
     list_records as _history_list,
-    get as _history_get
+    get as _history_get,
+    save as _history_save,
+    TERMINAL as _history_terminal
 )
+
+
+# DIRECT_TERMINAL_MISSION_ARCHIVE
+
+def persist_terminal_mission(mission_id):
+    try:
+        record = mission_status(mission_id)
+
+        if record.get("status") not in _history_terminal:
+            return False
+
+        _history_save(record)
+
+        print(
+            f"MISSION ARCHIVED: {mission_id}",
+            flush=True
+        )
+
+        return True
+
+    except Exception as error:
+        print(
+            f"MISSION ARCHIVE FAILED: {mission_id}: {error}",
+            flush=True
+        )
+        return False
+
 
 @app.get("/api/missions")
 def list_missions():

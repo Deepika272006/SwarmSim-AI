@@ -2,6 +2,7 @@ import json
 import sqlite3
 from pathlib import Path
 from datetime import datetime, timezone
+from . import cloud_store
 
 ROOT = Path(__file__).resolve().parents[3]
 DB = ROOT / "data/mission_history.db"
@@ -25,6 +26,9 @@ def connect():
     return conn
 
 def save(record):
+    if cloud_store.enabled():
+        return cloud_store.save(record)
+
     mid = record.get("mission_id")
 
     if not mid:
@@ -59,6 +63,9 @@ def save(record):
         conn.close()
 
 def get(mission_id):
+    if cloud_store.enabled():
+        return cloud_store.get(mission_id)
+
     conn = connect()
 
     try:
@@ -72,6 +79,9 @@ def get(mission_id):
         conn.close()
 
 def list_records():
+    if cloud_store.enabled():
+        return cloud_store.list_records()
+
     conn = connect()
 
     try:
