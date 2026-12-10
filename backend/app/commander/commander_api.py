@@ -234,6 +234,7 @@ def execute_mission(mission_id, recovery, relay):
 
                 if (
                     pending is not None
+                    and not entry.get("cancel_requested", False)
                     and engine.phase == "EXPLORATION"
                     and orchestrator.mission.executor.running
                 ):
@@ -263,7 +264,16 @@ def execute_mission(mission_id, recovery, relay):
 
         with lock:
             entry["orchestrator"] = orchestrator
-            entry["status"] = "RUNNING"
+
+            orchestrator.mission.cancel_requested = bool(
+                entry.get("cancel_requested", False)
+            )
+
+            entry["status"] = (
+                "ABORT_REQUESTED"
+                if orchestrator.mission.cancel_requested
+                else "RUNNING"
+            )
 
         report = orchestrator.run()
 
@@ -575,3 +585,58 @@ def recover_pending_deployments():
             f"Deployment recovery: {count} pending records released",
             flush=True
         )
+
+
+# SWARMSIM CONTROLLED CANCELLATION
+
+@app.post("/api/missions/{mission_id}/abort")
+def request_mission_abort(mission_id: str):
+
+    with lock:
+
+        if mission_id not in missions:
+            raise HTTPException(404, "Mission not found")
+
+        entry = missions[mission_id]
+
+        if entry["status"] == "ABORT_REQUESTED":
+            return {
+                "mission_id": mission_id,
+                "status": "ABORT_REQUESTED"
+            }
+
+        if (
+            active_mission != mission_id
+            or entry["status"] not in (
+                "STARTING", "RUNNING"
+            )
+        ):
+            raise HTTPException(
+                409, "Mission is not active"
+            )
+
+        orchestrator = entry.get("orchestrator")
+
+        if orchestrator is not None:
+
+            if orchestrator.engine.phase in (
+                "LANDING", "COMPLETED", "ABORTED"
+            ):
+                raise HTTPException(
+                    409, "Mission is already terminating"
+                )
+
+            orchestrator.mission.cancel_requested = True
+
+        entry["cancel_requested"] = True
+        entry["pending_failure"] = None
+        entry["status"] = "ABORT_REQUESTED"
+
+        return {
+            "mission_id": mission_id,
+            "status": "ABORT_REQUESTED",
+            "message": (
+                "Cancellation requested. "
+                "Waiting for a safe cycle boundary."
+            )
+        }

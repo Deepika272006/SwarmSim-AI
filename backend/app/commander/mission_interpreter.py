@@ -26,7 +26,7 @@ class MissionInterpreter:
         },
         "MAPPING": {
             "keywords": [
-                "map", "mapping", "survey", "terrain"
+                "map", "mapping", "survey", "terrain", "cartography"
             ],
             "cycles": 4,
             "description": "Build a distributed environmental map"
@@ -34,7 +34,7 @@ class MissionInterpreter:
         "EXPLORATION": {
             "keywords": [
                 "explore", "exploration", "inspect",
-                "reconnaissance"
+                "reconnaissance", "patrol", "monitor", "scan"
             ],
             "cycles": 3,
             "description": "Autonomous environmental exploration"
@@ -93,15 +93,29 @@ class MissionInterpreter:
         )
 
         altitude = self.extract(
-            r"(?:altitude|height)\s*(?:of|at|=|:)?"
-            r"\s*(-?\d+(?:\.\d+)?)",
+            r"(?:altitude|height|elevation)\s*"
+            r"(?:of|at|=|:|to)?\s*"
+            r"(-?\d+(?:\.\d+)?)",
             text, 10.0
         )
 
         separation = self.extract(
-            r"(?:separation|spacing)\s*(?:of|at|=|:)?"
+            r"(?:separation|spacing|distance|gap)"
+            r"\s*(?:of|at|=|:|to)?"
             r"\s*(-?\d+(?:\.\d+)?)",
             text, 5.0
+        )
+
+        altitude = self.extract(
+            r"(?:fly|flying|operate|hover)\s+at\s+"
+            r"(-?\d+(?:\.\d+)?)\s*(?:meters?|metres?|m)\b",
+            text, altitude
+        )
+
+        separation = self.extract(
+            r"(-?\d+(?:\.\d+)?)\s*"
+            r"(?:meters?|metres?|m)\s+apart\b",
+            text, separation
         )
 
         cycles = self.extract(

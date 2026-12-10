@@ -313,6 +313,11 @@ class AutonomousExplorationMission:
         final_coverage = None
         termination_reason = None
 
+        def cancellation_requested():
+            return bool(
+                getattr(self, "cancel_requested", False)
+            )
+
         try:
 
             if progress is None:
@@ -352,6 +357,10 @@ class AutonomousExplorationMission:
                 if self.executor.runtime_monitor.latched:
 
                     termination_reason = "SAFETY_LATCHED"
+                    break
+
+                if cancellation_requested():
+                    termination_reason = "USER_CANCELLED"
                     break
 
                 plan = self.wait_for_plan(
@@ -534,6 +543,10 @@ class AutonomousExplorationMission:
 
                     break
 
+                if cancellation_requested():
+                    termination_reason = "USER_CANCELLED"
+                    break
+
                 self.healer.heal(self.executor)
 
                 if self.executor.runtime_monitor.latched:
@@ -551,6 +564,16 @@ class AutonomousExplorationMission:
                     started, initial_coverage,
                     "CYCLE_COMPLETED"
                 )
+
+            if (
+                cancellation_requested()
+                and not self.executor.runtime_monitor.latched
+                and termination_reason in (
+                    None, "NO_NEW_PLAN",
+                    "NO_FEASIBLE_PROGRESS"
+                )
+            ):
+                termination_reason = "USER_CANCELLED"
 
             if termination_reason is None:
 
@@ -592,7 +615,11 @@ class AutonomousExplorationMission:
             raise
 
         return {
-            "mission_status": self.engine.phase,
+            "mission_status": (
+                "ABORTED"
+                if termination_reason == "USER_CANCELLED"
+                else self.engine.phase
+            ),
             "termination_reason": termination_reason,
             "cycles_attempted": len(self.cycles),
             "cycles_completed": completed_cycles,

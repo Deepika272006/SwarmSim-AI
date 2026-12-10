@@ -192,7 +192,7 @@ min="1" max="4" value="1" step="0.1">
     <h3>3D environment</h3>
 
     <label>CESIUM ION TOKEN</label>
-    <input id="ionToken" type="password"
+    <input id="ionToken" type="text"
         placeholder="Paste your access token"
         autocomplete="off"
         style="width:100%;padding:10px;
@@ -434,8 +434,31 @@ async function loadImagery(){
     }
 }
 
+function updateCameraButtons(){
+    $("overview").classList.toggle("primary", !following);
+    $("follow").classList.toggle("primary", following);
+
+    $("overview").setAttribute(
+        "aria-pressed", String(!following)
+    );
+
+    $("follow").setAttribute(
+        "aria-pressed", String(following)
+    );
+}
+
 function overview(){
     following=false;
+
+    viewer.trackedEntity=undefined;
+    viewer.camera.cancelFlight();
+
+    if(viewer.camera.frustum instanceof
+        C.PerspectiveFrustum){
+        viewer.camera.frustum.fov=C.Math.toRadians(60);
+    }
+
+    updateCameraButtons();
 
     if(!hasOrigin()){
         viewer.camera.setView({
@@ -443,13 +466,14 @@ function overview(){
                 68,6,98,37.6
             )
         });
+
         viewer.scene.requestRender();
         return;
     }
 
     viewer.camera.setView({
         destination:C.Cartesian3.fromDegrees(
-            LON,LAT,350
+            LON,LAT,600
         ),
         orientation:{
             heading:0,
@@ -457,6 +481,9 @@ function overview(){
             roll:0
         }
     });
+
+    $("status").textContent=
+        "Area overview active";
 
     viewer.scene.requestRender();
 }
@@ -516,6 +543,7 @@ async function loadMissions(){
 }
 
 function updateCamera(){
+    updateCameraButtons();
     if(!latest||!hasOrigin())return;
 
     const d=latest.drone;
@@ -754,6 +782,7 @@ $("overview").onclick=overview;
 
 $("follow").onclick=()=>{
     following=true;
+    updateCameraButtons();
     updateCamera();
 };
 

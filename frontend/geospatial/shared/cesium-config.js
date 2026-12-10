@@ -9,6 +9,10 @@
         if (!input) return;
 
         input.autocomplete = "off";
+        input.spellcheck = false;
+        input.setAttribute("autocorrect", "off");
+        input.setAttribute("autocapitalize", "off");
+        input.style.webkitTextSecurity = "disc";
 
         if (document.getElementById("ssCesiumStatus")) {
             return;
@@ -60,8 +64,13 @@
                         input.value.trim();
                 }
 
+                input.hidden = true;
+                input.style.display = "none";
+
                 status.textContent =
-                    "Cesium token loaded automatically.";
+                    "Cesium connected automatically.";
+
+                status.style.color = "#4ADE80";
 
             } else {
                 status.textContent =

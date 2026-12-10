@@ -584,6 +584,37 @@ a{color:#C74A22}
 
 <link rel="stylesheet" href="/geospatial/shared/swarmsim-design.css">
 <link rel="stylesheet" href="/geospatial/shared/operational-nav.css">
+
+<style>
+/* SWARMSIM TELEMETRY CONTRAST FIX */
+
+.info-row span:first-child {
+    color: #B8C5E0 !important;
+}
+
+.info-row span:last-child {
+    color: #F5F7FF !important;
+    font-weight: 600;
+}
+
+.info-row {
+    border-bottom-color: #34415F !important;
+}
+
+#details .summary-title {
+    color: #FFD229 !important;
+    font-weight: 700;
+}
+
+#details {
+    color: #F5F7FF !important;
+}
+
+#details .status-chip {
+    font-weight: 700;
+}
+</style>
+
 </head>
 
 <body>
@@ -617,6 +648,21 @@ a{color:#C74A22}
 
 <button id="launch" class="full primary" disabled>Approve and launch</button>
 <button id="reject" class="full" disabled>Reject mission</button>
+<button id="abortMission" class="full" disabled
+ style="background:#B91C1C;color:white;border:1px solid #EF4444">
+    Abort Mission
+</button>
+<p style="font-size:12px;color:#9CA8C5">
+    Request cancellation and controlled landing
+    at a safe cycle boundary.
+</p>
+<button id="newMission" class="full">
+    + New Mission
+</button>
+<p style="font-size:12px;color:#9CA8C5">
+    Create a fresh deployment and mission.
+    Previous mission records are retained.
+</p>
 
 <div id="plan">No mission planned.</div>
 
@@ -630,7 +676,7 @@ a{color:#C74A22}
 <div class="card" id="weather">Loading weather...</div>
 
 <h2>MAP CONFIGURATION</h2>
-<input id="token" type="password" placeholder="Optional Cesium ion token" style="width:100%">
+<input id="token" type="text" placeholder="Optional Cesium ion token" style="width:100%">
 <button id="terrain" class="full">Enable real terrain</button>
 <button id="buildings" class="full">Toggle 3D buildings</button>
 
@@ -712,6 +758,12 @@ onclick="openMissionCamera()">
 <div id="fleet"></div>
 
 <h2>SELECTED DRONE</h2>
+<label for="droneSelector">Choose a drone to inspect</label>
+<select id="droneSelector" class="full">
+ <option value="">Waiting for drone telemetry</option>
+</select>
+<p><small>Select using this menu, a fleet card,
+or a drone on the map.</small></p>
 <div class="card" id="details">Select a drone.</div>
 
 <h2>RECOVERY & RELAY HISTORY</h2>
@@ -1272,14 +1324,31 @@ function render(){
  $("airborne").textContent=drones.filter(d=>d.in_air).length;
  $("isolated").textContent=drones.filter(d=>d.failed||d.isolated).length;
 
- $("fleet").replaceChildren();
+ syncDroneSelector();
+
+ const fleet=$("fleet");
+
+ for(const b of Array.from(fleet.children)){
+  if(!activeIds.has(b.dataset.drone))b.remove();
+ }
 
  for(const d of drones){
-  const b=document.createElement("button");
+  let b=Array.from(fleet.children).find(
+   x=>x.dataset.drone===d.id
+  );
+
+  if(!b){
+   b=document.createElement("button");
+   b.dataset.drone=d.id;
+   b.onclick=()=>selectDrone(d.id);
+   fleet.append(b);
+  }
+
   renderFleetCard(b,d);
   b.style.borderLeft="4px solid "+color(d).toCssColorString();
-  b.onclick=()=>selectDrone(d.id);
-  $("fleet").append(b);
+  b.style.outline=selected===d.id?
+   "2px solid #FFD229":"none";
+  b.setAttribute("aria-pressed",String(selected===d.id));
  }
 
  if(selected)showDetails(selected);
@@ -1292,11 +1361,80 @@ function showDetails(id){
  renderDroneDetails(d);
 }
 
+function syncDroneSelector(){
+ const menu=$("droneSelector");
+ const ids=drones.map(d=>d.id);
+ const key=JSON.stringify(ids);
+
+ if(menu.dataset.ids!==key){
+  menu.replaceChildren();
+
+  const placeholder=document.createElement("option");
+  placeholder.value="";
+  placeholder.textContent=ids.length?
+   "Choose a drone":"Waiting for drone telemetry";
+  menu.append(placeholder);
+
+  for(const id of ids){
+   const option=document.createElement("option");
+   option.value=id;
+   option.textContent="Drone "+id;
+   menu.append(option);
+  }
+
+  menu.dataset.ids=key;
+ }
+
+ if(selected&&!ids.includes(selected)){
+  selected=null;
+ }
+
+ menu.disabled=!ids.length;
+ menu.value=selected||"";
+
+ if(!selected){
+  $("details").textContent=ids.length?
+   "Choose a drone to view its telemetry.":
+   "Waiting for drone telemetry.";
+ }
+}
+
 function selectDrone(id){
+ if(!drones.some(d=>d.id===id))return;
+
+ const wasFollowing=Boolean(viewer.trackedEntity);
+
  selected=id;
+ $("droneSelector").value=id;
  showDetails(id);
  viewer.selectedEntity=models.get(id);
+
+ if(wasFollowing){
+  viewer.trackedEntity=models.get(id);
+ }
+
+ for(const b of $("fleet").children){
+  b.style.outline=b.dataset.drone===id?
+   "2px solid #FFD229":"none";
+  b.setAttribute("aria-pressed",
+   String(b.dataset.drone===id));
+ }
+
+ viewer.scene.requestRender();
 }
+
+$("droneSelector").onchange=()=>{
+ const id=$("droneSelector").value;
+
+ if(id){
+  selectDrone(id);
+ }else{
+  selected=null;
+  viewer.selectedEntity=undefined;
+  viewer.trackedEntity=undefined;
+  render();
+ }
+};
 
 viewer.screenSpaceEventHandler.setInputAction(m=>{
  const picked=viewer.scene.pick(m.position);
@@ -1388,7 +1526,20 @@ async function api(path,data){
 
 function controls(){
  const lite=$("mode").value==="LIGHTWEIGHT";
- const running=["STARTING","RUNNING"].includes(missionStatus);
+ const running=[
+  "STARTING","RUNNING","ABORT_REQUESTED"
+ ].includes(missionStatus);
+
+ $("abortMission").disabled=
+  initializing||actionBusy||!lite||!missionId||
+  !["STARTING","RUNNING"].includes(missionStatus);
+
+ $("abortMission").textContent=
+  missionStatus==="ABORT_REQUESTED"?
+  "Cancellation requested...":"Abort Mission";
+
+ $("newMission").disabled=
+  initializing||actionBusy||running||pending;
  const ready=deployment &&
   deployment.mode==="LIGHTWEIGHT" &&
   deployment.status==="CONFIRMED" &&
@@ -1469,6 +1620,43 @@ async function approve(approved){
 
 $("launch").onclick=()=>approve(true);
 $("reject").onclick=()=>approve(false);
+
+$("abortMission").onclick=async()=>{
+ if(actionBusy||!missionId)return;
+
+ if(!window.confirm(
+  "Cancel this mission? Healthy drones will attempt controlled landing at a safe cycle boundary."
+ ))return;
+
+ actionBusy=true;
+ controls();
+
+ try{
+  const result=await api(
+   "/api/missions/"+missionId+"/abort",{}
+  );
+
+  missionStatus=result.status;
+  $("inject").disabled=true;
+  tell(result.message||"Cancellation requested.");
+ }catch(e){
+  tell(e.message);
+ }finally{
+  actionBusy=false;
+  controls();
+ }
+};
+
+$("newMission").onclick=()=>{
+ const confirmed=window.confirm(
+  "Open Deployment Planner? This does not stop an active mission."
+ );
+
+ if(!confirmed)return;
+
+ localStorage.removeItem("swarmsim.deployment_id");
+ window.location.href="/deployment-planner";
+};
 
 $("inject").onclick=async()=>{
  $("inject").disabled=true;
@@ -1750,6 +1938,14 @@ function renderDroneDetails(d){
  infoRow(target,"Latitude",g.lat.toFixed(6));
  infoRow(target,"Longitude",g.lon.toFixed(6));
  infoRow(target,"Armed",d.armed?"Yes":"No");
+ infoRow(target,"North",Number(d.north).toFixed(2)+" m");
+ infoRow(target,"East",Number(d.east).toFixed(2)+" m");
+ infoRow(target,"Failure",d.failed?"Detected":"None");
+ infoRow(target,"Isolation",d.isolated||d.failed?
+  "Isolated":"Not isolated");
+ infoRow(target,"Connection",
+  d.connected===undefined?"Not reported":
+  d.connected?"Connected":"Disconnected");
 }
 
 function renderHistory(history){
@@ -1791,6 +1987,53 @@ function renderHistory(history){
 
   if(h.reason)
    infoRow(card,"Reason",readable(h.reason));
+
+  if(h.interruption_reason)
+   infoRow(card,"Interruption",
+    readable(h.interruption_reason));
+
+  if(Array.isArray(h.failed_drones))
+   infoRow(card,"Failed drones",
+    h.failed_drones.join(", ")||"None");
+
+  if(Array.isArray(h.newly_failed))
+   infoRow(card,"New failures",
+    h.newly_failed.join(", ")||"None");
+
+  if(Array.isArray(h.preserved_completed_drones))
+   infoRow(card,"Preserved completed tasks",
+    h.preserved_completed_drones.length);
+
+  if(Array.isArray(h.unfinished_targets))
+   infoRow(card,"Unfinished targets",
+    h.unfinished_targets.length);
+
+  if(Number.isFinite(h.completeness_before_percent))
+   infoRow(card,"Map completeness before",
+    h.completeness_before_percent.toFixed(1)+"%");
+
+  if(Number.isFinite(h.completeness_after_percent))
+   infoRow(card,"Map completeness after",
+    h.completeness_after_percent.toFixed(1)+"%");
+
+  if(Array.isArray(h.moves)){
+   for(const move of h.moves){
+    const relay=makeElement("div","event-card");
+    infoRow(relay,"Relay drone",move.drone_id??"Unknown");
+
+    if(Number.isFinite(move.distance_m))
+     infoRow(relay,"Movement",
+      move.distance_m.toFixed(1)+" m");
+
+    if(move.arrived!==undefined)
+     infoRow(relay,"Arrived",move.arrived?"Yes":"No");
+
+    card.append(relay);
+   }
+  }
+
+  if(h.stopped_because)
+   infoRow(card,"Outcome",readable(h.stopped_because));
 
   target.append(card);
  }
