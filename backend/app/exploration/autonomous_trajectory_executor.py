@@ -629,6 +629,34 @@ class AutonomousTrajectoryExecutor:
                     )
 
                     if distance < self.engine.minimum_separation:
+                        self.record(
+                            "PREDICTED_CONFLICT_DIAGNOSTICS",
+                            drone_1=first,
+                            drone_2=second,
+                            predicted_separation_m=float(distance),
+                            required_separation_m=float(
+                                self.engine.minimum_separation
+                            ),
+                            scheduled_minimum_m=float(
+                                schedule["minimum_separation_m"]
+                            ),
+                            elapsed_s=float(elapsed),
+                            step_s=float(dt),
+                            drone_1_start=before[first].tolist(),
+                            drone_1_end=after[first].tolist(),
+                            drone_2_start=before[second].tolist(),
+                            drone_2_end=after[second].tolist()
+                        )
+
+                        print(
+                            f"TRAJECTORY CONFLICT: "
+                            f"D{first:02d} / D{second:02d} | "
+                            f"Predicted={distance:.9f}m | "
+                            f"Required={self.engine.minimum_separation}m | "
+                            f"Scheduled={schedule['minimum_separation_m']}m",
+                            flush=True
+                        )
+
                         raise RuntimeError(
                             "PREDICTED_SEPARATION_VIOLATION"
                         )

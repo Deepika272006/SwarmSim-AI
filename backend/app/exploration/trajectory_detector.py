@@ -92,24 +92,26 @@ class TrajectoryDetector:
                 - self.position_at(second, end)
             )
 
-            velocity = (r1-r0)/duration
+            change = r1-r0
 
-            speed_squared = float(
-                np.dot(velocity, velocity)
+            denominator = float(
+                np.dot(change, change)
             )
 
-            if speed_squared < 1e-12:
-                offset = 0.0
+            if denominator == 0.0:
+                fraction = 0.0
             else:
-                offset = float(np.clip(
-                    -np.dot(r0, velocity)
-                    / speed_squared,
-                    0,
-                    duration
+                fraction = float(np.clip(
+                    -np.dot(r0, change)
+                    / denominator,
+                    0.0,
+                    1.0
                 ))
 
+            offset = fraction*duration
+
             distance = float(np.linalg.norm(
-                r0 + velocity*offset
+                r0 + fraction*change
             ))
 
             if distance < minimum:
@@ -120,7 +122,7 @@ class TrajectoryDetector:
             "minimum_distance_m": minimum,
             "closest_time_s": closest_time,
             "conflict": (
-                minimum < self.min_separation-1e-9
+                minimum < self.min_separation
             )
         }
 
