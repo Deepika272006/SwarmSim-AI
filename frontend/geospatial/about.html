@@ -2,178 +2,931 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width, initial-scale=1">
-<title>ABOUT SWARMSIM AI | SwarmSim AI</title>
-<link rel="stylesheet"
-href="/geospatial/shared/swarmsim-design.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About & User Guide | SwarmSim AI</title>
+<link rel="stylesheet" href="/geospatial/shared/swarmsim-design.css">
+
 <style>
-.page-hero {
-    padding: 80px 6% 55px;
-    background: radial-gradient(
-        ellipse at right,#293C70,transparent 65%
-    ),#121735;
-    border-bottom: 1px solid #34415F;
+:root {
+    --guide-bg:#121735;
+    --guide-card:#1D2747;
+    --guide-border:#34415F;
+    --guide-text:#B8C4DF;
+    --guide-accent:#FFD229;
 }
 
-.page-hero h1 {
-    font-size: clamp(36px,5vw,72px);
-    line-height: 1.1;
-    max-width: 1000px;
-    margin: 22px 0;
-    text-transform: uppercase;
+html {scroll-behavior:smooth}
+body {background:var(--guide-bg);color:#F5F7FF}
+.guide-hero {
+    padding:65px 6% 40px;
+    background:radial-gradient(ellipse at right,#293C70,transparent 70%),#121735;
+    border-bottom:1px solid var(--guide-border);
 }
-
-.page-hero p {
-    color: #B8C4DF;
-    font-size: 19px;
-    line-height: 1.7;
-    max-width: 800px;
+.guide-hero h1 {
+    font-size:clamp(32px,5vw,65px);
+    line-height:1.12;
+    margin:20px 0;
 }
-
-.feature-grid {
-    display: grid;
-    grid-template-columns: repeat(3,minmax(0,1fr));
-    gap: 22px;
-    padding: 50px 6%;
+.guide-hero p {
+    max-width:950px;
+    color:var(--guide-text);
+    font-size:18px;
+    line-height:1.8;
 }
-
-.feature-card {
-    background: #1D2747;
-    border: 1px solid #34415F;
-    border-top: 3px solid #FFD229;
-    padding: 30px;
-    min-height: 220px;
-    transition: transform .2s;
+.guide-stats {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:14px;
+    margin:30px 0;
 }
-
-.feature-card:hover {
-    transform: translateY(-5px);
+.guide-stat {
+    background:var(--guide-card);
+    border:1px solid var(--guide-border);
+    padding:22px;
 }
-
-.feature-number {
-    color: #FFD229;
-    font-size: 34px;
-    font-weight: 800;
+.guide-stat strong {
+    display:block;
+    color:var(--guide-accent);
+    font-size:32px;
 }
-
-.feature-card h2 {
-    font-size: 23px;
-    color: #F5F7FF;
+.guide-stat span {color:var(--guide-text)}
+.guide-actions {
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    margin:20px 0;
 }
-
-.feature-card p {
-    color: #B8C4DF;
-    line-height: 1.8;
+.guide-layout {
+    display:grid;
+    grid-template-columns:255px minmax(0,1fr);
+    gap:30px;
+    max-width:1600px;
+    margin:auto;
+    padding:35px 4%;
 }
-
-.page-actions {
-    padding: 40px 6% 70px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 15px;
+.guide-sidebar {
+    align-self:start;
+    position:sticky;
+    top:90px;
+    max-height:80vh;
+    overflow:auto;
+    padding:20px;
+    background:var(--guide-card);
+    border:1px solid var(--guide-border);
 }
-
-.notice {
-    margin: 0 6% 30px;
-    padding: 20px;
-    border-left: 3px solid #FFD229;
-    background: #1D2747;
-    color: #B8C4DF;
-    line-height: 1.7;
+.guide-sidebar h3 {
+    color:var(--guide-accent);
+    margin:0 0 15px;
 }
-
-@media(max-width:1000px) {
-    .feature-grid {
-        grid-template-columns: repeat(2,minmax(0,1fr));
-    }
+.guide-sidebar a {
+    display:block;
+    color:var(--guide-text);
+    padding:10px 5px;
+    font-size:14px;
+    text-decoration:none;
+    border-bottom:1px solid #34415F;
 }
+.guide-sidebar a:hover {color:var(--guide-accent)}
+.guide-search {
+    width:100%;
+    box-sizing:border-box;
+    background:#10172E;
+    color:white;
+    border:1px solid var(--guide-border);
+    padding:15px;
+    font:inherit;
+}
+.guide-section {
+    scroll-margin-top:100px;
+    background:var(--guide-card);
+    border:1px solid var(--guide-border);
+    border-top:3px solid var(--guide-accent);
+    padding:26px;
+    margin:24px 0;
+}
+.guide-section h2 {
+    margin:0 0 20px;
+    font-size:25px;
+}
+.guide-section h3 {color:#FFD229}
+.guide-section p,.guide-section li {
+    color:var(--guide-text);
+    line-height:1.8;
+}
+.guide-section li {margin:8px 0}
+.guide-section details {
+    border:1px solid var(--guide-border);
+    background:#151E39;
+    margin:10px 0;
+}
+.guide-section summary {
+    cursor:pointer;
+    padding:16px;
+    color:#F5F7FF;
+    font-weight:600;
+}
+.guide-section details p {
+    padding:0 16px 16px;
+    margin:0;
+}
+.guide-grid {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:15px;
+}
+.guide-item {
+    background:#151E39;
+    padding:18px;
+    border:1px solid var(--guide-border);
+}
+.guide-item h3 {margin-top:0}
+.guide-item a {color:#FFD229}
+.guide-note {
+    background:#111A31;
+    border-left:3px solid var(--guide-accent);
+    padding:18px;
+    color:var(--guide-text);
+    line-height:1.8;
+    margin:20px 0;
+}
+.guide-table-wrap {overflow-x:auto}
+.guide-table {
+    width:100%;
+    border-collapse:collapse;
+    text-align:left;
+}
+.guide-table th,.guide-table td {
+    border:1px solid var(--guide-border);
+    padding:13px;
+    line-height:1.6;
+}
+.guide-table th {
+    background:#10172E;
+    color:#FFD229;
+}
+.guide-table td {color:var(--guide-text)}
+.guide-flow {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:10px;
+    margin:20px 0;
+}
+.guide-flow span {
+    background:#10172E;
+    border:1px solid var(--guide-border);
+    padding:12px;
+}
+.guide-flow b {color:#FFD229}
+.guide-controls {
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:15px 0;
+}
+.guide-controls button {
+    padding:10px 16px;
+    border:1px solid var(--guide-border);
+    background:#10172E;
+    color:white;
+    cursor:pointer;
+    font:inherit;
+}
+.guide-controls button.active {
+    background:#FFD229;
+    color:#121735;
+}
+#swarmDiagram {
+    width:100%;
+    max-height:350px;
+    background:#10172E;
+    border:1px solid var(--guide-border);
+}
+#guideResult {color:var(--guide-text);padding:10px 0}
+[hidden] {display:none!important}
 
-@media(max-width:650px) {
-    .feature-grid {
-        grid-template-columns: 1fr;
-    }
+@media(max-width:900px){
+    .guide-layout {grid-template-columns:1fr}
+    .guide-sidebar {position:static;max-height:none}
+    .guide-sidebar a {display:inline-block;margin-right:10px}
+    .guide-stats {grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:550px){
+    .guide-grid {grid-template-columns:1fr}
+    .guide-section {padding:18px}
 }
 </style>
 </head>
-<body>
 
+<body>
 <div id="ss-navigation"></div>
 
 <main>
-
-<section class="page-hero">
-    <div class="ss-eyebrow">ABOUT SWARMSIM AI</div>
+<header class="guide-hero">
+    <div class="ss-eyebrow">ABOUT / PLATFORM DOCUMENTATION</div>
     <h1>Building resilient autonomy.</h1>
-    <p>A research-oriented virtual drone swarm platform developed for GenHacks 2026.</p>
+    <p>
+    SwarmSim AI is a research-oriented autonomous drone swarm
+    simulation platform developed for GenHacks 2026.
+    Explore intelligent coordination, collective mapping,
+    failure recovery and adaptive communication through
+    an interactive geographical command center.
+    </p>
+
+    <div class="guide-stats">
+        <div class="guide-stat"><strong>10</strong><span>Virtual drones</span></div>
+        <div class="guide-stat"><strong>6</strong><span>Core innovations</span></div>
+        <div class="guide-stat"><strong>3D</strong><span>Geospatial visualization</span></div>
+        <div class="guide-stat"><strong>2</strong><span>Camera systems</span></div>
+    </div>
+
+    <div class="guide-actions">
+        <a class="ss-button" href="/deployment-planner">CONFIGURE DEPLOYMENT</a>
+        <a class="ss-button ss-outline" href="/command-center">COMMAND CENTER</a>
+        <a class="ss-button ss-outline" href="#getting-started">USER GUIDE</a>
+    </div>
+</header>
+
+<div class="guide-layout">
+<aside class="guide-sidebar">
+    <h3>Documentation</h3>
+    <nav id="guideNavigation" aria-label="Documentation sections"></nav>
+</aside>
+
+<div class="guide-content">
+
+<input id="guideSearch" class="guide-search"
+       type="search" aria-label="Search documentation"
+       placeholder="Search FPV, relay, recovery, fleet, mapping...">
+
+<div id="guideResult" aria-live="polite"></div>
+
+<section class="guide-section" id="overview">
+<h2>01 / Platform overview</h2>
+<p>
+SwarmSim AI demonstrates how a fleet of autonomous drones can
+cooperate, explore an environment and respond to operational
+disruptions without requiring physical drone hardware.
+</p>
+<p>
+The primary research focus is resilience: instead of treating
+a drone failure as the end of a mission, the system evaluates
+whether healthy drones can safely reorganize and continue.
+</p>
+<div class="guide-note">
+This platform is a simulation and research demonstration.
+It is not a certified flight controller, emergency response
+service or real-time aerial surveillance system.
+</div>
 </section>
 
-<section class="feature-grid">
-
-        <article class="feature-card">
-            <div class="feature-number">01</div>
-            <h2>Our Vision</h2>
-            <p>Explore autonomous drone systems capable of adapting to failures.</p>
-        </article>
-
-        <article class="feature-card">
-            <div class="feature-number">02</div>
-            <h2>The Problem</h2>
-            <p>Drone failures and communication disruptions can interrupt coordinated missions.</p>
-        </article>
-
-        <article class="feature-card">
-            <div class="feature-number">03</div>
-            <h2>Our Approach</h2>
-            <p>Combine collective exploration, task recovery and communication healing.</p>
-        </article>
-
-        <article class="feature-card">
-            <div class="feature-number">04</div>
-            <h2>Virtual Hardware</h2>
-            <p>Develop and evaluate swarm algorithms without physical drone hardware.</p>
-        </article>
-
-        <article class="feature-card">
-            <div class="feature-number">05</div>
-            <h2>Research Focus</h2>
-            <p>Evaluate coverage, recovery, connectivity and safety through simulation.</p>
-        </article>
-
-        <article class="feature-card">
-            <div class="feature-number">06</div>
-            <h2>Responsible Simulation</h2>
-            <p>Geographical imagery is a display reference, not live aerial surveillance.</p>
-        </article>
-
+<section class="guide-section" id="getting-started">
+<h2>02 / Getting started</h2>
+<ol>
+<li>Open the Deployment Planner.</li>
+<li>Select a geographical location and configure the deployment.</li>
+<li>Confirm the deployment and open the Command Center.</li>
+<li>Enter a supported natural-language mission instruction.</li>
+<li>Review the interpreted mission plan and safety parameters.</li>
+<li>Approve the mission and optional recovery and relay permissions.</li>
+<li>Observe takeoff, exploration, mapping and fleet telemetry.</li>
+<li>Optionally inject one simulated drone failure during exploration.</li>
+<li>Observe recovery, communication healing and mission termination.</li>
+<li>Review analytics, camera captures and saved mission history.</li>
+</ol>
+<h3>Example mission command</h3>
+<div class="guide-note" id="exampleCommand">Deploy 10 drones for autonomous disaster response and area mapping at an altitude of 20 meters with a minimum separation of 7 meters. Enable autonomous failure recovery and adaptive communication.</div>
+<div class="guide-controls">
+<button id="copyCommand" type="button">Copy mission command</button>
+</div>
 </section>
 
-<div class="notice">
-    SwarmSim AI is a simulation platform.
-    Geographical imagery does not represent live drone footage.
-    Application scenarios are illustrative and are not
-    validated real-world deployments.
+<section class="guide-section" id="pages">
+<h2>03 / Website navigation</h2>
+<div class="guide-grid" id="pageDirectory"></div>
+</section>
+
+<section class="guide-section" id="innovations">
+<h2>04 / Six core innovations</h2>
+<div class="guide-grid">
+<article class="guide-item">
+<h3>Natural-language commander</h3>
+<p>Converts supported mission instructions into structured
+configurations with explainable, rule-based interpretation.</p>
+</article>
+<article class="guide-item">
+<h3>Dynamic role allocation</h3>
+<p>Coordinates operational responsibilities according to
+mission requirements and available healthy drones.</p>
+</article>
+<article class="guide-item">
+<h3>Collective mapping</h3>
+<p>Combines observations from multiple drones to improve
+the shared understanding of the virtual environment.</p>
+</article>
+<article class="guide-item">
+<h3>Self-healing swarm</h3>
+<p>Isolates failed drones and reorganizes healthy agents
+when safe mission continuation is possible.</p>
+</article>
+<article class="guide-item">
+<h3>Uncertainty-driven exploration</h3>
+<p>Prioritizes useful exploration regions according to
+available map information and exploration objectives.</p>
+</article>
+<article class="guide-item">
+<h3>Adaptive communication</h3>
+<p>Evaluates network connectivity and relay movements
+to improve communication between healthy agents.</p>
+</article>
+</div>
+</section>
+
+<section class="guide-section" id="deployment">
+<h2>05 / Deployment planner</h2>
+<details open>
+<summary>Deployment origin and coordinates</summary>
+<p>Latitude and longitude define the geographical reference
+for a simulated deployment. Local east and north coordinates
+represent positions in metres relative to this origin.</p>
+</details>
+<details>
+<summary>Deployment boundary</summary>
+<p>Defines the displayed geographical area of interest.
+The displayed boundary is not a guaranteed flight-enforced geofence.</p>
+</details>
+<details>
+<summary>Launch formation and swarm centre</summary>
+<p>The launch formation represents initial drone positions.
+The live swarm centre changes as healthy connected drones move.
+It is different from the fixed deployment origin.</p>
+</details>
+<details>
+<summary>Altitude and minimum separation</summary>
+<p>Altitude specifies the requested operating height.
+Minimum separation specifies the required distance between drones.
+The mission interpreter supports altitude from 5 to 50 metres
+and minimum separation from 5 to 9 metres.</p>
+</details>
+<details>
+<summary>Weather and geographical information</summary>
+<p>Available weather and map information provide deployment context.
+They do not establish real-world flight suitability or a
+validated physical weather model.</p>
+</details>
+<details>
+<summary>Lightweight and hybrid simulation</summary>
+<p>Lightweight mode uses software-based drone dynamics.
+The experimental local hybrid setup combines PX4 SITL,
+Gazebo and lightweight virtual agents.
+The hosted website runs lightweight simulation.</p>
+</details>
+</section>
+
+<section class="guide-section" id="commander">
+<h2>06 / Mission commander and approval</h2>
+<p>The commander interprets supported natural-language instructions
+and produces a structured mission plan.</p>
+<div class="guide-flow">
+<span>Human instruction</span><b>→</b>
+<span>Interpretation</span><b>→</b>
+<span>Mission plan</span><b>→</b>
+<span>Approval</span><b>→</b>
+<span>Execution</span>
+</div>
+<details>
+<summary>Supported mission scenarios</summary>
+<p>Disaster response, search and rescue, mapping and exploration.
+These scenarios demonstrate simulated coordination rather than
+validated emergency response operations.</p>
+</details>
+<details>
+<summary>Mission approval</summary>
+<p>Review the proposed configuration before starting the fleet.
+Recovery and relay permissions determine whether the relevant
+autonomous interventions are authorized.</p>
+</details>
+<details>
+<summary>Cancel mission</summary>
+<p>Requests termination of an active mission.
+The system attempts to stop at a safe execution boundary.
+Cancellation is not necessarily instantaneous.</p>
+</details>
+<div class="guide-note">
+The current natural-language commander is rule-based.
+It is not an unrestricted conversational large language model.
+</div>
+</section>
+
+<section class="guide-section" id="fleet">
+<h2>07 / Fleet management</h2>
+<p>A fleet is the complete group of participating drones.
+The autonomous mission configuration uses ten drones,
+identified as D01 through D10.</p>
+<div class="guide-table-wrap">
+<table class="guide-table">
+<thead><tr><th>Role</th><th>Responsibility</th></tr></thead>
+<tbody>
+<tr><td>Scout</td><td>Explores useful or insufficiently observed regions.</td></tr>
+<tr><td>Mapper</td><td>Contributes observations to collective mapping.</td></tr>
+<tr><td>Relay</td><td>Supports communication connectivity.</td></tr>
+</tbody>
+</table>
+</div>
+<h3>Understanding fleet telemetry</h3>
+<details><summary>Armed / Disarmed</summary><p>Indicates whether the virtual flight system is enabled for operation.</p></details>
+<details><summary>Airborne / Grounded</summary><p>Indicates whether a drone is flying or on the ground.</p></details>
+<details><summary>Connected / Disconnected</summary><p>Describes communication availability within the simulated system.</p></details>
+<details><summary>Failed / Isolated</summary><p>A failed drone has experienced an operational fault. Isolation excludes an affected agent from normal mission participation.</p></details>
+<details><summary>Battery</summary><p>Simulated remaining energy, not a physical battery measurement.</p></details>
+<details><summary>Position, heading and altitude</summary><p>Position describes local east and north coordinates. Heading describes orientation or estimated direction of movement. Altitude describes simulated flight height.</p></details>
+<details><summary>Assigned task</summary><p>The exploration or operational responsibility currently assigned to a drone.</p></details>
+</section>
+
+<section class="guide-section" id="command-center">
+<h2>08 / Command Center</h2>
+<p>The Command Center combines mission controls, geographical
+visualization, fleet telemetry and operational status.</p>
+<details><summary>Overview</summary><p>Frames the swarm and deployment area from an elevated perspective.</p></details>
+<details><summary>Top view</summary><p>Provides an overhead perspective for observing formation and spatial relationships.</p></details>
+<details><summary>FPV and selected-drone views</summary><p>Provide a virtual viewpoint associated with a selected drone. Viewing a drone does not transfer autonomous flight control to the operator.</p></details>
+<details><summary>Trails</summary><p>Display historical drone movement within the visualization.</p></details>
+<details><summary>Communication links</summary><p>Represent simulated connectivity between drones.</p></details>
+<details><summary>Mapping overlay</summary><p>Displays available environmental observations and mapping information.</p></details>
+<details><summary>Terrain and imagery</summary><p>Provide geographical visualization. Availability depends on the imagery provider, network connection and configuration.</p></details>
+</section>
+
+<section class="guide-section" id="communication">
+<h2>09 / Swarm communication</h2>
+<p>Drone communication is represented through a simulated mesh
+network. Healthy agents exchange operational information and
+mapping observations through available connections.</p>
+<details><summary>Mesh network</summary><p>A network in which agents can exchange information through available peer connections.</p></details>
+<details><summary>Communication range</summary><p>The lightweight engine uses a nominal 15-metre mesh range. Connectivity depends on simulated positions and network conditions.</p></details>
+<details><summary>Packet loss and retries</summary><p>The scheduled network models communication loss and retry behaviour rather than assuming perfect information exchange.</p></details>
+<details><summary>Network partition</summary><p>A disconnected group of agents that cannot exchange information with another group through the currently available network.</p></details>
+<details><summary>Observation completeness</summary><p>Measures the extent to which environmental observations are distributed among participating agents.</p></details>
+</section>
+
+<section class="guide-section" id="failure">
+<h2>10 / Failure, recovery and relay healing</h2>
+<p>Explore the conceptual stages of resilient swarm operation.</p>
+
+<div class="guide-controls" id="diagramControls">
+<button type="button" data-stage="normal" class="active">Normal</button>
+<button type="button" data-stage="failure">Failure</button>
+<button type="button" data-stage="recovery">Recovery</button>
+<button type="button" data-stage="relay">Relay healing</button>
 </div>
 
-<div class="page-actions">
+<svg id="swarmDiagram" viewBox="0 0 640 300"
+     role="img" aria-label="Illustrative swarm communication diagram"></svg>
 
-    <a class="ss-button" href="/deployment-planner">
-        CONFIGURE DEPLOYMENT
-    </a>
-    <a class="ss-button ss-outline" href="/command-center">
-        COMMAND CENTER
-    </a>
-
+<p id="diagramDescription" aria-live="polite"></p>
+<div class="guide-note">
+This interactive diagram explains the concept. It does not
+display live mission telemetry or guarantee a recovery outcome.
 </div>
 
+<details open>
+<summary>What is failure injection?</summary>
+<p>A controlled simulation fault applied to a selected drone
+during active exploration. The current demonstration permits
+one injected failure per mission.</p>
+</details>
+<details>
+<summary>What happens to a failed drone?</summary>
+<p>The injected failure stops the affected drone's movement.
+The system treats its position as a safety consideration
+and evaluates isolation and recovery.</p>
+</details>
+<details>
+<summary>What is autonomous recovery?</summary>
+<p>Recovery evaluates the failed agent and reorganizes
+healthy drones so remaining tasks can continue when safe.
+It does not physically repair or reactivate the failed drone.</p>
+</details>
+<details>
+<summary>What is relay healing?</summary>
+<p>Relay healing evaluates alternative communication
+arrangements and safe relay movements to improve network
+connectivity and observation exchange.</p>
+</details>
+<details>
+<summary>Can recovery or relay healing fail?</summary>
+<p>Yes. A safe replacement route or useful relay position
+may not exist. Complete network connectivity and mission
+completion are not guaranteed.</p>
+</details>
+
+<div class="guide-table-wrap">
+<table class="guide-table">
+<thead><tr><th>Recovery</th><th>Relay healing</th></tr></thead>
+<tbody>
+<tr><td>Handles operational failure</td><td>Handles communication disruption</td></tr>
+<tr><td>Reassigns responsibilities</td><td>Improves network connectivity</td></tr>
+<tr><td>Supports mission continuity</td><td>Supports information exchange</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="guide-section" id="safety">
+<h2>11 / Safety and collision avoidance</h2>
+<details open><summary>Minimum separation</summary><p>Defines the required spacing between drones. Planned and executed trajectories are evaluated against separation constraints.</p></details>
+<details><summary>Predicted conflict detection</summary><p>Evaluates potential conflicts along proposed movements before unsafe execution is permitted.</p></details>
+<details><summary>Obstacle clearance</summary><p>Checks movement against known virtual obstacle geometry and applicable map clearance requirements.</p></details>
+<details><summary>Emergency hold</summary><p>Interrupts unsafe movement when the runtime safety system detects a condition requiring intervention.</p></details>
+<details><summary>Healthy landing</summary><p>Indicates whether healthy drones successfully completed landing. A failed isolated drone may remain airborne in the simulation.</p></details>
+<div class="guide-note">Safety constraints take priority over mission completion. These mechanisms are simulation-level research features, not certified real-world safety guarantees.</div>
+</section>
+
+<section class="guide-section" id="mapping">
+<h2>12 / Collective mapping and exploration</h2>
+<details><summary>Virtual LiDAR</summary><p>Simulated distance observations derived from the virtual environment, rather than measurements from physical laser hardware.</p></details>
+<details><summary>Occupancy grid</summary><p>A spatial representation of observed free space, occupied regions and unknown areas.</p></details>
+<details><summary>Sensor fusion</summary><p>Combines available observations to update environmental knowledge.</p></details>
+<details><summary>Collective mapping</summary><p>Allows observations from multiple drones to contribute to the shared map.</p></details>
+<details><summary>Information gain</summary><p>Measures useful additions to the known environment during exploration.</p></details>
+<details><summary>Uncertainty-driven exploration</summary><p>Uses available map knowledge to identify useful regions for further observation.</p></details>
+</section>
+
+<section class="guide-section" id="cameras">
+<h2>13 / Drone cameras and FPV</h2>
+<div class="guide-grid">
+<article class="guide-item">
+<h3>Synthetic camera</h3>
+<p>Renders a virtual scene using drone telemetry and
+simulator-supplied obstacle geometry.</p>
+<a href="/geospatial/camera/index.html">Open synthetic camera →</a>
+</article>
+<article class="guide-item">
+<h3>Geographical camera</h3>
+<p>Renders a virtual camera viewpoint over geographical
+imagery associated with the selected deployment.</p>
+<a href="/geospatial/camera/geographic.html">Open geographical camera →</a>
+</article>
+</div>
+<details open><summary>FPV — First Person View</summary><p>A forward-looking virtual camera perspective associated with the selected drone. It helps the operator observe the simulated surroundings.</p></details>
+<details><summary>Survey mode</summary><p>A downward-looking view useful for observing ground features and synthetic targets.</p></details>
+<details><summary>Thermal mode</summary><p>Visualizes synthetic temperature values through a simulated heat model. It is not physical infrared sensor data.</p></details>
+<details><summary>RGB</summary><p>Red, green and blue colour channels used to represent visible synthetic imagery.</p></details>
+<details><summary>Zoom</summary><p>Changes camera magnification without changing the drone's physical simulated position.</p></details>
+<details><summary>Gimbal yaw and pitch</summary><p>Yaw changes the horizontal viewing direction. Pitch changes the vertical viewing angle where supported by the selected camera mode.</p></details>
+<details><summary>HUD — Head-Up Display</summary><p>Overlays information such as drone identity, altitude, battery, heading and camera settings.</p></details>
+<details><summary>Screenshot and recording</summary><p>Capture a still image or record supported camera output. Saved media can be reviewed and downloaded through the available media controls.</p></details>
+<details><summary>Why is a camera unavailable?</summary><p>A valid mission and drone telemetry are required. Failed, isolated or disconnected drones may have unavailable camera views.</p></details>
+<div class="guide-note">
+Geographical imagery is not live aerial footage.
+Synthetic imagery is generated by software and does not
+necessarily represent actual buildings at the selected location.
+</div>
+</section>
+
+<section class="guide-section" id="vision">
+<h2>14 / Visual intelligence</h2>
+<p>Visual intelligence demonstrates simulated environmental
+perception using synthetic camera frames and rule-based
+visual analysis.</p>
+<details><summary>Object detection</summary><p>Identifies supported synthetic visual features using the implemented perception rules.</p></details>
+<details><summary>Person and vehicle targets</summary><p>Virtual targets used to demonstrate perception. They do not indicate the presence of actual people or vehicles.</p></details>
+<details><summary>Thermal targets</summary><p>Simulated heat signatures associated with predefined virtual targets.</p></details>
+<details><summary>Bounding boxes and visual overlays</summary><p>Highlight supported detected regions for operator interpretation.</p></details>
+<div class="guide-note">
+The current perception demonstration is not a trained
+real-world computer vision model or a validated survivor
+detection system.
+</div>
+</section>
+
+<section class="guide-section" id="analytics">
+<h2>15 / Mission analytics</h2>
+<p>Analytics summarize simulated operational performance.
+Use these metrics to understand mission outcomes and
+compare controlled experiments.</p>
+<div class="guide-table-wrap">
+<table class="guide-table">
+<thead><tr><th>Metric</th><th>Meaning</th></tr></thead>
+<tbody id="metricDirectory"></tbody>
+</table>
+</div>
+</section>
+
+<section class="guide-section" id="status">
+<h2>16 / Mission lifecycle and status</h2>
+<div class="guide-flow">
+<span>Planning</span><b>→</b>
+<span>Approval</span><b>→</b>
+<span>Takeoff</span><b>→</b>
+<span>Exploration</span><b>→</b>
+<span>Landing</span>
+</div>
+<div class="guide-table-wrap">
+<table class="guide-table">
+<thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>AWAITING_APPROVAL</td><td>Mission plan requires review.</td></tr>
+<tr><td>STARTING</td><td>Mission execution is being initialized.</td></tr>
+<tr><td>RUNNING</td><td>Mission execution is active.</td></tr>
+<tr><td>ABORT_REQUESTED</td><td>Cancellation has been requested.</td></tr>
+<tr><td>COMPLETED</td><td>Mission reached its defined completion outcome.</td></tr>
+<tr><td>ABORTED</td><td>Mission stopped before normal completion.</td></tr>
+<tr><td>FAILED</td><td>Execution encountered a failure.</td></tr>
+<tr><td>REJECTED</td><td>Mission plan was not approved.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="guide-section" id="storage">
+<h2>17 / Mission history and media storage</h2>
+<p>Mission history provides access to saved terminal mission
+records, deployment context and available results.</p>
+<details><summary>Local storage</summary><p>SQLite and local files support persistence in local development mode.</p></details>
+<details><summary>Cloud storage</summary><p>Configured Supabase integration supports persistent mission records and camera media independently of the hosted server's temporary filesystem.</p></details>
+<details><summary>Media library</summary><p>Stores supported PNG screenshots and WebM recordings with associated metadata.</p></details>
+<details><summary>Refresh and restart</summary><p>Saved cloud records can remain available after a page refresh or server restart. Active in-memory mission execution is not guaranteed to survive a server restart.</p></details>
+<div class="guide-note">
+Local and cloud storage are separate configurations.
+Existing local files are not automatically migrated to the cloud.
+</div>
+</section>
+
+<section class="guide-section" id="architecture">
+<h2>18 / Technical architecture</h2>
+<div class="guide-flow">
+<span>Web interface</span><b>→</b>
+<span>FastAPI</span><b>→</b>
+<span>Mission orchestrator</span><b>→</b>
+<span>Simulation engine</span><b>→</b>
+<span>Telemetry and analytics</span>
+</div>
+<div class="guide-table-wrap">
+<table class="guide-table">
+<thead><tr><th>Technology</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>Python</td><td>Simulation and swarm intelligence algorithms.</td></tr>
+<tr><td>FastAPI</td><td>Backend application and mission APIs.</td></tr>
+<tr><td>JavaScript</td><td>Interactive frontend and camera rendering.</td></tr>
+<tr><td>CesiumJS</td><td>3D geographical visualization.</td></tr>
+<tr><td>Leaflet</td><td>Geographical deployment planning.</td></tr>
+<tr><td>PX4 SITL / Gazebo / MAVSDK</td><td>Experimental local virtual hardware integration.</td></tr>
+<tr><td>SQLite</td><td>Local persistence.</td></tr>
+<tr><td>Supabase</td><td>Configured cloud database and media storage.</td></tr>
+<tr><td>Render</td><td>Hosted lightweight web application.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="guide-section" id="research">
+<h2>19 / Research and experimental validation</h2>
+<p>The project evaluates autonomous exploration, collective
+mapping, failure recovery, communication healing and
+trajectory safety through controlled simulations.</p>
+<p>Comparative experiments distinguish baseline operation,
+unprotected failure, recovery-only operation and combined
+recovery with communication healing.</p>
+<p>Historical benchmark results describe particular experimental
+configurations. They should not be interpreted as statistical
+proof of reliability across every possible environment.</p>
+<div class="guide-actions">
+<a class="ss-button ss-outline" href="/geospatial/technology.html">TECHNOLOGY</a>
+<a class="ss-button ss-outline" href="/geospatial/analytics.html">ANALYTICS</a>
+</div>
+</section>
+
+<section class="guide-section" id="limitations">
+<h2>20 / Current limitations and future scope</h2>
+<h3>Current limitations</h3>
+<ul>
+<li>One active mission per backend server.</li>
+<li>Ten-drone autonomous mission configuration.</li>
+<li>One manually injected failure per demonstration mission.</li>
+<li>Rule-based natural-language interpretation.</li>
+<li>Simulated perception rather than validated real-world sensing.</li>
+<li>Current synthetic obstacle layout is predefined.</li>
+<li>Hosted execution uses lightweight simulation.</li>
+<li>Experimental hybrid operation is not equivalent to a fully physical ten-drone fleet.</li>
+<li>Recovery, complete connectivity and successful landing are not guaranteed for every fault.</li>
+<li>Geographical boundaries and imagery are not certified operational flight constraints.</li>
+</ul>
+<h3>Future development</h3>
+<ul>
+<li>Location-adaptive synthetic environments.</li>
+<li>Geographical building footprint integration where available.</li>
+<li>Mission queue and scheduling.</li>
+<li>Independent parallel mission execution.</li>
+<li>Multi-user and multi-fleet session isolation.</li>
+<li>Dynamic resource allocation and cloud scaling.</li>
+<li>More advanced visual intelligence and sensor models.</li>
+<li>Expanded hybrid and physical hardware validation.</li>
+</ul>
+<div class="guide-note">
+Future capabilities listed here are proposed improvements,
+not claims of already implemented functionality.
+</div>
+</section>
+
+<section class="guide-section" id="faq">
+<h2>21 / Frequently asked questions</h2>
+<details><summary>Do I need physical drones?</summary><p>No. The hosted platform operates through software simulation.</p></details>
+<details><summary>Can I run two missions simultaneously?</summary><p>Not on the same current backend server. Complete or cancel the active mission before launching another.</p></details>
+<details><summary>Does recovery repair a failed drone?</summary><p>No. It reorganizes healthy drones and evaluates safe continuation.</p></details>
+<details><summary>Are the geographical camera images live?</summary><p>No. They use geographical imagery as a visual reference.</p></details>
+<details><summary>Why does the synthetic environment repeat?</summary><p>The current simulator uses a predefined obstacle layout. Location-adaptive environments are planned as an improvement.</p></details>
+<details><summary>Why might coverage be below 100 percent?</summary><p>Mission duration, available tasks, obstacles, communication conditions and safety constraints can limit exploration coverage.</p></details>
+<details><summary>Why is a mission aborted?</summary><p>Cancellation, safety interruptions or other operational constraints can prevent normal mission completion.</p></details>
+<details><summary>Can this platform control real drones?</summary><p>The current website is intended for virtual simulation, not operational control of real aircraft.</p></details>
+</section>
+
+</div>
+</div>
 </main>
 
 <footer class="ss-footer">
-    <strong>SWARMSIM AI</strong>
-    <p>Autonomous. Collaborative. Self-healing.</p>
-    <p>GenHacks 2026 | Virtual Swarm Intelligence</p>
+<strong>SWARMSIM AI</strong>
+<p>Autonomous. Collaborative. Self-healing.</p>
+<p>GenHacks 2026 | Virtual Swarm Intelligence</p>
 </footer>
 
 <script src="/geospatial/shared/swarmsim-nav.js"></script>
+
+<script>
+"use strict";
+
+const pages = [
+["Home","/home","Platform introduction and mission launch shortcuts."],
+["Technology","/geospatial/technology.html","Core algorithms, innovations and research approach."],
+["Mission Scenarios","/geospatial/scenarios.html","Illustrative application scenarios."],
+["Deployment Planner","/deployment-planner","Select geographical location and configure deployment."],
+["Command Center","/command-center","Plan, launch and monitor autonomous missions."],
+["Synthetic Camera","/geospatial/camera/index.html","Virtual FPV, survey and thermal visualization."],
+["Geographical Camera","/geospatial/camera/geographic.html","Virtual camera views over geographical imagery."],
+["Visual Intelligence","/geospatial/intelligence.html","Simulated perception and visual analysis."],
+["Analytics","/geospatial/analytics.html","Mission performance and experimental metrics."],
+["Mission History","/geospatial/history.html","Saved mission outcomes and records."],
+["Architecture","/geospatial/architecture.html","Technical components and system data flow."],
+["About","/geospatial/about.html","Complete platform documentation and user guide."]
+];
+
+document.getElementById("pageDirectory").innerHTML =
+pages.map(([name,url,description])=>`
+<article class="guide-item">
+<h3>${name}</h3>
+<p>${description}</p>
+<a href="${url}">Open page →</a>
+</article>`).join("");
+
+const metrics = [
+["Coverage","Percentage of the mapping grid observed."],
+["Observed cells","Number of environmental grid cells observed."],
+["Information gain","Increase in available environmental knowledge."],
+["Minimum separation","Smallest recorded inter-drone separation."],
+["Mission cycles","Iterations of planning and exploration."],
+["Completed tasks","Successfully executed exploration assignments."],
+["Recovery events","Recorded swarm recovery operations."],
+["Healing events","Recorded communication healing operations."],
+["Network partitions","Disconnected groups in the communication network."],
+["Observation completeness","Extent of observation sharing among agents."],
+["Distance travelled","Recorded movement distance of the fleet."],
+["Simulation time","Elapsed simulated time, distinct from wall-clock time."],
+["Battery","Simulated remaining drone energy."],
+["Safety checks","Recorded evaluations of applicable safety conditions."],
+["Healthy landing","Whether healthy drones completed landing."],
+["Full fleet landing","Whether the complete fleet completed landing."]
+];
+
+document.getElementById("metricDirectory").innerHTML =
+metrics.map(([name,description])=>
+`<tr><td>${name}</td><td>${description}</td></tr>`).join("");
+
+const sections = [...document.querySelectorAll(".guide-section")];
+const navigation = document.getElementById("guideNavigation");
+
+sections.forEach(section=>{
+    const link=document.createElement("a");
+    link.href="#"+section.id;
+    link.textContent=section.querySelector("h2").textContent;
+    link.dataset.section=section.id;
+    navigation.appendChild(link);
+});
+
+document.getElementById("guideSearch").addEventListener("input",event=>{
+    const query=event.target.value.trim().toLowerCase();
+    let count=0;
+
+    sections.forEach(section=>{
+        const matches=section.textContent.toLowerCase().includes(query);
+        section.hidden=!matches;
+        navigation.querySelector(
+            `[data-section="${section.id}"]`
+        ).hidden=!matches;
+
+        if(matches){
+            count++;
+            if(query){
+                section.querySelectorAll("details").forEach(detail=>{
+                    if(detail.textContent.toLowerCase().includes(query)){
+                        detail.open=true;
+                    }
+                });
+            }
+        }
+    });
+
+    document.getElementById("guideResult").textContent=query
+        ? `${count} matching documentation sections`
+        : "";
+});
+
+document.getElementById("copyCommand").onclick=async function(){
+    try{
+        await navigator.clipboard.writeText(
+            document.getElementById("exampleCommand").textContent.trim()
+        );
+        this.textContent="Copied";
+    }catch(error){
+        this.textContent="Select and copy the example manually";
+    }
+};
+
+const nodes=[
+[80,70],[185,45],[80,225],[185,160],[320,145],
+[450,55],[450,230],[560,75],[560,220],[600,145]
+];
+
+const edges=[
+[0,1],[0,2],[0,3],[1,3],[2,3],[3,4],
+[4,5],[4,6],[5,7],[6,8],[7,9],[8,9]
+];
+
+const descriptions={
+normal:"Normal operation: healthy agents maintain available communication links and cooperate.",
+failure:"Failure: D05 is isolated. Its communication links are removed, dividing the illustrative network.",
+recovery:"Recovery: remaining healthy drones receive reorganized responsibilities. The failed drone remains isolated.",
+relay:"Relay healing: a healthy relay agent provides alternative communication paths where safe and feasible."
+};
+
+function renderDiagram(stage){
+    const failed=stage!=="normal";
+    const svg=document.getElementById("swarmDiagram");
+
+    let markup=`
+    <text x="20" y="25" fill="#B8C4DF" font-size="12">
+    ILLUSTRATIVE NETWORK | ${stage.toUpperCase()}
+    </text>`;
+
+    for(const [a,b] of edges){
+        if(failed&&(a===4||b===4))continue;
+        markup+=`<line x1="${nodes[a][0]}" y1="${nodes[a][1]}"
+        x2="${nodes[b][0]}" y2="${nodes[b][1]}"
+        stroke="#45D49A" stroke-width="2"/>`;
+    }
+
+    if(stage==="relay"){
+        markup+=`<path d="M185 160L450 55M185 160L450 230"
+        stroke="#54C7FF" stroke-width="3"
+        stroke-dasharray="8 5" fill="none"/>`;
+    }
+
+    if(stage==="recovery"){
+        markup+=`<path d="M320 170L185 195M320 170L450 255"
+        stroke="#FFD229" stroke-width="2"
+        stroke-dasharray="6 5" fill="none"/>`;
+    }
+
+    nodes.forEach(([x,y],i)=>{
+        const color=failed&&i===4?"#C94151":
+            stage==="relay"&&i===3?"#197FB8":"#238960";
+
+        markup+=`<circle cx="${x}" cy="${y}" r="22"
+        fill="${color}" stroke="#E4ECFF" stroke-width="1.5"/>
+        <text x="${x}" y="${y+4}" fill="white"
+        font-size="12" text-anchor="middle">
+        D${String(i+1).padStart(2,"0")}</text>`;
+    });
+
+    markup+=`<text x="20" y="282" fill="#B8C4DF" font-size="12">
+    Green: Healthy | Red: Failed | Blue: Relay
+    </text>`;
+
+    svg.innerHTML=markup;
+    document.getElementById("diagramDescription").textContent=
+        descriptions[stage];
+
+    document.querySelectorAll("#diagramControls button").forEach(button=>{
+        button.classList.toggle("active",button.dataset.stage===stage);
+        button.setAttribute("aria-pressed",
+            String(button.dataset.stage===stage));
+    });
+}
+
+document.querySelectorAll("#diagramControls button").forEach(button=>{
+    button.onclick=()=>renderDiagram(button.dataset.stage);
+});
+
+renderDiagram("normal");
+</script>
 </body>
 </html>
