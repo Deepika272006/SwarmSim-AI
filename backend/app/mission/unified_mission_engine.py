@@ -68,7 +68,8 @@ class UnifiedMissionEngine:
         minimum_separation=5.0,
         continuous_mode=False,
         autonomous_exploration=False,
-        exploration_replan_interval=5.0
+        exploration_replan_interval=5.0,
+        environment=None
     ):
 
         if (
@@ -92,7 +93,7 @@ class UnifiedMissionEngine:
             reference_altitude
         )
 
-        self.environment = VirtualEnvironment()
+        self.environment = environment if environment is not None else VirtualEnvironment()
 
         self.mesh = MeshNetwork(15.0)
 

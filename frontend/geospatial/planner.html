@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{--orange:#FF5722;--teal:#233D3B;--mist:#91A3A4;--off:#F8F9F7;--char:#202827;--bg:#F4F6F2;--ok:#21765C;--warn:#F59E0B;--bad:#B83D32;
+:root{--orange:#6fd36f;--teal:#233d2c;--mist:#91a491;--off:#f7f9f7;--char:#202823;--bg:#f2f6f3;--ok:#376045;--warn:#f59e0b;--bad:#b83d32;
 --head:'Oswald','Barlow Condensed','Arial Narrow',sans-serif;--body:'Inter','Segoe UI',Arial,sans-serif;--mono:ui-monospace,Consolas,Menlo,monospace}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{font-family:var(--body);background:var(--bg);color:var(--char);display:flex;flex-direction:column;overflow-x:hidden}
@@ -20,24 +20,24 @@ aside{width:390px;max-width:100%;overflow-y:auto;background:var(--off);border-ri
 #map{flex:1;min-height:360px}
 h1{font-family:var(--head);font-weight:500;font-size:22px;color:var(--teal);margin:0 0 2px;letter-spacing:.03em}
 h2{font-family:var(--head);font-weight:500;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);margin:0 0 8px}
-.sub{font-size:12px;color:#5b6b6c;margin:0 0 12px}
+.sub{font-size:12px;color:#5b6c5b;margin:0 0 12px}
 section{border-top:1px solid #d7dcd8;padding:12px 0}
-label{display:block;font-size:12px;color:#44514f;margin:6px 0 2px}
+label{display:block;font-size:12px;color:#445148;margin:6px 0 2px}
 input,select,button{font:inherit;font-size:13px}
-input[type=text],input[type=number],select{width:100%;padding:7px 8px;border:1px solid #b9c3c1;border-radius:3px;background:#fff;color:var(--char)}
+input[type=text],input[type=number],select{width:100%;padding:7px 8px;border:1px solid #b9c3bb;border-radius:3px;background:#fff;color:var(--char)}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
 input:disabled,select:disabled{background:#eceeec;color:#78807f}
 .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
 button{border:1px solid var(--teal);background:#fff;color:var(--teal);padding:7px 10px;border-radius:3px;cursor:pointer}
-button:hover:not(:disabled){background:#e9efed}button:disabled{opacity:.5;cursor:not-allowed}
+button:hover:not(:disabled){background:#e9efea}button:disabled{opacity:.5;cursor:not-allowed}
 button.primary{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:600}button.primary:hover:not(:disabled){background:#e64a19}
 .seg{display:flex}.seg button{flex:1;border-radius:0;margin-left:-1px}.seg button[aria-pressed=true]{background:var(--teal);color:#fff}
-.note{font-size:11.5px;color:#5b6b6c;margin:6px 0 0}.tag{display:inline-block;font-size:11px;padding:2px 6px;border-radius:2px;background:#fff3cd;color:#7a5200;border:1px solid #ecd48a}
-.status{font-size:12.5px;margin-top:6px}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:#8a5a00}
-#results{list-style:none;margin:2px 0 0;padding:0;border:1px solid #b9c3c1;border-radius:3px;background:#fff;max-height:220px;overflow-y:auto}
+.note{font-size:11.5px;color:#5b6c5b;margin:6px 0 0}.tag{display:inline-block;font-size:11px;padding:2px 6px;border-radius:2px;background:#fff3cd;color:#2d4d38;border:1px solid #ecd48a}
+.status{font-size:12.5px;margin-top:6px}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:#32583f}
+#results{list-style:none;margin:2px 0 0;padding:0;border:1px solid #b9c3bb;border-radius:3px;background:#fff;max-height:220px;overflow-y:auto}
 #results[hidden]{display:none}#results li{padding:7px 8px;font-size:13px;cursor:pointer;border-bottom:1px solid #eef0ee}
-#results li[aria-selected=true],#results li:hover{background:#ffe9e1}#results small{display:block;color:#5b6b6c}
-dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:12.5px}dt{color:#5b6b6c}dd{margin:0;font-family:var(--mono);word-break:break-word}
+#results li[aria-selected=true],#results li:hover{background:#eef2ee}#results small{display:block;color:#5b6c5b}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:12.5px}dt{color:#5b6c5b}dd{margin:0;font-family:var(--mono);word-break:break-word}
 .hidden{display:none!important}
 @media(max-width:900px){main{flex-direction:column}aside{width:100%;max-height:none;border-right:0;border-bottom:1px solid #d7dcd8}#map{min-height:420px}}
 .leaflet-container{font-family:var(--body)}
@@ -49,13 +49,13 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:1
 
 <style>
 html {
-    background: #121735;
+    background: #1a2d20;
     color-scheme: dark;
 }
 
 body {
-    background: #121735;
-    color: #F5F7FF;
+    background: #1a2d20;
+    color: #f9fbf9;
 }
 
 #ss-navigation {
@@ -63,7 +63,7 @@ body {
 }
 </style>
 
-<script defer src="/geospatial/shared/swarmsim-nav.js"></script>
+
 
 <style>
 .deployment-heading {
@@ -73,19 +73,19 @@ body {
 }
 
 .deployment-heading span {
-    color: #FFD229;
+    color: #6fd36f;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 2px;
 }
 
 .deployment-heading strong {
-    color: #F5F7FF;
+    color: #f9fbf9;
     font-size: 18px;
 }
 
 #map {
-    background: #1D2747 !important;
+    background: #24402e !important;
 }
 
 .ss-map-loading {
@@ -94,9 +94,9 @@ body {
     left: 50%;
     transform: translate(-50%, -50%);
     z-index: 900;
-    background: #121735;
-    color: #F5F7FF;
-    border: 1px solid #34415F;
+    background: #1a2d20;
+    color: #f9fbf9;
+    border: 1px solid #365d43;
     border-radius: 12px;
     padding: 20px 24px;
     text-align: center;
@@ -109,8 +109,8 @@ body {
     width: 28px;
     height: 28px;
     margin: 0 auto 12px;
-    border: 3px solid #34415F;
-    border-top-color: #FFD229;
+    border: 3px solid #365d43;
+    border-top-color: #6fd36f;
     border-radius: 50%;
     animation: ssSpin .8s linear infinite;
 }
@@ -119,9 +119,16 @@ body {
     to { transform: rotate(360deg); }
 }
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="/geospatial/shared/planner-hud.css?v=1">
+<script src="/geospatial/shared/swarmsim-hud.js" defer></script>
+<link rel="stylesheet" href="/geospatial/shared/cinematic.css?v=1">
+<link rel="stylesheet" href="/geospatial/shared/final-palette.css?v=1">
+<link rel="stylesheet" href="/geospatial/shared/home-navigation.css?v=3">
 </head>
 <body>
 <div id="ss-navigation"></div>
+<script src="/geospatial/shared/swarmsim-nav.js?v=3"></script>
 <header>
   <div class="deployment-heading">
     <span>MISSION OPERATIONS</span>
@@ -132,8 +139,8 @@ body {
 <button type="button"
         id="ssNewDeployment"
         style="
-            background:#FFD229;
-            color:#121735;
+            background:#6fd36f;
+            color:#1a2d20;
             padding:10px 16px;
             border:0;
             border-radius:5px;

@@ -11,7 +11,7 @@
 }
 
 .insights p {
-    color: #B8C4DF;
+    color: #c3d4c6;
 }
 
 .metric-grid {
@@ -22,21 +22,21 @@
 }
 
 .insight-card {
-    background: #1D2747;
-    border: 1px solid #34415F;
+    background: #142019;
+    border: 1px solid #30463a;
     border-radius: 8px;
     padding: 22px;
 }
 
 .metric-value {
     font-size: 32px;
-    color: #FFD229;
+    color: #6fd36f;
     font-weight: 800;
     margin-top: 10px;
 }
 
 .metric-label {
-    color: #B8C4DF;
+    color: #c3d4c6;
     font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 1px;
@@ -52,11 +52,11 @@
 .insight-table td {
     text-align: left;
     padding: 14px 12px;
-    border-bottom: 1px solid #34415F;
+    border-bottom: 1px solid #30463a;
 }
 
 .insight-table th {
-    color: #FFD229;
+    color: #6fd36f;
 }
 
 .table-wrap {
@@ -73,9 +73,9 @@
 .insight-controls select,
 .insight-controls input {
     padding: 12px;
-    color: #F5F7FF;
-    background: #121735;
-    border: 1px solid #465579;
+    color: #e8eee8;
+    background: #0a110e;
+    border: 1px solid #3a6549;
     border-radius: 5px;
 }
 
@@ -85,18 +85,18 @@
 
 .bar-track {
     height: 12px;
-    background: #121735;
+    background: #0a110e;
     border-radius: 5px;
     overflow: hidden;
 }
 
 .bar-fill {
     height: 100%;
-    background: #FFD229;
+    background: #6fd36f;
 }
 
 .status-text {
-    color: #B8C4DF;
+    color: #c3d4c6;
     margin: 15px 0;
 }
 

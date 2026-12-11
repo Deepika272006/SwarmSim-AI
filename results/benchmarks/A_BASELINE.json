@@ -1,0 +1,264 @@
+{
+  "scenario": {
+    "name": "A_BASELINE",
+    "failure": false,
+    "recovery": false,
+    "healing": false
+  },
+  "injection": {
+    "injected": false,
+    "execution_steps": 0,
+    "simulation_time": null
+  },
+  "summary": {
+    "scenario": "A_BASELINE",
+    "status": "COMPLETED",
+    "termination_reason": "CYCLE_LIMIT_REACHED",
+    "failure_enabled": false,
+    "failure_injected": false,
+    "failure_simulation_time_s": null,
+    "recovery_enabled": false,
+    "network_healing_enabled": false,
+    "cycles_attempted": 3,
+    "cycles_completed": 3,
+    "completed_tasks": 12,
+    "initial_cells": 3147,
+    "final_cells": 7097,
+    "coverage_gain_cells": 3950,
+    "coverage_growth_percent": 125.52,
+    "final_map_coverage_percent": 17.74,
+    "minimum_separation_m": 5.227901342000243,
+    "distance_m": 211.5391052434008,
+    "simulation_duration_s": 49.7208152801717,
+    "wall_clock_duration_s": 82.748,
+    "verified_recoveries": 0,
+    "network_healing_attempts": 0,
+    "successful_healing_attempts": 0,
+    "relay_moves": 0,
+    "last_healing_partitions_before": null,
+    "last_healing_partitions_after": null,
+    "last_healing_completeness_before": null,
+    "last_healing_completeness_after": null,
+    "safety_checks": 358,
+    "approved_safety_steps": 358,
+    "rejected_safety_steps": 0,
+    "emergency_holds": 0,
+    "healthy_landing_verified": true,
+    "full_landing_verified": true,
+    "error": null,
+    "benchmark_valid": true,
+    "validation_issue": null
+  },
+  "report": {
+    "mission_status": "COMPLETED",
+    "termination_reason": "CYCLE_LIMIT_REACHED",
+    "cycles_attempted": 3,
+    "cycles_completed": 3,
+    "completed_tasks": 12,
+    "participating_drones": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "previously_deferred_drones": [
+      1,
+      2,
+      5
+    ],
+    "deferred_drones_later_participating": [
+      1,
+      2,
+      5
+    ],
+    "total_distance_m": 211.5391052434008,
+    "initial_coverage": {
+      "observed_cells": 3147,
+      "known_free_cells": 3139,
+      "known_occupied_cells": 8,
+      "conflicting_cells": 0,
+      "unique_observations": 11553
+    },
+    "final_coverage": {
+      "observed_cells": 7097,
+      "known_free_cells": 7070,
+      "known_occupied_cells": 27,
+      "conflicting_cells": 0,
+      "unique_observations": 121926
+    },
+    "coverage_gain_cells": 3950,
+    "minimum_separation_m": 5.227901342000243,
+    "simulation_duration_s": 49.7208152801717,
+    "cycles": [
+      {
+        "cycle_id": 1,
+        "plan_id": 1,
+        "allocation_id": null,
+        "status": "EXECUTION_COMPLETED",
+        "reason": null,
+        "completed_drones": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "deferred_routes": {
+          "5": "UNRESOLVED_TRAJECTORY_CONFLICT"
+        },
+        "distance_m": 67.45584412271563,
+        "new_scans": 30,
+        "coverage_before": {
+          "observed_cells": 3147,
+          "known_free_cells": 3139,
+          "known_occupied_cells": 8,
+          "conflicting_cells": 0,
+          "unique_observations": 11553
+        },
+        "coverage_after": {
+          "observed_cells": 4284,
+          "known_free_cells": 4268,
+          "known_occupied_cells": 16,
+          "conflicting_cells": 0,
+          "unique_observations": 46152
+        },
+        "new_observed_cells": 1137,
+        "minimum_separation_m": 6.708203932499369
+      },
+      {
+        "cycle_id": 2,
+        "plan_id": 2,
+        "allocation_id": "FA-1",
+        "status": "EXECUTION_COMPLETED",
+        "reason": null,
+        "completed_drones": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "deferred_routes": {},
+        "distance_m": 94.3553390593273,
+        "new_scans": 44,
+        "coverage_before": {
+          "observed_cells": 4284,
+          "known_free_cells": 4268,
+          "known_occupied_cells": 16,
+          "conflicting_cells": 0,
+          "unique_observations": 46152
+        },
+        "coverage_after": {
+          "observed_cells": 5565,
+          "known_free_cells": 5544,
+          "known_occupied_cells": 21,
+          "conflicting_cells": 0,
+          "unique_observations": 95987
+        },
+        "new_observed_cells": 1281,
+        "minimum_separation_m": 5.227901342000243
+      },
+      {
+        "cycle_id": 3,
+        "plan_id": 5,
+        "allocation_id": "FA-2",
+        "status": "EXECUTION_COMPLETED",
+        "reason": null,
+        "completed_drones": [
+          3,
+          4,
+          5
+        ],
+        "deferred_routes": {
+          "2": "UNRESOLVED_TRAJECTORY_CONFLICT",
+          "1": "UNRESOLVED_TRAJECTORY_CONFLICT"
+        },
+        "distance_m": 49.727922061357845,
+        "new_scans": 24,
+        "coverage_before": {
+          "observed_cells": 5565,
+          "known_free_cells": 5544,
+          "known_occupied_cells": 21,
+          "conflicting_cells": 0,
+          "unique_observations": 95987
+        },
+        "coverage_after": {
+          "observed_cells": 7097,
+          "known_free_cells": 7070,
+          "known_occupied_cells": 27,
+          "conflicting_cells": 0,
+          "unique_observations": 121926
+        },
+        "new_observed_cells": 1532,
+        "minimum_separation_m": 9.055385138137417
+      }
+    ],
+    "executor_metrics": {
+      "execution_requests": 3,
+      "completed_schedules": 3,
+      "interrupted_schedules": 0,
+      "completed_tasks": 12,
+      "simulation_steps": 358,
+      "distance_travelled_m": 211.53910524339844,
+      "feasibility_allocation": {
+        "allocation_cycles": 2,
+        "candidates_evaluated": 77,
+        "feasible_candidates": 28,
+        "rejected_candidates": 49,
+        "assignments_created": 10,
+        "rejection_reasons": {
+          "NO_SAFE_OBSERVATION_POSITION": 38,
+          "OBSERVATION_PEER_CONFLICT": 8,
+          "NO_FEASIBLE_ROUTE": 3
+        },
+        "planner": {
+          "planning_requests": 77,
+          "successful_routes": 36,
+          "rejected_routes": 41,
+          "shifted_targets": 36,
+          "astar_attempts": 53
+        },
+        "validator": {
+          "validation_requests": 36,
+          "approved_routes": 36,
+          "rejected_routes": 0,
+          "segments_checked": 805,
+          "rectangles_checked": 2974
+        }
+      },
+      "runtime_safety": {
+        "safety_checks": 358,
+        "approved_steps": 358,
+        "rejected_steps": 0,
+        "pairs_checked": 16110,
+        "clearance_checks": 1295,
+        "emergency_holds": 0,
+        "latched_rejections": 0,
+        "abort_latched": false,
+        "minimum_predicted_separation_m": 5.227901342000236,
+        "safety_events": []
+      }
+    },
+    "network_healing": [],
+    "isolated_drones": [],
+    "recoveries": [],
+    "healthy_landing_verified": true,
+    "landing_verified": true,
+    "mission_id": "BENCH-b5adc8883198",
+    "configuration": {
+      "mission_id": "BENCH-b5adc8883198",
+      "drone_count": 10,
+      "mission_altitude": 10.0,
+      "minimum_separation": 5.0,
+      "max_cycles": 3,
+      "max_idle_cycles": 3,
+      "max_recoveries": 2,
+      "replan_interval": 5.0,
+      "enable_recovery": false,
+      "enable_network_healing": false,
+      "enable_checkpoints": false
+    },
+    "approval_history": [],
+    "checkpoint_revision": null
+  }
+}

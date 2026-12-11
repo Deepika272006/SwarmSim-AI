@@ -7,18 +7,18 @@
 
 <style>
 :root{
-  --bg:#07111e;
-  --panel:#101e30;
-  --border:#26394e;
-  --cyan:#38bdf8;
-  --green:#34d399;
+  --bg:#0e1711;
+  --panel:#17291d;
+  --border:#2a4a35;
+  --cyan:#62cf61;
+  --green:#42c542;
   --red:#fb7185;
-  --muted:#94a3b8;
+  --muted:#94b894;
 }
 *{box-sizing:border-box}
 body{
   margin:0;background:var(--bg);
-  color:#e2e8f0;
+  color:#e5ede7;
   font-family:Segoe UI,Arial,sans-serif;
 }
 header{
@@ -51,12 +51,12 @@ main{padding:20px;max-width:1800px;margin:auto}
 }
 canvas{
   width:100%;height:580px;
-  background:#081522;border-radius:8px;
+  background:#0f1b13;border-radius:8px;
   cursor:grab;touch-action:none;
 }
 textarea{
   width:100%;height:115px;
-  resize:vertical;background:#081522;
+  resize:vertical;background:#0f1b13;
   border:1px solid var(--border);
   color:white;padding:12px;border-radius:8px;
   font:inherit;
@@ -64,15 +64,15 @@ textarea{
 button{
   border:0;border-radius:7px;
   padding:11px 15px;font-weight:600;
-  cursor:pointer;background:#0284c7;
+  cursor:pointer;background:#2f9a2f;
   color:white;margin:6px 4px 6px 0;
 }
 button:disabled{opacity:.35;cursor:not-allowed}
-.launch{background:#047857}
+.launch{background:#2d4f39}
 .reject{background:#9f1239}
 pre{
   white-space:pre-wrap;overflow-wrap:anywhere;
-  font-size:12px;color:#b6d7ed;
+  font-size:12px;color:#cad9cd;
 }
 .drone-grid{
   display:grid;
@@ -82,10 +82,10 @@ pre{
 .drone{
   border:1px solid var(--border);
   border-radius:8px;padding:12px;
-  background:#0b1828;
+  background:#132017;
 }
 .battery{
-  height:6px;background:#26394e;
+  height:6px;background:#2a4a35;
   border-radius:5px;overflow:hidden;margin:8px 0;
 }
 .battery span{
@@ -108,17 +108,17 @@ label{display:block;font-size:13px;margin:10px 0}
 canvas:fullscreen{
   width:100vw;
   height:100vh;
-  background:#081522;
+  background:#0f1b13;
 }
 
 #coverage{
-  color:#34d399;
+  color:#42c542;
   font-weight:bold;
 }
 
 .drone:hover{
-  border-color:#38bdf8;
-  background:#14283c;
+  border-color:#62cf61;
+  background:#1d3325;
 }
 
 .panel{
@@ -132,14 +132,14 @@ canvas:fullscreen{
 }
 
 .analytics-card{
-  background:#0b1929;
-  border:1px solid #294157;
+  background:#132118;
+  border:1px solid #2f513a;
   border-radius:12px;
   padding:15px;
 }
 
 .analytics-label{
-  color:#94a3b8;
+  color:#94b894;
   font-size:11px;
   text-transform:uppercase;
   letter-spacing:1px;
@@ -166,8 +166,8 @@ canvas:fullscreen{
 }
 
 .intelligence-event{
-  border-left:3px solid #38bdf8;
-  background:#102237;
+  border-left:3px solid #62cf61;
+  background:#1a2d20;
   border-radius:6px;
   padding:12px;
   margin:9px 0;
@@ -176,7 +176,7 @@ canvas:fullscreen{
 }
 
 .analytics-card h3{
-  color:#cbd5e1;
+  color:#cfddd2;
   font-size:13px;
   margin:0 0 12px;
 }
@@ -234,7 +234,7 @@ canvas:fullscreen{
   <div style="display:flex;gap:18px;margin:12px 0;
               font-size:12px;flex-wrap:wrap">
 
-    <span style="color:#34d399">■ Observed area</span>
+    <span style="color:#42c542">■ Observed area</span>
     <span style="color:#fb7185">■ Occupied cells</span>
     <span style="color:#f59e0b">■ Known obstacles</span>
 
@@ -277,15 +277,15 @@ canvas:fullscreen{
     Reject
   </button>
 
-  <hr style="border:0;border-top:1px solid #26394e">
+  <hr style="border:0;border-top:1px solid #2a4a35">
 
   <h2>SELF-HEALING DEMONSTRATION</h2>
 
   <small>Simulate a drone failure during exploration.</small>
 
   <select id="failureDrone"
-    style="background:#081522;color:white;padding:10px;
-    border:1px solid #26394e;border-radius:7px">
+    style="background:#0f1b13;color:white;padding:10px;
+    border:1px solid #2a4a35;border-radius:7px">
 
     <option value="1">Drone 01</option>
     <option value="2">Drone 02</option>

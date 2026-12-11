@@ -1,0 +1,60 @@
+/* SwarmSim Command Center — aerospace HUD theme. Loaded LAST; visual overrides only (no layout, ID or behaviour changes). */
+:root{--bg:#050906;--panel:#0c1610;--border:rgba(255,255,255,.1);--cyan:#6fd36f;--green:#6fd36f;--red:#ff5a5f;--muted:#87a187;--accent:#6fd36f;
+--gl:rgba(15,25,18,.78);--ln:rgba(255,255,255,.1);--g:#6fd36f;--o:#6fd36f;--amber:#ffb347;--t:#eaf0eb;
+--hud:Rajdhani,"Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono",Consolas,monospace}
+body{background:radial-gradient(900px 500px at 50% 0,rgba(80,201,80,.08),transparent 70%),linear-gradient(180deg,#050906,#0c1610)!important;color:var(--t)!important;font-family:Inter,"Segoe UI",Arial,sans-serif}
+small,.info-row span:first-child{color:var(--muted)!important}
+a{color:var(--g)}
+/* top bar */
+header{background:rgba(5,9,6,.88)!important;border-bottom:1px solid var(--ln)!important;box-shadow:none!important;backdrop-filter:blur(8px)}
+h1{font-family:var(--hud)!important;color:var(--t)!important;letter-spacing:.12em!important;text-transform:uppercase;font-size:24px!important}
+h1 span{color:var(--g)!important}
+#location{font-family:var(--mono);font-size:11px!important;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)!important}
+#connection{background:rgba(80,201,80,.08)!important;border:1px solid rgba(80,201,80,.4)!important;color:var(--g)!important;border-radius:0!important;font-family:var(--mono);letter-spacing:.14em!important;padding:8px 14px!important}
+#connection::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--g);margin-right:8px;animation:cc-pulse 2s ease-in-out infinite}
+@keyframes cc-pulse{50%{opacity:.35;transform:scale(.7)}}
+/* layout panels */
+.layout{background:transparent!important;gap:12px!important}
+aside{background:var(--gl)!important;border:1px solid var(--ln)!important;border-radius:0!important;scrollbar-color:#2a4232 transparent;backdrop-filter:blur(6px);animation:cc-in .6s cubic-bezier(.2,.7,.2,1) both}
+aside.right{animation-delay:.12s}
+@keyframes cc-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.eyebrow{color:var(--g)!important;font-family:var(--mono);letter-spacing:.18em!important;font-size:10px!important}
+h2{font-family:var(--hud)!important;color:var(--t)!important;letter-spacing:.1em!important;text-transform:uppercase;font-size:14px!important;font-weight:700!important;padding-top:10px;border-top:1px solid var(--ln)}
+.eyebrow+h2{border-top:0;padding-top:0;font-size:24px!important}
+.card{position:relative;background:rgba(255,255,255,.035)!important;border:1px solid var(--ln)!important;border-radius:0!important;box-shadow:none!important}
+.card::before{content:"";position:absolute;top:-1px;left:-1px;width:8px;height:8px;border:1px solid var(--g);border-right:0;border-bottom:0;pointer-events:none}
+.card::after{content:"";position:absolute;bottom:-1px;right:-1px;width:8px;height:8px;border:1px solid var(--g);border-left:0;border-top:0;pointer-events:none}
+.metric{font-family:var(--hud)!important;color:var(--g)!important;letter-spacing:.02em!important}
+.info-row{border-bottom:1px solid var(--ln)!important}
+.info-row span:last-child{color:var(--t)!important}
+#details .summary-title{color:var(--g)!important;font-family:var(--hud);letter-spacing:.08em;text-transform:uppercase}
+.status-chip{background:rgba(80,201,80,.12)!important;color:var(--g)!important;border:1px solid rgba(80,201,80,.35);border-radius:0!important;font-family:var(--mono);letter-spacing:.1em}
+#plan{background:rgba(255,255,255,.03)!important;border:1px solid var(--ln)!important;border-radius:0!important}
+#message{color:var(--amber)!important}
+#weather{color:var(--t)!important}
+/* controls */
+button,select,input,textarea{background:rgba(12,22,16,.9)!important;color:var(--t)!important;border:1px solid var(--ln)!important;border-radius:0!important;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+button:hover:not(:disabled){background:rgba(80,201,80,.1)!important;border-color:var(--g)!important}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+button.primary{background:rgba(93,205,93,.16)!important;border-color:var(--o)!important;color:#b5d7b5!important;font-family:var(--hud);font-size:14px;letter-spacing:.1em;text-transform:uppercase}
+button.primary:hover:not(:disabled){background:var(--o)!important;color:#0a110e!important;transform:translateY(-1px);box-shadow:0 6px 18px rgba(93,205,93,.25)}
+button.danger{background:rgba(255,90,95,.1)!important;border-color:var(--red)!important;color:#ff9a9d!important}
+button.danger:hover:not(:disabled){background:var(--red)!important;color:#1a0204!important}
+#abortMission:not(:disabled){box-shadow:0 0 0 1px rgba(255,90,95,.4)}
+button:disabled{opacity:.35!important}
+input[type=checkbox]{accent-color:var(--g)!important}
+#fleet button{background:rgba(255,255,255,.035)!important;border:1px solid var(--ln)!important;border-radius:0!important}
+.fleet-bottom{color:var(--muted)!important}
+.battery-track{background:rgba(255,255,255,.1)!important;border-radius:0!important}
+.battery-fill{border-radius:0!important}
+.event-card{background:rgba(255,255,255,.04)!important;border:1px solid var(--ln)!important;border-left:3px solid var(--g)!important;border-radius:0!important}
+#missionError{border-radius:0!important}
+/* 3D view stays the focus: frame only, no overlay on the globe */
+.center{border:1px solid var(--ln)!important;border-radius:0!important;background:#050906!important;position:relative}
+.center::before,.center::after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--g);opacity:.75;pointer-events:none;z-index:6}
+.center::before{bottom:10px;left:10px;border-right:0;border-top:0}
+.center::after{bottom:10px;right:10px;border-left:0;border-top:0}
+.toolbar{background:rgba(5,9,6,.82)!important;border:1px solid var(--ln)!important;border-radius:0!important;box-shadow:0 6px 24px rgba(0,0,0,.5)!important}
+.toolbar button{background:rgba(16,28,20,.9)!important;font-family:var(--hud);font-size:13px!important;letter-spacing:.08em;text-transform:uppercase}
+html.hud-hid *,html.hud-hid *::before{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}

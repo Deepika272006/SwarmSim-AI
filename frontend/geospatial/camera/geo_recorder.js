@@ -35,12 +35,12 @@
     `;
 
     panel.style.cssText = `
-        background:#1D2747;
-        border:1px solid #465579;
+        background:#111C30;
+        border:1px solid #35496A;
         border-radius:8px;
         padding:15px;
         margin:15px 0;
-        color:#F5F7FF;
+        color:#F1F5F9;
     `;
 
     captureButton.insertAdjacentElement("afterend",panel);
@@ -78,7 +78,7 @@
     function drawFrame() {
         const source = sourceCanvas();
 
-        ctx.fillStyle = "#121735";
+        ctx.fillStyle = "#080D19";
         ctx.fillRect(
             0,0,
             recordingCanvas.width,
@@ -121,7 +121,7 @@
             48
         );
 
-        ctx.fillStyle = "#FFD229";
+        ctx.fillStyle = "#D4AF77";
         ctx.font = "bold 16px Arial";
 
         ctx.fillText(
@@ -172,8 +172,8 @@
         item.style.cssText = `
             padding:12px;
             margin:12px 0;
-            background:#121735;
-            border:1px solid #465579;
+            background:#080D19;
+            border:1px solid #35496A;
             border-radius:6px;
         `;
 
@@ -215,8 +215,8 @@
 
         download.style.cssText = `
             display:block;
-            background:#FFD229;
-            color:#121735;
+            background:#D4AF77;
+            color:#080D19;
             padding:12px;
             text-align:center;
             font-weight:bold;

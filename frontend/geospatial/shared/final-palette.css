@@ -1,0 +1,8 @@
+/* Match approved homepage; no layout changes outside navigation toggle. */
+:root{color-scheme:dark;--bg:#0a110e;--text:#e8eee8;--muted:#93a399;--g:#6fd36f;--ln:rgba(140,200,140,.2)}
+#ss-navigation .compact-nav{background:rgba(8,14,11,.95)!important;border-color:rgba(140,200,140,.2)!important}
+#ss-navigation .compact-brand span,#ss-navigation .active{color:#6fd36f!important}
+#ss-navigation .nav-menu{background:#142019!important;border-color:#30463a!important}
+#ss-navigation .ss-nav-toggle{display:none;background:#142019;color:#e8eee8;border:1px solid #30463a;padding:8px 12px;border-radius:6px}
+@media(max-width:900px){#ss-navigation .ss-nav-toggle{display:inline-block}}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #6fd36f;outline-offset:2px}

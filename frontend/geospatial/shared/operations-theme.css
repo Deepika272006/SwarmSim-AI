@@ -1,77 +1,77 @@
 
 :root {
     color-scheme: dark;
-    --bg: #121735;
-    --surface: #1D2747;
-    --text: #F5F7FF;
-    --muted: #9CA8C5;
-    --border: #34415F;
-    --accent: #FFD229;
-    --orange: #FFD229;
-    --teal: #1D2747;
+    --bg: #0a110e;
+    --surface: #142019;
+    --text: #e8eee8;
+    --muted: #93a399;
+    --border: #30463a;
+    --accent: #6fd36f;
+    --orange: #6fd36f;
+    --teal: #142019;
 }
 
 body {
-    background: #121735 !important;
-    color: #F5F7FF !important;
+    background: #0a110e !important;
+    color: #e8eee8 !important;
 }
 
 header, nav {
-    background: #121735 !important;
-    color: #F5F7FF !important;
-    border-color: #34415F !important;
+    background: #0a110e !important;
+    color: #e8eee8 !important;
+    border-color: #30463a !important;
 }
 
 aside, .sidebar, .panel, .card,
 .metric, .stat, .toolbar,
 .weather, .fleet-card, .drone-card {
-    background: #1D2747 !important;
-    color: #F5F7FF !important;
-    border-color: #34415F !important;
+    background: #142019 !important;
+    color: #e8eee8 !important;
+    border-color: #30463a !important;
     box-shadow: none !important;
 }
 
 h1, h2, h3, h4, label {
-    color: #F5F7FF !important;
+    color: #e8eee8 !important;
 }
 
 small, .muted, .subtitle, .hint {
-    color: #9CA8C5 !important;
+    color: #93a399 !important;
 }
 
 .eyebrow, header h1 span,
 nav .logo span {
-    color: #FFD229 !important;
+    color: #6fd36f !important;
 }
 
 input:not([type=checkbox]):not([type=range]),
 textarea, select {
-    background: #121735 !important;
-    color: #F5F7FF !important;
-    border-color: #34415F !important;
+    background: #0a110e !important;
+    color: #e8eee8 !important;
+    border-color: #30463a !important;
 }
 
 input[type=checkbox],
 input[type=range] {
-    accent-color: #FFD229;
+    accent-color: #6fd36f;
 }
 
 button {
-    background: #222D4B;
-    color: #F5F7FF;
-    border-color: #34415F !important;
+    background: #1d3325;
+    color: #e8eee8;
+    border-color: #30463a !important;
 }
 
 button:hover:not(:disabled) {
-    border-color: #FFD229 !important;
+    border-color: #6fd36f !important;
 }
 
 button.primary,
 #planButton,
 #launch,
 #confirmButton {
-    background: #FFD229 !important;
-    color: #121735 !important;
+    background: #6fd36f !important;
+    color: #0a110e !important;
     font-weight: 800;
 }
 
@@ -81,18 +81,18 @@ button:disabled {
 }
 
 a {
-    color: #FFD229;
+    color: #6fd36f;
 }
 
 hr, section {
-    border-color: #34415F !important;
+    border-color: #30463a !important;
 }
 
 .leaflet-control,
 .leaflet-control a,
 .leaflet-popup-content-wrapper {
     color-scheme: light;
-    color: #202827 !important;
+    color: #202823 !important;
 }
 
 ::-webkit-scrollbar {
@@ -100,19 +100,19 @@ hr, section {
 }
 
 ::-webkit-scrollbar-track {
-    background: #121735;
+    background: #0a110e;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #465579;
+    background: #3a6549;
     border-radius: 8px;
 }
 
 /* Unified aerospace theme corrections */
 
 html body {
-    background: #121735 !important;
-    color: #F5F7FF !important;
+    background: #0a110e !important;
+    color: #e8eee8 !important;
 }
 
 body header,
@@ -125,9 +125,9 @@ body .stat,
 body .toolbar,
 body .fleet-card,
 body .drone-card {
-    background: #1D2747 !important;
-    color: #F5F7FF !important;
-    border-color: #34415F !important;
+    background: #142019 !important;
+    color: #e8eee8 !important;
+    border-color: #30463a !important;
 }
 
 body aside p,
@@ -140,28 +140,28 @@ body .hint,
 body .muted,
 body .description,
 body .help {
-    color: #B8C4DF !important;
+    color: #c3d4c6 !important;
 }
 
 body .eyebrow,
 body header h1 span {
-    color: #FFD229 !important;
+    color: #6fd36f !important;
 }
 
 body .toolbar button,
 body aside button,
 body .sidebar button {
-    background: #222D4B !important;
-    color: #F5F7FF !important;
-    border-color: #465579 !important;
+    background: #1d3325 !important;
+    color: #e8eee8 !important;
+    border-color: #3a6549 !important;
 }
 
 body button.primary,
 body #planButton,
 body #launch,
 body #confirmButton {
-    background: #FFD229 !important;
-    color: #121735 !important;
+    background: #6fd36f !important;
+    color: #0a110e !important;
 }
 
 body button:disabled {
@@ -170,56 +170,56 @@ body button:disabled {
 
 body input::placeholder,
 body textarea::placeholder {
-    color: #9CA8C5 !important;
+    color: #93a399 !important;
 }
 
 body input[type="checkbox"],
 body input[type="range"] {
-    accent-color: #FFD229 !important;
+    accent-color: #6fd36f !important;
 }
 
 body .leaflet-container {
-    color: #202827;
+    color: #202823;
 }
 
 body .leaflet-control a {
     background: white !important;
-    color: #202827 !important;
+    color: #202823 !important;
 }
 
 
 /* Final operational contrast corrections */
 
 body #location {
-    color: #F5F7FF !important;
+    color: #e8eee8 !important;
     font-weight: 600;
 }
 
 body #connection {
-    background: #121735 !important;
-    color: #FFD229 !important;
-    border: 1px solid #465579 !important;
+    background: #0a110e !important;
+    color: #6fd36f !important;
+    border: 1px solid #3a6549 !important;
 }
 
 body #message {
-    color: #FFD229 !important;
+    color: #6fd36f !important;
     line-height: 1.6;
 }
 
 body aside a {
-    color: #FFD229 !important;
+    color: #6fd36f !important;
 }
 
 body aside p,
 body aside small {
-    color: #B8C4DF !important;
+    color: #c3d4c6 !important;
 }
 
 body button:focus-visible,
 body input:focus-visible,
 body select:focus-visible,
 body textarea:focus-visible {
-    outline: 2px solid #FFD229;
+    outline: 2px solid #6fd36f;
     outline-offset: 2px;
 }
 
@@ -265,24 +265,24 @@ body div:has(> label + input[type="range"]),
 body div:has(> div > input[type="range"]),
 body div:has(> div > label + input[type="range"]),
 body div:has(> label > input[type="checkbox"]) {
-    background-color: #1D2747 !important;
-    border-color: #34415F !important;
-    color: #F5F7FF !important;
+    background-color: #142019 !important;
+    border-color: #30463a !important;
+    color: #e8eee8 !important;
 }
 
 body label {
-    color: #D5DEF2 !important;
+    color: #dfe8e1 !important;
 }
 
 body input[type="range"],
 body input[type="checkbox"] {
-    accent-color: #FFD229 !important;
+    accent-color: #6fd36f !important;
     color-scheme: dark;
 }
 
 body [id*="Status"],
 body [id*="status"] {
-    color: #B8C4DF !important;
+    color: #c3d4c6 !important;
 }
 
 
@@ -290,9 +290,9 @@ body [id*="status"] {
 
 body #geoGallery a[download],
 body #geoGallery a[download]:visited {
-    background: #FFD229 !important;
-    color: #121735 !important;
-    -webkit-text-fill-color: #121735 !important;
+    background: #6fd36f !important;
+    color: #0a110e !important;
+    -webkit-text-fill-color: #0a110e !important;
     font-size: 14px !important;
     font-weight: 700 !important;
     text-align: center !important;
@@ -302,18 +302,18 @@ body #geoGallery a[download]:visited {
 }
 
 body #geoGallery a[download]:hover {
-    background: #FFE466 !important;
-    color: #121735 !important;
+    background: #ffe466 !important;
+    color: #0a110e !important;
 }
 
 body #geoStart:not(:disabled) {
-    background: #FFD229 !important;
-    color: #121735 !important;
+    background: #6fd36f !important;
+    color: #0a110e !important;
 }
 
 body #geoStop:not(:disabled) {
-    background: #B91C1C !important;
-    color: #FFFFFF !important;
+    background: #b91c1c !important;
+    color: #ffffff !important;
 }
 
 body #geoGallery video,
@@ -327,30 +327,30 @@ body #geoGallery img {
 /* Command Center mission information card */
 
 body #plan {
-    background: #1D2747 !important;
-    color: #F5F7FF !important;
-    border-color: #465579 !important;
+    background: #142019 !important;
+    color: #e8eee8 !important;
+    border-color: #3a6549 !important;
 }
 
 body #plan h2,
 body #plan h3,
 body #plan strong,
 body #plan b {
-    color: #F5F7FF !important;
+    color: #e8eee8 !important;
 }
 
 body #plan p,
 body #plan span,
 body #plan dt {
-    color: #B8C4DF !important;
+    color: #c3d4c6 !important;
 }
 
 body #plan dd {
-    color: #F5F7FF !important;
+    color: #e8eee8 !important;
 }
 
 body #plan hr {
-    border-color: #34415F !important;
+    border-color: #30463a !important;
 }
 
 
@@ -363,27 +363,27 @@ body #plan h4,
 body #plan h5,
 body #plan .title,
 body #plan .plan-title {
-    color: #F5F7FF !important;
+    color: #e8eee8 !important;
 }
 
 body #plan .badge,
 body #plan .status,
 body #plan .pill {
-    background: #121735 !important;
-    color: #FFD229 !important;
-    border: 1px solid #465579 !important;
+    background: #0a110e !important;
+    color: #6fd36f !important;
+    border: 1px solid #3a6549 !important;
 }
 
 body #plan div,
 body #plan li,
 body #plan tr,
 body #plan dl {
-    border-color: #34415F !important;
+    border-color: #30463a !important;
 }
 
 body #plan strong,
 body #plan b {
-    color: #F5F7FF !important;
+    color: #e8eee8 !important;
 }
 
 
@@ -391,13 +391,13 @@ body #plan b {
 
 html body #plan,
 html body #plan * {
-    color: #F5F7FF !important;
-    -webkit-text-fill-color: #F5F7FF !important;
-    border-color: #34415F !important;
+    color: #e8eee8 !important;
+    -webkit-text-fill-color: #e8eee8 !important;
+    border-color: #30463a !important;
 }
 
 html body #plan {
-    background: #1D2747 !important;
+    background: #142019 !important;
 }
 
 html body #plan span,
@@ -407,8 +407,8 @@ html body #plan b {
 }
 
 html body #plan span {
-    color: #FFD229 !important;
-    -webkit-text-fill-color: #FFD229 !important;
+    color: #6fd36f !important;
+    -webkit-text-fill-color: #6fd36f !important;
 }
 
 
@@ -416,19 +416,19 @@ html body #plan span {
 
 html body #plan,
 html body #plan * {
-    color: #F5F7FF !important;
-    -webkit-text-fill-color: #F5F7FF !important;
+    color: #e8eee8 !important;
+    -webkit-text-fill-color: #e8eee8 !important;
 }
 
 html body #plan > :first-child {
-    background-color: #FFD229 !important;
-    color: #121735 !important;
-    -webkit-text-fill-color: #121735 !important;
+    background-color: #6fd36f !important;
+    color: #0a110e !important;
+    -webkit-text-fill-color: #0a110e !important;
 }
 
 html body #plan > :first-child * {
-    color: #121735 !important;
-    -webkit-text-fill-color: #121735 !important;
+    color: #0a110e !important;
+    -webkit-text-fill-color: #0a110e !important;
 }
 
 
@@ -438,21 +438,21 @@ html body #plan > :first-child * {
 /* Mission information */
 html body #plan,
 html body #plan * {
-    color: #F5F7FF !important;
-    -webkit-text-fill-color: #F5F7FF !important;
-    border-color: #34415F !important;
+    color: #e8eee8 !important;
+    -webkit-text-fill-color: #e8eee8 !important;
+    border-color: #30463a !important;
 }
 
 html body #plan .summary-title {
-    color: #F5F7FF !important;
-    -webkit-text-fill-color: #F5F7FF !important;
+    color: #e8eee8 !important;
+    -webkit-text-fill-color: #e8eee8 !important;
     font-weight: 700;
 }
 
 html body #plan #planStatus {
-    background: #FFD229 !important;
-    color: #121735 !important;
-    -webkit-text-fill-color: #121735 !important;
+    background: #6fd36f !important;
+    color: #0a110e !important;
+    -webkit-text-fill-color: #0a110e !important;
     border: 0 !important;
     font-weight: 700;
 }
@@ -461,23 +461,23 @@ html body #plan #planStatus {
 html body #healing .event-card,
 html body #events .event-card,
 html body .event-card {
-    background: #242E4D !important;
-    color: #F5F7FF !important;
-    border-top-color: #465579 !important;
-    border-right-color: #465579 !important;
-    border-bottom-color: #465579 !important;
+    background: #294834 !important;
+    color: #e8eee8 !important;
+    border-top-color: #3a6549 !important;
+    border-right-color: #3a6549 !important;
+    border-bottom-color: #3a6549 !important;
     border-radius: 8px;
 }
 
 html body .event-card * {
-    color: #F5F7FF !important;
-    -webkit-text-fill-color: #F5F7FF !important;
-    border-color: #34415F !important;
+    color: #e8eee8 !important;
+    -webkit-text-fill-color: #e8eee8 !important;
+    border-color: #30463a !important;
 }
 
 html body .event-card .summary-title {
-    color: #FFD229 !important;
-    -webkit-text-fill-color: #FFD229 !important;
+    color: #6fd36f !important;
+    -webkit-text-fill-color: #6fd36f !important;
 }
 
 /* Drone fleet information */
@@ -488,14 +488,14 @@ html body .fleet-status {
 }
 
 html body .fleet-id {
-    color: #F5F7FF !important;
+    color: #e8eee8 !important;
 }
 
 /* Consistent sidebar typography */
 html body aside h2,
 html body aside h3,
 html body aside h4 {
-    color: #F5F7FF !important;
+    color: #e8eee8 !important;
 }
 
 
@@ -503,8 +503,8 @@ html body aside h4 {
 body #geoGallery a[download],
 body #geoGallery a[download]:visited,
 body #geoGallery a[download]:hover {
-    background: #FFD229 !important;
-    color: #121735 !important;
+    background: #6fd36f !important;
+    color: #0a110e !important;
     font-weight: 700 !important;
     opacity: 1 !important;
     text-decoration: none !important;
@@ -518,15 +518,15 @@ body #geoGallery img {
 }
 
 body #geoStatus {
-    color: #F5F7FF !important;
+    color: #e8eee8 !important;
 }
 
 body #geoCount {
-    color: #FFD229 !important;
+    color: #6fd36f !important;
 }
 
 body #geoClasses {
-    color: #F5F7FF !important;
+    color: #e8eee8 !important;
     line-height: 1.8;
     font-size: 13px;
 }

@@ -214,8 +214,16 @@ def execute_mission(mission_id, recovery, relay):
                 **entry["plan"]["configuration"]
             )
 
+        import re
+        command = entry["plan"]["command"].lower()
+        explicit = re.search(r"\b(urban|rural|forest|coastal|mountain|disaster)\b", command)
+        profile = explicit.group(1) if explicit else (
+            "disaster" if entry["plan"]["mission_type"] == "DISASTER_RESPONSE" else "urban"
+        )
         orchestrator = UnifiedMissionOrchestrator(
             config,
+            deployment=entry.get("deployment"),
+            environment_profile=profile,
             approve_recovery=(
                 (lambda report: True) if recovery else None
             ),

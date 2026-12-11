@@ -7,98 +7,17 @@ content="width=device-width, initial-scale=1">
 <title>VISUAL INTELLIGENCE | SwarmSim AI</title>
 <link rel="stylesheet"
 href="/geospatial/shared/swarmsim-design.css">
-<style>
-.page-hero {
-    padding: 80px 6% 55px;
-    background: radial-gradient(
-        ellipse at right,#293C70,transparent 65%
-    ),#121735;
-    border-bottom: 1px solid #34415F;
-}
-
-.page-hero h1 {
-    font-size: clamp(36px,5vw,72px);
-    line-height: 1.1;
-    max-width: 1000px;
-    margin: 22px 0;
-    text-transform: uppercase;
-}
-
-.page-hero p {
-    color: #B8C4DF;
-    font-size: 19px;
-    line-height: 1.7;
-    max-width: 800px;
-}
-
-.feature-grid {
-    display: grid;
-    grid-template-columns: repeat(3,minmax(0,1fr));
-    gap: 22px;
-    padding: 50px 6%;
-}
-
-.feature-card {
-    background: #1D2747;
-    border: 1px solid #34415F;
-    border-top: 3px solid #FFD229;
-    padding: 30px;
-    min-height: 220px;
-    transition: transform .2s;
-}
-
-.feature-card:hover {
-    transform: translateY(-5px);
-}
-
-.feature-number {
-    color: #FFD229;
-    font-size: 34px;
-    font-weight: 800;
-}
-
-.feature-card h2 {
-    font-size: 23px;
-    color: #F5F7FF;
-}
-
-.feature-card p {
-    color: #B8C4DF;
-    line-height: 1.8;
-}
-
-.page-actions {
-    padding: 40px 6% 70px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 15px;
-}
-
-.notice {
-    margin: 0 6% 30px;
-    padding: 20px;
-    border-left: 3px solid #FFD229;
-    background: #1D2747;
-    color: #B8C4DF;
-    line-height: 1.7;
-}
-
-@media(max-width:1000px) {
-    .feature-grid {
-        grid-template-columns: repeat(2,minmax(0,1fr));
-    }
-}
-
-@media(max-width:650px) {
-    .feature-grid {
-        grid-template-columns: 1fr;
-    }
-}
-</style>
+<style>.page-hero{padding:80px 6% 55px}.page-hero h1{font-size:clamp(36px,5vw,72px);line-height:1.1;max-width:1000px;margin:22px 0;text-transform:uppercase}.page-hero p{font-size:19px;line-height:1.7;max-width:800px}.feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding:50px 6%}.feature-card{padding:30px;min-height:220px;transition:transform .2s,border-color .2s,box-shadow .2s}.feature-number{font-size:34px;font-weight:800}.feature-card h2{font-size:23px}.feature-card p{line-height:1.8}.page-actions{padding:40px 6% 70px;display:flex;flex-wrap:wrap;gap:15px}.notice{margin:0 6% 30px;padding:20px;line-height:1.7}@media(max-width:1000px){.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.feature-grid{grid-template-columns:1fr}}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="/geospatial/shared/swarmsim-hud.css">
+<link rel="stylesheet" href="/geospatial/shared/cinematic.css?v=1">
+<link rel="stylesheet" href="/geospatial/shared/final-palette.css?v=1">
+<link rel="stylesheet" href="/geospatial/shared/home-navigation.css?v=3">
 </head>
 <body>
 
 <div id="ss-navigation"></div>
+<script src="/geospatial/shared/swarmsim-nav.js?v=3"></script>
 
 <main>
 
@@ -118,7 +37,7 @@ href="/geospatial/shared/swarmsim-design.css">
 
         <article class="feature-card">
             <div class="feature-number">02</div>
-            <h2>Synthetic Camera</h2>
+            <h2>Drone Camera</h2>
             <p>Explore procedurally generated virtual environments.</p>
         </article>
 
@@ -161,10 +80,7 @@ href="/geospatial/shared/swarmsim-design.css">
            href="/geospatial/camera/geographic.html">
            GEOGRAPHICAL CAMERA
         </a>
-        <a class="ss-button ss-outline"
-           href="/geospatial/camera/index.html">
-           SYNTHETIC CAMERA
-        </a>
+
 
 </div>
 
@@ -176,6 +92,7 @@ href="/geospatial/shared/swarmsim-design.css">
     <p>GenHacks 2026 | Virtual Swarm Intelligence</p>
 </footer>
 
-<script src="/geospatial/shared/swarmsim-nav.js"></script>
+
+<script src="/geospatial/shared/swarmsim-hud.js" defer></script>
 </body>
 </html>

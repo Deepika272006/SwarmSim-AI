@@ -15,7 +15,12 @@ class VirtualDroneCamera {
         this.gimbalYaw = 0;
         this.gimbalPitch = 12;
         this.battery = null;
+        this.profile = "legacy";
         this.groundTexture = this.createGroundTexture();
+    }
+
+    palette() {
+        return ({urban:["#777b78","#a4a5a0","#555b58","#b4b9bd",12], rural:["#85984e","#a9b875","#596e36","#b66e43",4], forest:["#46663b","#718c51","#29462c","#396d36",9], coastal:["#c4b58a","#e0d2a7","#9e936e","#d4e1db",5], mountain:["#8b887b","#b2afa0","#66685d","#77766e",5], disaster:["#82796a","#a99a86","#62594e","#917b69",3]})[this.profile] || ["#758653","#9BAA78","#526C40","#A5AAA5",6];
     }
 
     createGroundTexture() {
@@ -24,7 +29,7 @@ class VirtualDroneCamera {
         tile.height = 256;
 
         const ctx = tile.getContext("2d");
-        ctx.fillStyle = "#758653";
+        ctx.fillStyle = this.palette()[0];
         ctx.fillRect(0,0,256,256);
 
         let seed = 42;
@@ -117,6 +122,11 @@ class VirtualDroneCamera {
             ].every(Number.isFinite)
         );
 
+        const profile = typeof environment.profile === "string" ? environment.profile : "legacy";
+        if (profile !== this.profile) {
+            this.profile = profile;
+            this.groundTexture = this.createGroundTexture();
+        }
         if (this.mode === "SURVEY") {
             this.drawSurvey(e,n,z,obstacles);
         } else {
@@ -143,7 +153,16 @@ class VirtualDroneCamera {
             width: w,
             height: h,
             environment_obstacles: obstacles.length,
-            visual_building_height_m: 6,
+            environment_profile: this.profile,
+            environment_source:
+                environment.source ?? "unknown",
+            geographical_geometry_available:
+                environment.geographical_available === true,
+            geometry_type:
+                environment.source === "OpenStreetMap"
+                    ? "MAPPED_BUILDING_BOUNDING_BOXES"
+                    : "PROCEDURAL_SIMULATION",
+            visual_obstacle_height_m: this.palette()[4],
             battery_percent: this.battery,
             camera_zoom: this.zoom,
             gimbal_yaw_deg: this.gimbalYaw,
@@ -208,12 +227,19 @@ class VirtualDroneCamera {
             ctx.fillStyle="#26332B55";
             ctx.fillRect(a[0]+8,a[1]+8,width,height);
 
-            ctx.fillStyle="#A5AAA5";
+            ctx.fillStyle=this.palette()[3];
             ctx.fillRect(a[0],a[1],width,height);
 
             ctx.strokeStyle="#525B55";
             ctx.strokeRect(a[0],a[1],width,height);
 
+            if (["forest","mountain","disaster"].includes(this.profile)) {
+                ctx.fillStyle="#ffffff22";
+                ctx.beginPath();
+                ctx.ellipse(a[0]+width/2,a[1]+height/2,width*.35,height*.35,0,0,Math.PI*2);
+                ctx.fill();
+                continue;
+            }
             // Procedural rooftop detail.
             ctx.save();
             ctx.beginPath();
@@ -263,8 +289,8 @@ class VirtualDroneCamera {
             0,h*.45,0,h
         );
 
-        ground.addColorStop(0,"#9BAA78");
-        ground.addColorStop(1,"#526C40");
+        ground.addColorStop(0,this.palette()[1]);
+        ground.addColorStop(1,this.palette()[2]);
 
         ctx.fillStyle=ground;
         const horizon = Math.max(
@@ -363,7 +389,7 @@ class VirtualDroneCamera {
             const y2=o.north_max;
 
             // Visual height only: backend supplies footprints.
-            const height=6;
+            const height=this.palette()[4];
 
             const vertices=[
                 [x1,y1,0],[x2,y1,0],
@@ -387,7 +413,7 @@ class VirtualDroneCamera {
 
                 faces.push({
                     points,
-                    color,
+                    color: this.profile === "legacy" ? color : (faceIndex===4 ? this.palette()[3] : this.palette()[2]),
                     faceIndex,
                     depth:points.reduce(
                         (s,p)=>s+p.depth,0
@@ -412,7 +438,7 @@ class VirtualDroneCamera {
             ctx.strokeStyle="#47534B";
             ctx.stroke();
 
-            this.decorateFace(face);
+            if (!["forest","mountain","disaster"].includes(this.profile)) this.decorateFace(face);
         }
     }
 
@@ -543,7 +569,7 @@ class VirtualDroneCamera {
         );
 
         ctx.fillText(
-            `ENVIRONMENT BUILDINGS: ${count}`,
+            `${this.profile.toUpperCase()} | OBSTACLES: ${count}`,
             15,h-10
         );
 

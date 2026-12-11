@@ -6,7 +6,7 @@ from backend.app.mission.coordinate_converter import CoordinateConverter
 from backend.app.mapping.virtual_environment import VirtualEnvironment
 
 
-def capture(sim):
+def capture(sim, environment=None):
     if type(sim) is not LightweightSimulator:
         raise ValueError('Lightweight simulator required')
     payload = {'version': 1, 'clock': sim.simulation_time,
@@ -14,7 +14,7 @@ def capture(sim):
                'reference_altitude': sim.reference_altitude,
                'speeds': [sim.horizontal_speed, sim.vertical_speed],
                'drones': {str(d): asdict(s) for d,s in sim.states.items()}}
-    restore(payload)  # validate before returning
+    restore(payload, environment=environment)  # validate before returning
     return payload
 
 
@@ -24,7 +24,7 @@ def number(v):
     return v
 
 
-def restore(payload, minimum_separation=5.0):
+def restore(payload, minimum_separation=5.0, environment=None):
     """Return a NEW simulator. Caller must separately approve mission resume."""
     if payload['version'] != 1:
         raise ValueError('Unsupported version')
@@ -37,7 +37,7 @@ def restore(payload, minimum_separation=5.0):
         raise ValueError('Invalid clock or speed configuration')
     if set(payload['drones']) != {str(d) for d in sim.states}:
         raise ValueError('Invalid drone identities')
-    environment = VirtualEnvironment()
+    environment = environment if environment is not None else VirtualEnvironment()
     flags = {'armed', 'failed', 'landing'}
     for d in sim.states:
         raw = payload['drones'][str(d)]

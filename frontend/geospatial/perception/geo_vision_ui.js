@@ -22,15 +22,15 @@
 
     Object.assign(panel.style,{
         background:"#1D2442",
-        border:"1px solid #465579",
+        border:"1px solid #35496A",
         borderRadius:"12px",
         padding:"16px",
         margin:"16px 0",
-        color:"#F5F7FF"
+        color:"#F1F5F9"
     });
 
     panel.innerHTML=`
-        <h3 style="color:#FFD229">
+        <h3 style="color:#D4AF77">
             Geographical Visual Intelligence
         </h3>
 
@@ -48,7 +48,7 @@
         </p>
 
         <div id="geoCount"
-             style="font-size:42px;color:#FFD229">
+             style="font-size:42px;color:#D4AF77">
             0
         </div>
 
@@ -128,7 +128,7 @@
             ctx.fillStyle=r.color;
             ctx.fillRect(x,ty,tw,22);
 
-            ctx.fillStyle="#121735";
+            ctx.fillStyle="#080D19";
             ctx.fillText(r.label,x+5,ty+16);
         }
     }

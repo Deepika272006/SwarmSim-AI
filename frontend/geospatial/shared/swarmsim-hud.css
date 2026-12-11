@@ -1,0 +1,55 @@
+/* SwarmSim HUD theme — loaded AFTER swarmsim-design.css. Overrides colour only; markup/IDs untouched. */
+:root{--bg:#050906;--gl:rgba(16,28,20,.66);--ln:rgba(255,255,255,.1);--g:#6fd36f;--o:#6fd36f;--t:#eaf0eb;--hm:#87a187;
+--yellow:#6fd36f;--muted:#87a187;--border:rgba(255,255,255,.1);--surface:rgba(16,28,20,.66);
+--hud-ui:Rajdhani,"Segoe UI",system-ui,sans-serif;--hud-mo:"JetBrains Mono",Consolas,monospace}
+body{background:radial-gradient(1000px 520px at 50% 20%,rgba(80,201,80,.09),transparent 70%),linear-gradient(180deg,#050906,#0e1711 50%,#070b08);color:var(--t)}
+h1,h2,h3{font-family:var(--hud-ui);letter-spacing:.04em}
+.ss-eyebrow{color:var(--g);font-family:var(--hud-mo);letter-spacing:.16em}
+.ss-button{border:1px solid var(--o)!important;background:rgba(93,205,93,.14)!important;color:#b5d7b5!important;letter-spacing:.14em;border-radius:0!important;transition:background .2s,transform .2s,color .2s}
+.ss-button:hover{background:var(--o)!important;color:#0a110e!important;transform:translateY(-2px)}
+.ss-button.ss-outline{border-color:var(--g)!important;background:rgba(80,201,80,.08)!important;color:var(--g)!important}
+.ss-button.ss-outline:hover{background:var(--g)!important;color:#080d0a!important}
+.ss-button:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+#ss-navigation>*{background:rgba(5,9,6,.85)!important;border-color:var(--ln)!important}
+.ss-footer{background:#050906;border-top:1px solid var(--ln);color:var(--hm)}
+/* panels with HUD corner brackets */
+.ss-card,.feature-card,.workflow article,.notice,.insight-card,.metric-grid>*{position:relative;background:var(--gl)!important;border:1px solid var(--ln)!important;border-radius:0;backdrop-filter:blur(6px)}
+.feature-card,.workflow article{border-top:1px solid var(--ln)!important}
+.ss-card::before,.feature-card::before,.insight-card::before{content:"";position:absolute;top:-1px;left:-1px;width:10px;height:10px;border:1px solid var(--g);border-right:0;border-bottom:0}
+.ss-card::after,.feature-card::after,.insight-card::after{content:"";position:absolute;bottom:-1px;right:-1px;width:10px;height:10px;border:1px solid var(--g);border-left:0;border-top:0}
+.ss-card:hover,.feature-card:hover{transform:translateY(-5px);border-color:var(--g)!important;box-shadow:0 12px 30px rgba(80,201,80,.1)}
+.feature-number,.number{color:var(--g)!important;font-family:var(--hud-mo)}
+.feature-card h2,.ss-card h3{color:var(--t)}
+.feature-card p,.ss-card p,.page-hero p,.workflow p,.notice{color:var(--hm)!important}
+.notice{border-left:3px solid var(--o)!important}
+/* page hero with drifting aurora */
+.page-hero,.hero,.cta{position:relative;overflow:hidden;background:linear-gradient(180deg,#050906,#0e1711)!important;border-bottom:1px solid var(--ln)!important}
+.page-hero::before,.hero::before,.cta::before{content:"";position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(520px 360px at 25% 30%,rgba(80,201,80,.16),transparent 70%),radial-gradient(520px 380px at 80% 60%,rgba(93,205,93,.1),transparent 70%);animation:hud-aur 16s ease-in-out infinite alternate;will-change:transform}
+@keyframes hud-aur{to{transform:translate3d(6%,4%,0) scale(1.1)}}
+.page-hero>*,.hero>*,.cta>*{position:relative}
+.hero h1 span{background:linear-gradient(90deg,#6fd36f,#f2f5f2,#6fd36f,#6fd36f);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hud-shim 8s linear infinite}
+@keyframes hud-shim{to{background-position:-300% 0}}
+/* home stats + radar */
+.stats{background:var(--gl)!important;border-color:var(--ln)!important}
+.stat{border-color:var(--ln)!important}
+.stat strong{color:var(--g)!important;font-family:var(--hud-ui)}
+.radar{border-color:rgba(80,201,80,.35)!important;background:repeating-radial-gradient(circle,transparent 0 48px,rgba(80,201,80,.14) 49px 50px)!important}
+.radar::before,.radar::after{background:rgba(80,201,80,.3)!important}
+.visual-label{color:var(--o)!important}
+.hud-drone{position:relative;width:100%;max-width:560px;filter:drop-shadow(0 0 18px rgba(80,201,80,.3))}
+.hud-rot{transform-box:fill-box;transform-origin:center;animation:hud-sp .5s linear infinite}
+.hud-orb{transform-box:view-box;transform-origin:200px 150px;animation:hud-sp 40s linear infinite}
+.hud-scan{animation:hud-sc 5s ease-in-out infinite alternate}
+@keyframes hud-sp{to{transform:rotate(360deg)}}
+@keyframes hud-sc{from{transform:translateY(0)}to{transform:translateY(240px)}}
+/* analytics / history (colour only; layout stays in mission-insights.css) */
+.insights h1{text-transform:uppercase}
+.insights select,.insights input{background:rgba(16,28,20,.9);color:var(--t);border:1px solid var(--ln);border-radius:0}
+.insight-table th{color:var(--g);font-family:var(--hud-mo);letter-spacing:.1em}
+.insight-table td,.insight-table th{border-color:var(--ln)}
+.status-text{color:var(--hm);font-family:var(--hud-mo)}
+/* scroll reveal (class added by swarmsim-hud.js only) */
+.hud-rv{opacity:0;transform:translateY(20px);transition:opacity .7s,transform .7s}
+.hud-rv.hud-in{opacity:1;transform:none}
+html.hud-hid *,html.hud-hid *::before{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.hud-rv{opacity:1;transform:none}}

@@ -33,7 +33,7 @@
             cells: 3577,
             separation: 6.708,
             duration: 122.199,
-            color: "#FFD229"
+            color: "#D4AF77"
         }
     ];
 

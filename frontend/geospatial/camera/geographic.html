@@ -14,8 +14,8 @@ href="https://cdn.jsdelivr.net/npm/cesium@1.124.0/Build/Cesium/Widgets/widgets.c
 *{box-sizing:border-box}
 body{
     margin:0;
-    background:#F4F6F2;
-    color:#233D3B;
+    background:#f2f6f3;
+    color:#233d2c;
     font-family:Arial,sans-serif;
 }
 header{
@@ -26,8 +26,8 @@ header{
     align-items:center;
 }
 header h2{margin:0}
-header span{color:#FF5722}
-a{color:#233D3B;text-decoration:none}
+header span{color:#6fd36f}
+a{color:#233d2c;text-decoration:none}
 main{padding:24px;max-width:1500px;margin:auto}
 .layout{
     display:grid;
@@ -36,7 +36,7 @@ main{padding:24px;max-width:1500px;margin:auto}
 }
 .panel{
     background:white;
-    border:1px solid #DCE4E0;
+    border:1px solid #dce4dd;
     border-radius:12px;
     padding:16px;
 }
@@ -44,7 +44,7 @@ main{padding:24px;max-width:1500px;margin:auto}
     position:relative;
     height:65vh;
     min-height:350px;
-    background:#202827;
+    background:#202823;
     border-radius:8px;
     overflow:hidden;
 }
@@ -54,7 +54,7 @@ main{padding:24px;max-width:1500px;margin:auto}
     top:12px;
     left:12px;
     padding:14px;
-    background:#202827dd;
+    background:#202823dd;
     color:white;
     border-radius:6px;
     font:13px monospace;
@@ -75,23 +75,23 @@ button,select{
     width:100%;
     padding:12px;
     margin:6px 0;
-    border:1px solid #DCE4E0;
+    border:1px solid #dce4dd;
     border-radius:6px;
     background:white;
-    color:#233D3B;
+    color:#233d2c;
 }
 button{cursor:pointer}
 button.primary{
-    background:#FF5722;
+    background:#6fd36f;
     color:white;
     border:0;
 }
 label{font-size:12px;font-weight:bold}
 input[type=range]{
     width:100%;
-    accent-color:#FF5722;
+    accent-color:#6fd36f;
 }
-small{color:#647773;line-height:1.6}
+small{color:#647764;line-height:1.6}
 #status{font-size:13px;margin:12px 0}
 @media(max-width:850px){
     .layout{grid-template-columns:1fr}
@@ -108,10 +108,17 @@ small{color:#647773;line-height:1.6}
 <script src="/geospatial/shared/media-storage.js"></script>
 <!-- SWARMSIM_PERMANENT_MEDIA -->
 <link rel="stylesheet" href="/geospatial/shared/operations-theme.css?v=3">
-</head>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="/geospatial/shared/camera-hud.css?v=1">
+<script src="/geospatial/shared/swarmsim-hud.js" defer></script>
+<link rel="stylesheet" href="/geospatial/shared/cinematic.css?v=1">
+<link rel="stylesheet" href="/geospatial/shared/final-palette.css?v=1">
+<link rel="stylesheet" href="/geospatial/shared/home-navigation.css?v=3">
+<script>if(new URLSearchParams(location.search).get('embedded')==='1')document.documentElement.classList.add('camera-embedded');</script><style>.camera-embedded #ss-navigation,.camera-embedded body > header,.camera-embedded button[onclick*="/geospatial/camera/"]{display:none!important}</style></head>
 
 <body>
 <div id="ss-navigation"></div>
+<script src="/geospatial/shared/swarmsim-nav.js?v=3"></script>
 <header>
     <h2>SwarmSim <span>AI</span></h2>
     <a href="/command-center">Command Center</a>
@@ -185,9 +192,7 @@ min="1" max="4" value="1" step="0.1">
 
 <button id="refresh">Refresh missions</button>
 
-<button onclick="location.href='/geospatial/camera/index.html'">
-    Open synthetic RGB / thermal camera
-</button>
+
 
 
     <h3>3D environment</h3>
@@ -197,7 +202,7 @@ min="1" max="4" value="1" step="0.1">
         placeholder="Paste your access token"
         autocomplete="off"
         style="width:100%;padding:10px;
-        border:1px solid #DCE4E0;
+        border:1px solid #dce4dd;
         border-radius:6px">
 
     <button id="enableTerrain">
@@ -536,6 +541,8 @@ async function loadMissions(){
         if([...$("mission").options]
             .some(o=>o.value===old)){
             $("mission").value=old;
+            following=true;
+            await poll();
         }
 
     }catch(error){
@@ -983,7 +990,7 @@ setInterval(()=>{
 },500);
 </script>
 
-<script src="/geospatial/shared/swarmsim-nav.js"></script>
+
 
 <script src="/geospatial/camera/geo_recorder.js"></script>
 
@@ -997,20 +1004,20 @@ setInterval(()=>{
 #ss-media-section {
     margin-top: 24px;
     padding: 24px;
-    background: #1D2747;
-    border: 1px solid #465579;
+    background: #24402e;
+    border: 1px solid #467946;
     border-radius: 16px;
-    color: #F5F7FF;
+    color: #f9fbf9;
 }
 
 #ss-media-section h2 {
-    color: #FFD229 !important;
+    color: #6fd36f !important;
     font-size: 24px;
     margin: 0 0 8px;
 }
 
 #ss-media-section .gallery-description {
-    color: #B8C4DF !important;
+    color: #c3d4c6 !important;
     font-size: 14px;
     margin-bottom: 22px;
 }
@@ -1025,8 +1032,8 @@ setInterval(()=>{
 }
 
 .ss-gallery-grid > div {
-    background: #141832 !important;
-    border: 1px solid #465579 !important;
+    background: #1a2c20 !important;
+    border: 1px solid #467946 !important;
     border-radius: 12px;
     padding: 16px;
     min-width: 0;
@@ -1040,14 +1047,14 @@ setInterval(()=>{
     aspect-ratio: 16 / 9;
     height: auto !important;
     object-fit: contain;
-    background: #0C1025;
+    background: #121f16;
     border-radius: 8px;
 }
 
 .ss-gallery-grid a[download] {
     display: block;
-    background: #FFD229 !important;
-    color: #121735 !important;
+    background: #6fd36f !important;
+    color: #1a2d20 !important;
     padding: 14px;
     text-align: center;
     font-weight: 700;
@@ -1061,7 +1068,7 @@ setInterval(()=>{
 }
 
 #ss-gallery-count {
-    color: #FFD229;
+    color: #6fd36f;
     font-size: 13px;
     margin-bottom: 18px;
 }

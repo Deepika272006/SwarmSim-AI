@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SwarmSim AI - Drone Camera</title>
+<script>
+const params = new URLSearchParams(location.search);
+params.delete("mode");
+params.delete("embedded");
+location.replace(
+    "geographic.html" +
+    (params.size ? "?" + params.toString() : "") +
+    location.hash
+);
+</script>
+</head>
+<body>
+<a href="geographic.html">Open Drone Camera</a>
+</body>
+</html>

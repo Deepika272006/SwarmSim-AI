@@ -86,7 +86,7 @@
                 <td>${esc(deploymentOf(m)?.name)}</td>
                 <td>${esc(m.status)}</td>
                 <td>
-                    <a style="color:#FFD229"
+                    <a style="color:#D4AF77"
                     href="/geospatial/analytics.html?mission=${encodeURIComponent(id)}">
                     View analytics
                     </a>

@@ -59,7 +59,15 @@ def capture(mission, progress):
         "minimum_observed_separation":
             e.minimum_observed_separation,
         "started": mission.started,
-        "drone": drone.capture(e.sim),
+        "drone": drone.capture(e.sim, e.environment),
+        "environment_profile": getattr(e.environment, "profile", "legacy"),
+        "environment_obstacles": e.environment.obstacles,
+        "environment_source": getattr(
+            e.environment, "source", "synthetic"
+        ),
+        "environment_geographical_available": getattr(
+            e.environment, "geographical_available", False
+        ),
         "mapping": mapping.capture(e),
         "network": network.capture(e),
         "roles": roles.capture(e),
@@ -100,8 +108,65 @@ def restore(payload):
     ):
         raise ValueError("Unsupported checkpoint phase")
 
+    from backend.app.mapping.virtual_environment import VirtualEnvironment
+    profile = p.get("environment_profile", "legacy")
+    environment = (VirtualEnvironment() if profile == "legacy" else
+                   VirtualEnvironment.from_deployment(*p["drone"]["origin"], profile))
+    import math
+
+    source = p.get("environment_source", "synthetic")
+
+    saved_obstacles = p.get(
+        "environment_obstacles",
+        environment.obstacles
+    )
+
+    if source not in ("synthetic", "OpenStreetMap"):
+        raise ValueError("Invalid environment source")
+
+    if not isinstance(saved_obstacles, list):
+        raise ValueError("Invalid checkpoint obstacles")
+
+    for obstacle in saved_obstacles:
+
+        try:
+
+            bounds = [
+                obstacle["north_min"],
+                obstacle["north_max"],
+                obstacle["east_min"],
+                obstacle["east_max"]
+            ]
+
+            valid = (
+                all(math.isfinite(v) for v in bounds)
+                and bounds[0] <= bounds[1]
+                and bounds[2] <= bounds[3]
+                and isinstance(obstacle["name"], str)
+            )
+
+        except (KeyError, TypeError, ValueError):
+
+            valid = False
+
+        if not valid:
+            raise ValueError("Invalid checkpoint geometry")
+
+    if source == "OpenStreetMap":
+
+        environment.obstacles = saved_obstacles
+
+    elif saved_obstacles != environment.obstacles:
+
+        raise ValueError("Checkpoint environment mismatch")
+
+    environment.source = source
+
+    environment.geographical_available = (
+        source == "OpenStreetMap"
+    )
     sim = drone.restore(
-        p["drone"], cfg["minimum_separation"]
+        p["drone"], cfg["minimum_separation"], environment=environment
     )
 
     e = UnifiedMissionEngine(
@@ -111,7 +176,8 @@ def restore(payload):
         minimum_separation=cfg["minimum_separation"],
         continuous_mode=True,
         autonomous_exploration=True,
-        exploration_replan_interval=cfg["replan_interval"]
+        exploration_replan_interval=cfg["replan_interval"],
+        environment=environment
     )
 
     # Preserve the simulator references used by the engine.

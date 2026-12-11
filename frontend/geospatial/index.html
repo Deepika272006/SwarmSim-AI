@@ -11,17 +11,17 @@
 <style>
 *{box-sizing:border-box}
 :root{
- --bg:#071019;
- --panel:#101e2b;
- --border:#263b4c;
- --cyan:#42d9f5;
- --green:#35d99b;
+ --bg:#0c140f;
+ --panel:#16251b;
+ --border:#2a4834;
+ --cyan:#67d067;
+ --green:#48c747;
  --red:#ff6577;
- --muted:#91a6b9;
+ --muted:#91b991;
 }
 body{
  margin:0;background:var(--bg);
- color:#e1edf5;font:13px Arial,sans-serif;
+ color:#e8eee9;font:13px Arial,sans-serif;
 }
 header{
  height:66px;display:flex;align-items:center;
@@ -48,8 +48,8 @@ aside{padding:14px;background:var(--panel);overflow:auto}
 }
 .toolbar>*{pointer-events:auto}
 button,select,input,textarea{
- background:#142b3d;color:#e1edf5;
- border:1px solid #365166;border-radius:5px;
+ background:#1e3325;color:#e8eee9;
+ border:1px solid #396347;border-radius:5px;
  padding:9px;font:inherit;
 }
 button{cursor:pointer}
@@ -57,12 +57,12 @@ button:hover{border-color:var(--cyan)}
 button:disabled{opacity:.35;cursor:not-allowed}
 textarea{width:100%;height:100px;resize:vertical}
 select{max-width:100%}
-.primary{background:#087d9c}
+.primary{background:#3c684b}
 .danger{background:#762d40}
 .full{width:100%;margin:5px 0}
 .card{
  padding:12px;margin-bottom:10px;
- background:#0a1722;border:1px solid var(--border);
+ background:#101c14;border:1px solid var(--border);
  border-radius:7px;
 }
 .metric{font-size:25px;color:var(--cyan);font-weight:bold}
@@ -88,12 +88,12 @@ a{color:var(--cyan)}
 /* SWARMSIM MODERN UI */
 
 :root {
- --bg:#080f19;
- --panel:#0e1927;
- --border:#203449;
- --cyan:#67e8f9;
- --green:#34d399;
- --muted:#8da4ba;
+ --bg:#0c150f;
+ --panel:#132218;
+ --border:#264330;
+ --cyan:#86da86;
+ --green:#42c542;
+ --muted:#8dba8d;
 }
 
 body {
@@ -103,7 +103,7 @@ body {
 
 header {
  height:72px;
- background:linear-gradient(110deg,#101f30,#080f19);
+ background:linear-gradient(110deg,#17291d,#0c150f);
  padding:0 24px;
  box-shadow:0 4px 20px #0005;
 }
@@ -118,12 +118,12 @@ h2 {
  font-size:11px;
  letter-spacing:1.8px;
  margin:22px 0 12px;
- color:#8ba9c2;
+ color:#8bc28b;
 }
 
 #connection {
- border:1px solid #285346;
- background:#10332c;
+ border:1px solid #2d4e38;
+ background:#182b1f;
  border-radius:30px;
  padding:9px 16px;
  font-size:11px;
@@ -142,8 +142,8 @@ aside {
  overflow-y:auto;
  padding:16px;
  scrollbar-width:thin;
- scrollbar-color:#294258 transparent;
- background:linear-gradient(180deg,#101d2c,#0a1420);
+ scrollbar-color:#2f523b transparent;
+ background:linear-gradient(180deg,#16261b,#0f1b13);
 }
 
 .center {
@@ -153,8 +153,8 @@ aside {
 }
 
 .card {
- background:linear-gradient(145deg,#142437,#101c2b);
- border:1px solid #253b50;
+ background:linear-gradient(145deg,#1b3022,#16251b);
+ border:1px solid #2b4a35;
  border-radius:12px;
  padding:14px;
  box-shadow:0 4px 12px #0002;
@@ -172,14 +172,14 @@ aside {
 
 button,select,input,textarea {
  border-radius:9px;
- border:1px solid #2a4158;
- background:#13263a;
+ border:1px solid #2f533b;
+ background:#1c3123;
  transition:background .18s,border-color .18s;
 }
 
 button:hover:not(:disabled) {
- background:#20415b;
- border-color:#67e8f9;
+ background:#2d4e38;
+ border-color:#86da86;
 }
 
 button:disabled {
@@ -187,7 +187,7 @@ button:disabled {
 }
 
 .primary {
- background:linear-gradient(120deg,#087e9e,#09627d);
+ background:linear-gradient(120deg,#3d694c,#31553d);
  font-weight:650;
 }
 
@@ -202,8 +202,8 @@ textarea {
 
 .toolbar {
  padding:8px;
- background:#091421dc;
- border:1px solid #30485d;
+ background:#0f1b13dc;
+ border:1px solid #335a40;
  border-radius:12px;
  backdrop-filter:blur(14px);
  width:fit-content;
@@ -212,7 +212,7 @@ textarea {
 }
 
 .toolbar button {
- background:#152b3e;
+ background:#1e3526;
  font-size:11px;
  padding:10px;
 }
@@ -220,7 +220,7 @@ textarea {
 .summary-title {
  font-size:15px;
  font-weight:700;
- color:#e5f4ff;
+ color:#f0f4f1;
  margin-bottom:12px;
 }
 
@@ -235,7 +235,7 @@ textarea {
 }
 
 .info-row span:first-child {
- color:#8da4ba;
+ color:#8dba8d;
 }
 
 .info-row span:last-child {
@@ -247,8 +247,8 @@ textarea {
 .status-chip {
  display:inline-block;
  padding:5px 9px;
- background:#123c35;
- color:#6ee7b7;
+ background:#1c3224;
+ color:#7ed77e;
  border-radius:20px;
  font-size:10px;
  font-weight:700;
@@ -263,15 +263,15 @@ textarea {
 }
 
 #plan {
- background:#0a1724;
- border:1px solid #263e53;
+ background:#111d15;
+ border:1px solid #2c4d37;
  border-radius:12px;
  padding:14px;
 }
 
 #fleet button {
  padding:12px;
- background:#112235;
+ background:#1a2c20;
  border-radius:9px;
  margin:4px 0;
 }
@@ -297,14 +297,14 @@ textarea {
  align-items:center;
  gap:10px;
  margin-top:9px;
- color:#a3bbce;
+ color:#a3cea3;
  font-size:10px;
 }
 
 .battery-track {
  height:4px;
  flex:1;
- background:#2b4053;
+ background:#2e503a;
  border-radius:8px;
  overflow:hidden;
 }
@@ -315,8 +315,8 @@ textarea {
 }
 
 .event-card {
- background:#132437;
- border-left:3px solid #38bdf8;
+ background:#1b2f22;
+ border-left:3px solid #62cf61;
  border-radius:7px;
  padding:11px;
  margin:8px 0;
@@ -352,28 +352,28 @@ textarea {
 
 /* SWARMSIM PREMIUM EARTH THEME */
 :root{
- --bg:#F4F6F2;
- --panel:#F8F9F7;
- --border:#DDE4DF;
- --cyan:#233D3B;
- --green:#21765C;
- --red:#B83D32;
- --muted:#718581;
- --accent:#FF5722;
+ --bg:#f2f6f3;
+ --panel:#f7f9f7;
+ --border:#dde4de;
+ --cyan:#233d2c;
+ --green:#376045;
+ --red:#b83d32;
+ --muted:#718571;
+ --accent:#6fd36f;
 }
 
 body{
  background:var(--bg);
- color:#233D3B;
+ color:#233d2c;
  font-family:Inter,"Segoe UI",Arial,sans-serif;
  font-size:13px;
 }
 
 header{
  height:78px;
- background:#FCFDFB;
- border-bottom:1px solid #DDE4DF;
- box-shadow:0 3px 16px #233D3B0B;
+ background:#fcfcfc;
+ border-bottom:1px solid #dde4de;
+ box-shadow:0 3px 16px #233d2c0b;
  padding:0 26px;
  gap:16px;
 }
@@ -381,23 +381,23 @@ header{
 h1{
  font-size:26px;
  letter-spacing:-1.2px;
- color:#233D3B;
+ color:#233d2c;
  font-weight:800;
 }
 
-h1 span{color:#FF5722}
-small{color:#718581}
+h1 span{color:#6fd36f}
+small{color:#718571}
 
 #location{
- color:#233D3B;
+ color:#233d2c;
  font-weight:600;
  font-size:12px;
 }
 
 #connection{
- background:#E8F1EB;
- border:1px solid #C8DED0;
- color:#21765C;
+ background:#eaefea;
+ border:1px solid #ccdace;
+ color:#376045;
  font-size:10px;
  letter-spacing:.5px;
 }
@@ -410,22 +410,22 @@ small{color:#718581}
 }
 
 aside{
- background:#F8F9F7;
- border:1px solid #DDE4DF!important;
+ background:#f7f9f7;
+ border:1px solid #dde4de!important;
  border-radius:16px;
  padding:18px;
- scrollbar-color:#C5D0C9 transparent;
+ scrollbar-color:#c5d0c7 transparent;
 }
 
 .center{
  border-radius:16px;
- border:1px solid #DDE4DF;
+ border:1px solid #dde4de;
  overflow:hidden;
- background:#91A3A4;
+ background:#91a491;
 }
 
 .eyebrow{
- color:#D64A20;
+ color:#d64a20;
  font-size:10px;
  font-weight:750;
  letter-spacing:2px;
@@ -433,7 +433,7 @@ aside{
 }
 
 h2{
- color:#233D3B;
+ color:#233d2c;
  font-size:12px;
  font-weight:750;
  letter-spacing:.8px;
@@ -447,15 +447,15 @@ h2{
 }
 
 .card{
- background:#FFFFFF;
- border:1px solid #DFE6E0;
+ background:#ffffff;
+ border:1px solid #dfe6e0;
  border-radius:13px;
- box-shadow:0 3px 12px #233D3B06;
+ box-shadow:0 3px 12px #233d2c06;
  padding:14px;
 }
 
 .metric{
- color:#233D3B;
+ color:#233d2c;
  font-size:29px;
  letter-spacing:-1px;
 }
@@ -463,9 +463,9 @@ h2{
 .metrics{gap:10px}
 
 button,select,input,textarea{
- color:#233D3B;
- background:#FFFFFF;
- border:1px solid #D4DED6;
+ color:#233d2c;
+ background:#ffffff;
+ border:1px solid #d4ded6;
  border-radius:9px;
  font-family:inherit;
 }
@@ -473,11 +473,11 @@ button,select,input,textarea{
 textarea{
  min-height:112px;
  line-height:1.6;
- background:#FFFFFF;
+ background:#ffffff;
 }
 
 input[type=checkbox]{
- accent-color:#FF5722;
+ accent-color:#6fd36f;
 }
 
 button{
@@ -486,82 +486,82 @@ button{
 }
 
 button:hover:not(:disabled){
- background:#EEF3ED;
- border-color:#91A3A4;
+ background:#eef2ee;
+ border-color:#91a491;
 }
 
 button.primary{
- color:#FFFFFF;
- background:#E94D20;
- border-color:#E94D20;
+ color:#ffffff;
+ background:#4fa24f;
+ border-color:#4fa24f;
 }
 
 button.primary:hover:not(:disabled){
- background:#CE4017;
- border-color:#CE4017;
+ background:#4fa24f;
+ border-color:#4fa24f;
 }
 
 button.danger{
- background:#FFF0EA;
- border-color:#F0C8B8;
- color:#B83D32;
+ background:#f3f6f3;
+ border-color:#cddbcf;
+ color:#b83d32;
 }
 
 .toolbar{
- background:#FCFDFBEE;
- border:1px solid #FFFFFF;
+ background:#fcfcfcee;
+ border:1px solid #ffffff;
  border-radius:12px;
- box-shadow:0 6px 25px #233D3B25;
+ box-shadow:0 6px 25px #233d2c25;
  padding:8px;
 }
 
 .toolbar button{
- background:#FFFFFF;
- color:#233D3B;
- border-color:#DDE4DF;
+ background:#ffffff;
+ color:#233d2c;
+ border-color:#dde4de;
 }
 
-.summary-title{color:#233D3B}
+.summary-title{color:#233d2c}
 
 .info-row{
- border-bottom:1px solid #EDF0EC;
+ border-bottom:1px solid #ecf0ed;
 }
 
-.info-row span:first-child{color:#718581}
-.info-row span:last-child{color:#233D3B}
+.info-row span:first-child{color:#718571}
+.info-row span:last-child{color:#233d2c}
 
 .status-chip{
- background:#E8F1EB;
- color:#21765C;
+ background:#eaefea;
+ color:#376045;
 }
 
 #plan{
- background:#FFFFFF;
- border-color:#DDE4DF;
+ background:#ffffff;
+ border-color:#dde4de;
 }
 
 #fleet button{
- background:#FFFFFF;
- border-color:#DDE4DF;
+ background:#ffffff;
+ border-color:#dde4de;
 }
 
-.fleet-bottom{color:#718581}
-.battery-track{background:#E3E9E4}
+.fleet-bottom{color:#718571}
+.battery-track{background:#e3e9e4}
 
 .event-card{
- background:#FFFFFF;
- border:1px solid #DDE4DF;
- border-left:3px solid #FF5722;
+ background:#ffffff;
+ border:1px solid #dde4de;
+ border-left:3px solid #6fd36f;
  border-radius:10px;
 }
 
 #message{
- color:#A84722;
+ color:#309b2f;
  line-height:1.6;
 }
 
-a{color:#C74A22}
-#weather{color:#49615B}
+a{color:#37b237}
+#weather{color:#496151}
 
 @media(max-width:1100px){
  .layout{
@@ -589,25 +589,25 @@ a{color:#C74A22}
 /* SWARMSIM TELEMETRY CONTRAST FIX */
 
 .info-row span:first-child {
-    color: #B8C5E0 !important;
+    color: #c4d4c6 !important;
 }
 
 .info-row span:last-child {
-    color: #F5F7FF !important;
+    color: #f9fbf9 !important;
     font-weight: 600;
 }
 
 .info-row {
-    border-bottom-color: #34415F !important;
+    border-bottom-color: #365d43 !important;
 }
 
 #details .summary-title {
-    color: #FFD229 !important;
+    color: #6fd36f !important;
     font-weight: 700;
 }
 
 #details {
-    color: #F5F7FF !important;
+    color: #f9fbf9 !important;
 }
 
 #details .status-chip {
@@ -616,10 +616,17 @@ a{color:#C74A22}
 </style>
 
 <link rel="stylesheet" href="/geospatial/shared/operations-theme.css?v=3">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="/geospatial/shared/command-hud.css?v=1">
+<script src="/geospatial/shared/swarmsim-hud.js" defer></script>
+<link rel="stylesheet" href="/geospatial/shared/cinematic.css?v=1">
+<link rel="stylesheet" href="/geospatial/shared/final-palette.css?v=1">
+<link rel="stylesheet" href="/geospatial/shared/home-navigation.css?v=3">
 </head>
 
-<body>
+<body class="cinematic-command">
 <div id="ss-navigation"></div>
+<script src="/geospatial/shared/swarmsim-nav.js?v=3"></script>
 <header>
  <div>
   <h1><a href="/home" style="color:inherit;text-decoration:none">SwarmSim <span>AI</span></a></h1>
@@ -645,13 +652,13 @@ a{color:#C74A22}
 <button id="planButton" class="full primary" disabled>Generate mission plan</button>
 
 <div id="missionError" role="alert" hidden
- style="background:#392331;color:#FCA5A5;
- border:1px solid #EF4444;border-radius:10px;
+ style="background:#23392a;color:#fca5a5;
+ border:1px solid #ef4444;border-radius:10px;
  padding:12px;margin:10px 0;font-size:14px;
  line-height:1.6;overflow-wrap:anywhere">
 </div>
 
-<p style="color:#B8C5E0;font-size:12px">
+<p style="color:#c4d4c6;font-size:12px">
  Current intelligence mode requires exactly 10 drones.
 </p>
 
@@ -661,17 +668,17 @@ a{color:#C74A22}
 <button id="launch" class="full primary" disabled>Approve and launch</button>
 <button id="reject" class="full" disabled>Reject mission</button>
 <button id="abortMission" class="full" disabled
- style="background:#B91C1C;color:white;border:1px solid #EF4444">
+ style="background:#b91c1c;color:white;border:1px solid #ef4444">
     Abort Mission
 </button>
-<p style="font-size:12px;color:#9CA8C5">
+<p style="font-size:12px;color:#93a399">
     Request cancellation and controlled landing
     at a safe cycle boundary.
 </p>
 <button id="newMission" class="full">
     + New Mission
 </button>
-<p style="font-size:12px;color:#9CA8C5">
+<p style="font-size:12px;color:#93a399">
     Create a fresh deployment and mission.
     Previous mission records are retained.
 </p>
@@ -699,7 +706,7 @@ a{color:#C74A22}
 </aside>
 
 <main class="center" id="mapPanel">
-<div id="globe"></div>
+<div id="globe"></div><div id="ss-map-loading" role="status" style="position:absolute;inset:0;display:grid;place-items:center;background:#142019;color:#e8eee8;pointer-events:none;z-index:1">Loading geographic imagery…</div>
 
 <div class="toolbar">
 <button id="satellite">Satellite</button>
@@ -789,6 +796,7 @@ or a drone on the map.</small></p>
 <div id="events">Waiting for mission.</div>
 
 </aside>
+<section class="mission-deck" aria-label="Live mission summary"><div><small>Observed coverage</small><strong id="deckCoverage">—</strong><div class="deck-progress"><i id="deckBar"></i></div></div><div><small>Airborne drones</small><strong id="deckAirborne">—</strong></div><div><small>Isolated drones</small><strong id="deckIsolated">—</strong></div><div><small>Mission resources</small><a href="/geospatial/camera/geographic.html">Drone cameras ↗</a><br><a href="/geospatial/history.html">Mission history ↗</a></div></section>
 </div>
 
 <script>
@@ -903,6 +911,11 @@ const viewer=new C.Viewer("globe",{
  terrainProvider:new C.EllipsoidTerrainProvider()
 });
 
+const mapLoading=document.getElementById('ss-map-loading');
+let mapReady=false;
+const hideMapLoading=()=>{if(mapReady)return;mapReady=true;mapLoading.style.display='none';};
+viewer.scene.globe.tileLoadProgressEvent.addEventListener(n=>{if(n===0 && viewer.imageryLayers.length>0)hideMapLoading();});
+setTimeout(hideMapLoading,8000);
 viewer.scene.globe.baseColor=C.Color.fromCssColorString("#91A3A4");
 viewer.resolutionScale=0.8;
 viewer.scene.globe.maximumScreenSpaceError=4;
@@ -2393,9 +2406,9 @@ setInterval(()=>{
 setInterval(weather,600000);
 </script>
 
-<script src="/geospatial/shared/swarmsim-nav.js"></script>
+
 
 <!-- SWARMSIM AUTOMATIC CESIUM CONFIG -->
 <script src="/geospatial/shared/cesium-config.js"></script>
-</body>
+<script src="/geospatial/shared/cinematic-deck.js"></script></body>
 </html>

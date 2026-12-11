@@ -27,7 +27,9 @@ class UnifiedMissionOrchestrator:
         configuration,
         database="data/orchestrated_missions.db",
         approve_recovery=None,
-        approve_relay=None
+        approve_relay=None,
+        deployment=None,
+        environment_profile="urban"
     ):
 
         if not isinstance(
@@ -48,17 +50,34 @@ class UnifiedMissionOrchestrator:
 
         c = configuration
 
+        from backend.app.mapping.virtual_environment import VirtualEnvironment
+        origin = (47.3979709, 8.5461636)
+        reference_altitude = 488.218
+        environment = None
+        if deployment is not None:
+            origin = (deployment["origin"]["latitude"], deployment["origin"]["longitude"])
+            reference_altitude = 0.0  # synthetic local datum, not measured elevation
+            environment = VirtualEnvironment.from_geographical_deployment(*origin, environment_profile)
+
         self.engine = UnifiedMissionEngine(
             CoordinateConverter(
-                47.3979709, 8.5461636
+                *origin
             ),
-            488.218,
+            reference_altitude,
             mission_altitude=c.mission_altitude,
             minimum_separation=c.minimum_separation,
             continuous_mode=True,
             autonomous_exploration=True,
-            exploration_replan_interval=c.replan_interval
+            exploration_replan_interval=c.replan_interval,
+            environment=environment
         )
+
+        if getattr(
+            self.engine.environment,
+            "geographical_available",
+            False
+        ):
+            self.engine.require_safe()
 
         self.mission = AutonomousExplorationMission(
             self.engine,
@@ -164,6 +183,17 @@ class UnifiedMissionOrchestrator:
         return {
             "environment": {
                 "obstacles": self.engine.environment.obstacles,
+                "profile": getattr(self.engine.environment, "profile", "legacy"),
+                "source": getattr(
+                    self.engine.environment,
+                    "source",
+                    "synthetic"
+                ),
+                "geographical_available": getattr(
+                    self.engine.environment,
+                    "geographical_available",
+                    False
+                ),
                 "observed_cells": cells,
                 "observed_cell_count": observed_count,
                 "coverage_percent": round(

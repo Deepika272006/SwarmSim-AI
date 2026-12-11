@@ -1,0 +1,100 @@
+/* SwarmSim AI — premium aerospace layer. Loaded LAST on every geospatial page.
+   Palette tokens were applied by direct hex mapping in the existing stylesheets;
+   this file adds depth, motion, focus, nav and responsive polish only. */
+:root{
+  --ss-midnight:#0a110e; --ss-navy:#142019; --ss-titanium:#294834;
+  --ss-cyan:#5fce5f; --ss-violet:#7cd77b; --ss-gold:#6fd36f; --ss-platinum:#e8eee8;
+  --ss-ok:#42c542; --ss-warn:#f5a524; --ss-bad:#f2545b;
+  --ss-line:#30463a; --ss-ease:cubic-bezier(.2,.7,.2,1);
+  --ss-font:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  --ss-mono:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace;
+}
+html{color-scheme:dark;scroll-behavior:smooth}
+@view-transition{navigation:auto}
+body{font-family:var(--ss-font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  animation:ss-enter .45s var(--ss-ease) both}
+@keyframes ss-enter{from{opacity:0}to{opacity:1}}
+::selection{background:#5fce5f44;color:#fff}
+:focus-visible{outline:2px solid var(--ss-cyan)!important;outline-offset:2px;border-radius:4px}
+a:not(.ss-button):not(.compact-brand){text-underline-offset:3px}
+
+/* Navigation */
+#ss-navigation .compact-nav{
+  background:linear-gradient(180deg,#101d15,#0a110e)!important;
+  border-bottom:1px solid var(--ss-line)!important;position:relative}
+#ss-navigation .compact-nav::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
+  background:linear-gradient(90deg,transparent,var(--ss-cyan),var(--ss-gold),transparent);opacity:.45}
+#ss-navigation .compact-brand{letter-spacing:.14em;font-weight:700!important}
+#ss-navigation .compact-brand span{color:var(--ss-gold)!important}
+#ss-navigation .compact-links a,#ss-navigation .compact-links summary{
+  position:relative;list-style:none;padding:6px 2px;letter-spacing:.02em;transition:color .2s}
+#ss-navigation summary::-webkit-details-marker{display:none}
+#ss-navigation .nav-dropdown summary::after{content:"";display:inline-block;width:5px;height:5px;margin-left:8px;
+  border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);
+  transition:transform .2s var(--ss-ease)}
+#ss-navigation .nav-dropdown[open] summary::after{transform:translateY(1px) rotate(225deg)}
+#ss-navigation .compact-links>a.active::before,#ss-navigation summary.active::before{content:"";position:absolute;
+  left:0;right:0;bottom:-2px;height:2px;background:var(--ss-gold);box-shadow:0 0 8px #6fd36f88}
+#ss-navigation .nav-menu{border:1px solid var(--ss-line)!important;border-radius:10px!important;
+  background:#142319!important;box-shadow:0 18px 40px #0009;animation:ss-drop .18s var(--ss-ease) both}
+@keyframes ss-drop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#ss-navigation .nav-menu a{border-radius:6px;transition:background .15s}
+#ss-navigation .nav-menu a:hover{background:#233c2b!important}
+#ss-navigation .compact-launch{border-radius:6px;letter-spacing:.12em;
+  background:linear-gradient(135deg,#b5d7b5,#6fd36f)!important;color:#0a110e!important;font-weight:800;
+  transition:transform .2s var(--ss-ease),box-shadow .2s}
+#ss-navigation .compact-launch:hover{transform:translateY(-1px);box-shadow:0 6px 18px #6fd36f44}
+.ss-nav-toggle{display:none;background:none;border:1px solid var(--ss-line);color:var(--ss-platinum);
+  border-radius:6px;padding:7px 10px;font:600 12px var(--ss-font);cursor:pointer}
+@media(max-width:800px){
+  .ss-nav-toggle{display:inline-block}
+  #ss-navigation .compact-links{display:none}
+  #ss-navigation .compact-nav.ss-open .compact-links{display:flex;flex-direction:column;align-items:flex-start}
+  #ss-navigation .nav-menu{position:static;box-shadow:none;margin-top:8px}
+}
+
+/* Surfaces */
+.ss-card,.insight-card,.feature-card,.workflow article{
+  border-radius:10px;border-color:var(--ss-line);
+  background:linear-gradient(180deg,#1c3224,#16271c);position:relative}
+.ss-card::before,.insight-card::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;border-radius:10px 10px 0 0;
+  background:linear-gradient(90deg,transparent,#5fce5f66,transparent);pointer-events:none}
+.ss-card:hover{border-color:var(--ss-cyan);box-shadow:0 10px 30px #5fce5f12}
+.ss-button{border-radius:6px;letter-spacing:.1em;transition:transform .2s var(--ss-ease),box-shadow .2s,background .2s}
+.ss-button:hover{transform:translateY(-1px);box-shadow:0 6px 20px #6fd36f33}
+.ss-outline:hover{border-color:var(--ss-cyan);box-shadow:0 6px 20px #5fce5f22;background:#5fce5f0f}
+.ss-eyebrow{color:var(--ss-cyan)!important}
+.metric-value,.stat strong{color:var(--ss-gold);font-variant-numeric:tabular-nums}
+.insight-table th{color:var(--ss-cyan)}
+.bar-fill{background:linear-gradient(90deg,var(--ss-cyan),var(--ss-gold))}
+
+/* Hero (marketing pages) */
+.hero,.page-hero{position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 78% 40%,#29483499,transparent 58%),
+  radial-gradient(ellipse at 10% 100%,#7cd77b22,transparent 50%),linear-gradient(135deg,#09100b,#0a110e)!important}
+.hero h1,.page-hero h1{background:linear-gradient(180deg,#e8eee8 40%,#9fce9f);-webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent}
+.hero h1 span{background:linear-gradient(90deg,var(--ss-cyan),var(--ss-gold));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.fx-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.85}
+.fx-note{position:absolute;left:6%;bottom:10px;z-index:2;font:11px var(--ss-mono);color:#7fb07f;letter-spacing:.06em}
+.hero-content,.hero-visual{position:relative;z-index:2}
+.radar{border-color:#5fce5f44!important;overflow:hidden}
+.radar-sweep{position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,#5fce5f00 0 300deg,#5fce5f33 350deg,#5fce5faa 360deg);
+  animation:ss-sweep 7s linear infinite;will-change:transform}
+@keyframes ss-sweep{to{transform:rotate(360deg)}}
+
+/* Scroll reveal (only active once JS marks the page ready) */
+.fx-ready .fx-reveal{opacity:0;transform:translateY(14px);transition:opacity .6s var(--ss-ease),transform .6s var(--ss-ease)}
+.fx-ready .fx-reveal.fx-in{opacity:1;transform:none}
+
+/* Status semantics */
+.ok,.healthy{color:var(--ss-ok)} .warn,.warning{color:var(--ss-warn)} .bad,.failed{color:var(--ss-bad)}
+
+/* Pause decorative motion when tab hidden */
+html.fx-paused *,html.fx-paused *::before,html.fx-paused *::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto} body{animation:none}
+  .radar-sweep{animation:none} .fx-ready .fx-reveal{opacity:1;transform:none;transition:none}
+  .fx-canvas{display:none}
+}

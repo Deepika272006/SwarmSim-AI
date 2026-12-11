@@ -1,0 +1,80 @@
+/* SwarmSim camera pages — aerospace HUD theme (Synthetic + Geographical). Visual layer only:
+   no canvas drawing, simulation geometry, recorder or detector code is changed. All overlays are CSS and are NOT part of captures/recordings. */
+:root{--bg:#050906;--gl:rgba(15,25,18,.8);--ln:rgba(255,255,255,.1);--g:#6fd36f;--o:#6fd36f;--amber:#ffb347;--red:#ff5a5f;--t:#eaf0eb;--m:#87a187;
+--hud:Rajdhani,"Segoe UI",system-ui,sans-serif;--hm:"JetBrains Mono",Consolas,monospace}
+html body{background:radial-gradient(1000px 520px at 50% 0,rgba(80,201,80,.08),transparent 70%),linear-gradient(180deg,#050906,#0c1610)!important;color:var(--t)!important;font-family:Inter,"Segoe UI",Arial,sans-serif}
+html body header{background:rgba(5,9,6,.88)!important;border-bottom:1px solid var(--ln)!important;backdrop-filter:blur(8px)}
+html body header h2{font-family:var(--hud);letter-spacing:.14em;text-transform:uppercase;color:var(--t)}
+html body header span{color:var(--g)!important}
+html body a{color:var(--g)}
+html body header a{font-family:var(--hm);font-size:12px;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--ln);padding:8px 14px;transition:border-color .2s,background .2s}
+html body header a:hover{border-color:var(--g);background:rgba(80,201,80,.08)}
+main>small{font-family:var(--hm);font-size:11px;letter-spacing:.18em;color:var(--g)!important}
+html body h1{font-family:var(--hud)!important;font-size:clamp(30px,4vw,46px);letter-spacing:.1em;text-transform:uppercase;color:var(--t)!important;margin:6px 0 18px}
+html body h2,html body h3{font-family:var(--hud);letter-spacing:.1em;text-transform:uppercase;color:var(--t)!important}
+html body small,html body label,html body p{color:var(--m)!important}
+html body label{font-family:var(--hm);font-size:10.5px;letter-spacing:.08em}
+/* panels with HUD brackets */
+html body .panel{position:relative;background:var(--gl)!important;border:1px solid var(--ln)!important;border-radius:0!important;backdrop-filter:blur(6px);animation:cam-in .6s cubic-bezier(.2,.7,.2,1) both}
+html body aside.panel{animation-delay:.12s}
+@keyframes cam-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+html body .panel::before,html body .panel::after{content:"";position:absolute;width:10px;height:10px;border:1px solid var(--g);pointer-events:none}
+html body .panel::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+html body .panel::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+/* controls */
+html body button,html body select,html body input[type=text]{background:rgba(12,22,16,.92)!important;color:var(--t)!important;border:1px solid var(--ln)!important;border-radius:0!important;transition:border-color .18s,background .18s,transform .18s,box-shadow .18s}
+html body aside button{background:rgba(12,22,16,.92)!important;color:var(--t)!important;border:1px solid var(--ln)!important}
+html body button:hover:not(:disabled),html body aside button:hover:not(:disabled){background:rgba(80,201,80,.1)!important;border-color:var(--g)!important}
+html body button:active:not(:disabled){transform:scale(.98)}
+html body select:focus,html body input[type=text]:focus{border-color:var(--g)!important;box-shadow:0 0 0 3px rgba(80,201,80,.15);outline:0}
+html body button:focus-visible,html body select:focus-visible,html body input:focus-visible,html body a:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+html body button:disabled{opacity:.35!important}
+html body button.primary,html body aside button.primary{background:rgba(93,205,93,.16)!important;border:1px solid var(--o)!important;color:#b5d7b5!important;font-family:var(--hud);font-size:15px;letter-spacing:.12em;text-transform:uppercase}
+html body button.primary:hover:not(:disabled){background:var(--o)!important;color:#0a110e!important;box-shadow:0 6px 18px rgba(93,205,93,.28)}
+html body input[type=range]{accent-color:var(--g)!important;cursor:pointer}
+html body input[type=checkbox],html body aside input[type=checkbox]{accent-color:var(--g)!important}
+#recordVideo.recording{background:rgba(255,90,95,.2)!important;border-color:var(--red)!important;color:#ff9a9d!important;animation:cam-rec 1.4s ease-in-out infinite}
+@keyframes cam-rec{50%{box-shadow:0 0 0 4px rgba(255,90,95,.22)}}
+/* aside blocks (overrides the page's earlier contrast rules) */
+html body aside section,html body aside div:has(> h2),html body aside div:has(> h3),html body aside [style*="background"]{background-color:rgba(255,255,255,.035)!important;color:var(--t)!important;border-color:var(--ln)!important}
+.camera-adjustments,.vision-panel{border:1px solid var(--ln)!important;border-radius:0!important}
+.camera-adjustments label span{color:var(--g);font-family:var(--hm)}
+.vision-count{font-family:var(--hud)!important;color:var(--g)!important;text-shadow:0 0 14px rgba(80,201,80,.4)}
+.detection-item{background:rgba(255,255,255,.04)!important;border-left:3px solid var(--g)!important;border-radius:0!important;color:var(--t)}
+.capture,.capture img,.capture video,#gallery img{border-radius:0!important}
+.capture{background:rgba(255,255,255,.035);border:1px solid var(--ln)!important}
+#status,#recordStatus,#environmentStatus,#geoStatus{font-family:var(--hm);font-size:12px;color:var(--amber)!important}
+/* ===== SYNTHETIC camera: viewport frame (CSS overlay sits over the 4:3 canvas, pointer-events none) ===== */
+html body .panel:has(> #camera){padding:20px}
+html body .panel:has(> #camera) #camera,html body #camera{border-radius:0!important;box-shadow:0 0 0 1px var(--ln),0 18px 50px rgba(0,0,0,.55)}
+html body .panel:has(> #camera)::before{top:20px;left:20px;right:20px;bottom:auto;width:auto;height:auto;aspect-ratio:4/3;border:0;z-index:2;
+background:linear-gradient(var(--g),var(--g)) 0 0/26px 2px no-repeat,linear-gradient(var(--g),var(--g)) 0 0/2px 26px no-repeat,
+linear-gradient(var(--g),var(--g)) 100% 0/26px 2px no-repeat,linear-gradient(var(--g),var(--g)) 100% 0/2px 26px no-repeat,
+linear-gradient(var(--g),var(--g)) 0 100%/26px 2px no-repeat,linear-gradient(var(--g),var(--g)) 0 100%/2px 26px no-repeat,
+linear-gradient(var(--g),var(--g)) 100% 100%/26px 2px no-repeat,linear-gradient(var(--g),var(--g)) 100% 100%/2px 26px no-repeat,
+repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 65%,rgba(5,9,6,.4))}
+html body .panel:has(> #camera)::after{top:20px;left:20px;right:20px;bottom:auto;width:auto;height:auto;aspect-ratio:4/3;border:0;z-index:2;
+background:linear-gradient(180deg,transparent,rgba(80,201,80,.2) 50%,transparent) 0 0/100% 14% no-repeat;animation:cam-sweep 6s linear infinite}
+@keyframes cam-sweep{from{background-position:0 0}to{background-position:0 100%}}
+/* ===== GEOGRAPHICAL camera: cinematic frame ===== */
+html body .camera-frame{border-radius:0!important;background:#050906!important;box-shadow:0 0 0 1px var(--ln),0 18px 50px rgba(0,0,0,.55)}
+.camera-frame::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;
+background:linear-gradient(var(--g),var(--g)) 12px 12px/26px 2px no-repeat,linear-gradient(var(--g),var(--g)) 12px 12px/2px 26px no-repeat,
+linear-gradient(var(--g),var(--g)) calc(100% - 12px) 12px/26px 2px no-repeat,linear-gradient(var(--g),var(--g)) calc(100% - 12px) 12px/2px 26px no-repeat,
+linear-gradient(var(--g),var(--g)) 12px calc(100% - 12px)/26px 2px no-repeat,linear-gradient(var(--g),var(--g)) 12px calc(100% - 12px)/2px 26px no-repeat,
+linear-gradient(var(--g),var(--g)) calc(100% - 12px) calc(100% - 12px)/26px 2px no-repeat,linear-gradient(var(--g),var(--g)) calc(100% - 12px) calc(100% - 12px)/2px 26px no-repeat,
+repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 60%,rgba(5,9,6,.5))}
+.camera-frame::after{content:"";position:absolute;left:0;right:0;top:0;height:14%;z-index:5;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(80,201,80,.18) 50%,transparent);transform:translateY(-100%);animation:geo-sweep 7s linear infinite;will-change:transform}
+@keyframes geo-sweep{to{transform:translateY(715%)}}
+html body #hud{background:rgba(5,9,6,.78)!important;border:1px solid var(--ln);border-left:3px solid var(--g);border-radius:0!important;color:var(--t)!important;font-family:var(--hm)!important;font-size:12px!important;z-index:6}
+html body #reticle{color:var(--g)!important;text-shadow:0 0 10px rgba(80,201,80,.6);z-index:6;animation:geo-ret 3s ease-in-out infinite}
+@keyframes geo-ret{50%{opacity:.55}}
+/* geographical media gallery (page + recorder inject inline styles; overridden here) */
+html body #ss-media-section,html body section:has(> #geoPhoto){background:var(--gl)!important;border:1px solid var(--ln)!important;border-radius:0!important;color:var(--t)!important}
+html body #ss-media-section h2{color:var(--g)!important}
+html body .ss-gallery-grid>div,html body #geoGallery>div{background:rgba(255,255,255,.035)!important;border:1px solid var(--ln)!important;border-radius:0!important}
+html body .ss-gallery-grid img,html body .ss-gallery-grid video,html body #geoGallery img,html body #geoGallery video{border-radius:0!important;background:#050906!important}
+html body .ss-gallery-grid a[download],html body #geoGallery a[download]{background:rgba(93,205,93,.16)!important;border:1px solid var(--o);color:#b5d7b5!important;border-radius:0!important;font-family:var(--hud);letter-spacing:.1em;text-transform:uppercase}
+html body #ss-gallery-count{color:var(--g)!important;font-family:var(--hm)}
+html.hud-hid *,html.hud-hid *::before,html.hud-hid *::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

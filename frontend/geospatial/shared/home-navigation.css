@@ -1,0 +1,35 @@
+/* Homepage typography and navigation; scoped to shared navigation. */
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap');
+#ss-navigation .compact-nav {display:flex!important;align-items:center!important;justify-content:space-between!important;gap:28px!important;padding:12px 4%!important;background:rgba(8,14,11,.85)!important;backdrop-filter:blur(10px);border-bottom:1px solid rgba(140,200,140,.2)!important; font:14px/1.45 'Exo 2','Segoe UI',Arial,sans-serif!important;box-sizing:border-box;}
+#ss-navigation .compact-nav::after{display:none!important}
+#ss-navigation .compact-brand{display:flex!important;align-items:center!important;gap:10px!important;font:700 22px/1.45 Rajdhani,'Exo 2',Arial,sans-serif!important;letter-spacing:normal!important;text-transform:none!important;text-decoration:none!important;color:#e8eee8!important;white-space:nowrap!important}
+#ss-navigation .compact-brand svg{width:34px;height:34px;flex-shrink:0}
+#ss-navigation .compact-brand .home-brand-text{color:#e8eee8!important}
+#ss-navigation .compact-brand b{color:#6fd36f!important}
+#ss-navigation .compact-brand small{display:block;font:400 10px/1.45 Rajdhani,'Exo 2',Arial,sans-serif!important;color:#93a399!important;letter-spacing:.06em!important;text-transform:none!important}
+#ss-navigation .compact-links{display:flex;align-items:center;gap:6px!important;margin:0 auto!important;flex-wrap:wrap}
+#ss-navigation .compact-links a,#ss-navigation .compact-links summary{font:600 16px/1.45 Rajdhani,'Exo 2',Arial,sans-serif!important;letter-spacing:.02em!important;text-transform:none!important;padding:9px 16px!important;border:1px solid transparent!important;border-radius:7px!important;color:#cfd8d1!important;white-space:nowrap;text-decoration:none!important;cursor:pointer;list-style:none;transition:.2s}
+#ss-navigation summary::-webkit-details-marker{display:none}
+#ss-navigation .nav-dropdown summary::after{content:' ▾';display:inline;transform:none!important;border:0!important;margin-left:4px}
+#ss-navigation .compact-links .active{color:#fff!important;background:rgba(111,211,111,.14)!important;border-color:rgba(140,200,140,.2)!important}
+#ss-navigation .compact-links a:hover,#ss-navigation .compact-links summary:hover{color:#fff!important}
+#ss-navigation .compact-links>a.active::before,#ss-navigation summary.active::before{display:none!important}
+#ss-navigation .nav-menu{top:100%;background:#142019!important;border:1px solid rgba(140,200,140,.2)!important;border-radius:7px!important}
+#ss-navigation .compact-launch{font:600 16px/1.45 Rajdhani,'Exo 2',Arial,sans-serif!important;letter-spacing:.02em!important;text-transform:none!important;background:#6fd36f!important;color:#0a110e!important;border-radius:7px!important;padding:9px 16px!important;text-decoration:none!important;white-space:nowrap}
+#ss-navigation .ss-nav-toggle{display:none!important;font:600 16px Rajdhani,'Exo 2',Arial,sans-serif!important}
+@media(max-width:1050px){#ss-navigation .ss-nav-toggle{display:inline-block!important}#ss-navigation .compact-links{display:none!important}#ss-navigation .compact-nav.ss-open .compact-links{display:flex!important;order:3;width:100%;align-items:flex-start;flex-direction:column}#ss-navigation .nav-menu{position:static!important}}
+
+/* Stable shared header and native same-origin page transitions. */
+#ss-navigation{position:relative;z-index:2000;flex-shrink:0;width:100%;min-height:71px;grid-column:1/-1;background:#0a110e;view-transition-name:swarm-header}
+#ss-navigation .compact-nav{min-height:71px;flex-wrap:nowrap!important;position:relative!important;flex-direction:row!important}
+#ss-navigation .compact-links{flex-wrap:nowrap!important}
+#ss-navigation .nav-dropdown{position:relative}
+#ss-navigation .nav-menu{position:absolute;left:0;min-width:210px;padding:8px;z-index:2100;box-shadow:0 12px 30px #0005}
+#ss-navigation .nav-menu a{display:block}
+#ss-navigation .compact-launch{display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:1200px){#ss-navigation .compact-nav{gap:12px!important;padding-inline:2%!important}#ss-navigation .compact-links a,#ss-navigation .compact-links summary{padding-inline:8px!important}}
+@media(max-width:1050px){#ss-navigation .compact-nav{flex-wrap:wrap!important}#ss-navigation .compact-nav.ss-open .compact-links{flex-wrap:wrap!important}}
+@view-transition{navigation:auto}
+::view-transition-group(swarm-header){animation-duration:140ms}
+::view-transition-old(root),::view-transition-new(root){animation-duration:160ms}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:0s!important}}
