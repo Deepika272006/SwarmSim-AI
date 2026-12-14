@@ -704,6 +704,165 @@ def mission_lidar(mission_id: str, drone_id: int):
         )
 
 
+# DISTRIBUTED OCCUPANCY MAPPING READ API (read-only)
+
+def mapping_payload(entry, mission_id):
+
+    orchestrator = entry.get("orchestrator")
+
+    payload = {
+        "mission_id": mission_id,
+        "status": entry["status"],
+        "phase": None,
+        "readings_available": False,
+        "environment": {
+            "source": "unavailable",
+            "geographical_available": False,
+            "profile": None,
+            "obstacle_count": None
+        },
+        "coverage_percent": None,
+        "observed_cell_count": None,
+        "totals": None,
+        "contributions": [],
+        "synchronization": None,
+        "mapping_mode": None
+    }
+
+    if orchestrator is None:
+        return payload
+
+    snapshot = orchestrator.snapshot()
+
+    any_mapper = next(
+        iter(orchestrator.engine.mappers.values())
+    )
+
+    grid_cells = (
+        any_mapper.adapter.geometry.rows *
+        any_mapper.adapter.geometry.cols
+    )
+
+    environment = snapshot["environment"]
+
+    cells = environment.get("observed_cells", [])
+
+    occupied = sum(
+        1 for cell in cells
+        if cell[2] == 1
+    )
+    free = sum(
+        1 for cell in cells
+        if cell[2] == 0
+    )
+    uncertain = sum(
+        1 for cell in cells
+        if cell[2] == 2
+    )
+
+    payload.update({
+        "phase": snapshot["phase"],
+        "readings_available": True,
+        "environment": {
+            "source": environment.get("source"),
+            "geographical_available": environment.get(
+                "geographical_available", False
+            ),
+            "profile": environment.get("profile"),
+            "obstacle_count": len(
+                environment.get("obstacles", [])
+            )
+        },
+        "coverage_percent":
+            environment.get("coverage_percent"),
+        "observed_cell_count":
+            environment.get("observed_cell_count"),
+        "totals": {
+            "occupied_cells": occupied,
+            "free_cells": free,
+            "uncertain_cells": uncertain,
+            "merged_cells": len(cells),
+            "grid_cells": grid_cells,
+            "evidence_outside_mission_area": max(
+                0,
+                environment.get(
+                    "observed_cell_count", 0
+                ) - len(cells)
+            )
+        },
+        "mapping_mode": (
+            "CONTINUOUS"
+            if orchestrator.engine.continuous_mode
+            else "LEGACY"
+        )
+    })
+
+    isolated = set(snapshot.get("isolated_drones", []))
+
+    contributions = []
+
+    for drone in snapshot["drones"]:
+
+        drone_id = drone["drone_id"]
+
+        state = orchestrator.engine.sim.states[drone_id]
+
+        local_map = orchestrator.engine.maps[
+            drone_id
+        ].metrics()
+
+        mapper = orchestrator.engine.mappers[
+            drone_id
+        ].metrics()
+
+        contributions.append({
+            "drone_id": drone_id,
+            "role": drone.get("role"),
+            "failed": bool(state.failed),
+            "isolated": drone_id in isolated,
+            "observed_cells":
+                local_map["observed_cells"],
+            "occupied_cells":
+                local_map["occupied_cells"],
+            "free_cells": local_map["free_cells"],
+            "uncertain_cells":
+                local_map[
+                    "uncertain_observed_cells"
+                ],
+            "unique_observations":
+                local_map["unique_observations"],
+            "coverage_percent": round(
+                local_map["coverage_percent"], 3
+            ),
+            "completed_scans":
+                mapper["completed_scans"],
+            "total_rays": mapper["total_rays"],
+            "total_obstacle_hits":
+                mapper["total_obstacle_hits"]
+        })
+
+    payload["contributions"] = contributions
+
+    payload["synchronization"] = (
+        orchestrator.engine.gossip.metrics()
+    )
+
+    return payload
+
+
+@app.get("/api/missions/{mission_id}/mapping")
+def mission_mapping(mission_id: str):
+
+    with lock:
+
+        if mission_id not in missions:
+            raise HTTPException(404, "Mission not found")
+
+        entry = missions[mission_id]
+
+        return mapping_payload(entry, mission_id)
+
+
 from pathlib import Path
 from fastapi.responses import FileResponse
 

@@ -801,6 +801,26 @@ or a drone on the map.</small></p>
 <div class="card" id="lidarDetails"
  style="margin-top:10px">No live LiDAR readings.</div>
 
+<h2>DISTRIBUTED MAPPING</h2>
+<p><small>Merged occupancy grid evidence from every drone map.</small></p>
+<div class="card" id="mappingLegend" style="display:flex;
+ flex-wrap:wrap;gap:6px 14px;align-items:center">
+ <span style="display:inline-flex;align-items:center;gap:6px">
+  <span style="width:12px;height:12px;background:#22c55e;
+   border-radius:3px;display:inline-block"></span>Free</span>
+ <span style="display:inline-flex;align-items:center;gap:6px">
+  <span style="width:12px;height:12px;background:#ef4444;
+   border-radius:3px;display:inline-block"></span>Occupied</span>
+ <span style="display:inline-flex;align-items:center;gap:6px">
+  <span style="width:12px;height:12px;background:#eab308;
+   border-radius:3px;display:inline-block"></span>Unknown</span>
+ <span style="display:inline-flex;align-items:center;gap:6px">
+  <span style="width:12px;height:12px;background:#64748b;
+   border-radius:3px;display:inline-block"></span>Unmapped</span>
+</div>
+<div class="card" id="mappingPanel"
+ style="margin-top:10px">Waiting for mapping telemetry.</div>
+
 <h2>RECOVERY & RELAY HISTORY</h2>
 <div class="card" id="healing">No verified events.</div>
 
@@ -1851,6 +1871,7 @@ $("planButton").onclick=async()=>{
   missionId=plan.configuration.mission_id;
   pending=true;
   missionStatus="AWAITING_APPROVAL";
+  mappingReset();
   renderMissionPlan(plan);
   showMissionError("");
   tell("Deployment bound. Review before approval.");
@@ -1890,6 +1911,7 @@ async function approve(approved){
   clearScene();
   drones=[];
   selected=null;
+  mappingReset();
   render();
  }catch(e){tell(e.message)}
  finally{
@@ -1961,6 +1983,10 @@ $("mode").onchange=()=>{
  lidarIdle(
   "Virtual LiDAR requires a lightweight mission."
  );
+ renderMappingIdle(
+  "Distributed mapping requires a lightweight mission."
+ );
+ mappingReset();
  $("inject").disabled=true;
  controls();
  render();
@@ -1980,6 +2006,7 @@ async function poll(){
      "DEPLOYMENT | "+deployment.status:
      "SELECT DEPLOYMENT FIRST";
     lidarIdle("No active mission planned.");
+    mappingReset();
     return;
    }
    const result=await api("/api/missions/"+missionId);
@@ -2026,6 +2053,7 @@ async function poll(){
    );
 
    scheduleLidar();
+   scheduleMapping();
   }else{
    const t=await api("/api/geospatial/telemetry");
    if(g!==generation)return;
@@ -2034,6 +2062,9 @@ async function poll(){
     $("connection").textContent="WAITING FOR "+mode+" DATA";
     lidarIdle(
      "Virtual LiDAR requires a lightweight mission."
+    );
+    renderMappingIdle(
+     "Distributed mapping requires a lightweight mission."
     );
     return;
    }
@@ -2480,6 +2511,255 @@ $("lidarDrone").onchange=()=>{
   );
  }
 };
+
+// DISTRIBUTED OCCUPANCY MAPPING VISUALIZATION
+
+let mappingBusy=false;
+let mappingSignature="";
+let mappingDone=false;
+let mappingPollCount=0;
+
+function mappingTerminal(status){
+ return [
+  "AWAITING_APPROVAL","REJECTED",
+  "COMPLETED","ABORTED","FAILED"
+ ].includes(status);
+}
+
+function mappingReset(){
+ mappingSignature="";
+ mappingDone=false;
+ renderMappingIdle(
+  "Waiting for mapping telemetry."
+ );
+}
+
+function renderMappingIdle(message){
+ const target=$("mappingPanel");
+ target.replaceChildren();
+ target.textContent=message;
+}
+
+function mappingEnvironmentLabel(data){
+ const environment=data.environment;
+
+ if(!environment||!environment.source)
+  return "Unavailable";
+
+ if(environment.source==="OpenStreetMap")
+  return "GEOGRAPHICAL — OpenStreetMap";
+
+ return "SYNTHETIC — "+readable(
+  environment.profile??"profile"
+ );
+}
+
+function renderMapping(data){
+ const target=$("mappingPanel");
+ target.replaceChildren();
+
+ const chip=makeElement(
+  "div","status-chip",
+  readable(data.status).toUpperCase()
+ );
+
+ chip.style.color=data.status==="RUNNING"?
+  "#21765C":"#64748b";
+
+ target.append(
+  chip,
+  makeElement("div","summary-title",
+   "Occupancy grid")
+ );
+
+ target.lastChild.style.color="#DCEBE0";
+ target.lastChild.style.fontWeight="600";
+
+ infoRow(target,"Environment",
+  mappingEnvironmentLabel(data));
+ infoRow(target,"Mapping mode",
+  readable(data.mapping_mode??"unavailable"));
+ infoRow(target,"Observed coverage — full grid",
+  Number.isFinite(data.coverage_percent)?
+  Number(data.coverage_percent).toFixed(2)+"%":
+  "Unavailable");
+ infoRow(target,"Observed cells — all map evidence",
+  data.observed_cell_count??"Unavailable");
+
+ if(data.totals){
+  infoRow(target,"Grid cells",
+   data.totals.grid_cells);
+  infoRow(target,"Classified cells — mission area",
+   data.totals.merged_cells);
+  infoRow(target,"Free cells",
+   data.totals.free_cells);
+  infoRow(target,"Occupied cells",
+   data.totals.occupied_cells);
+  infoRow(target,"Unknown cells",
+   data.totals.uncertain_cells);
+  infoRow(target,"Evidence outside mission area",
+   data.totals.evidence_outside_mission_area+
+   " (derived)");
+ }
+
+ const sync=data.synchronization;
+
+ if(sync){
+  infoRow(target,"Synchronization",
+   readable(sync.mode??"distributed gossip"));
+  infoRow(target,"Gossip rounds",sync.rounds);
+  infoRow(target,"Online drones",
+   sync.online_drones);
+  infoRow(target,"Fully synchronized drones",
+   sync.fully_synchronized_drones);
+  infoRow(target,"Map completeness",
+   Number.isFinite(
+    sync.observation_completeness_percent
+   )?
+   Number(
+    sync.observation_completeness_percent
+   ).toFixed(1)+"%":"Unavailable");
+  infoRow(target,"Converged",
+   sync.converged?"Yes":"No");
+
+  if(sync.pending_gossip!==undefined)
+   infoRow(target,"Pending gossip",
+    sync.pending_gossip);
+
+  if(sync.processed_messages!==undefined)
+   infoRow(target,"Processed messages",
+    sync.processed_messages);
+
+  if(sync.dispatched_packets!==undefined)
+   infoRow(target,"Dispatched packets",
+    sync.dispatched_packets);
+ }
+
+ for(const c of data.contributions||[]){
+  const isolatedDrone=c.failed||c.isolated;
+
+  const card=makeElement("details","event-card");
+
+  card.style.borderLeft="4px solid "+
+   (isolatedDrone?"#FB7185":"#4ADE80");
+
+  if(isolatedDrone){
+   card.style.background=
+    "rgba(251,113,133,.08)";
+  }
+
+  const summary=makeElement(
+   "summary","summary-title",
+   "Drone D"+String(c.drone_id).padStart(2,"0")+
+   " — "+c.observed_cells+" cells"+
+   (isolatedDrone?" — isolated":"")
+  );
+
+  summary.style.color=isolatedDrone?
+   "#FB7185":"#DCEBE0";
+  summary.style.cursor="pointer";
+  summary.style.fontWeight="600";
+
+  card.append(summary);
+
+  const body=makeElement("div");
+
+  body.style.display="grid";
+  body.style.gap="4px";
+  body.style.marginTop="6px";
+
+  infoRow(body,"Role",readable(c.role??"unknown"));
+  infoRow(body,"Observed cells",
+   c.observed_cells);
+  infoRow(body,"Occupied cells",
+   c.occupied_cells);
+  infoRow(body,"Unknown cells",c.uncertain_cells);
+  infoRow(body,"Unique observations",
+   c.unique_observations);
+  infoRow(body,"Scans completed",
+   c.completed_scans);
+  infoRow(body,"Rays integrated",c.total_rays);
+  infoRow(body,"Obstacle hits recorded",
+   c.total_obstacle_hits);
+  infoRow(body,"Local coverage",
+   Number(c.coverage_percent).toFixed(3)+"%");
+
+  card.append(body);
+
+  target.append(card);
+ }
+}
+
+async function scheduleMapping(){
+ if($("mode").value!=="LIGHTWEIGHT"){
+  mappingReset();
+  renderMappingIdle(
+   "Distributed mapping requires a lightweight mission."
+  );
+  return;
+ }
+
+ if(!missionId){
+  mappingReset();
+  return;
+ }
+
+ if(mappingDone||mappingBusy)return;
+
+ mappingPollCount++;
+
+ if(mappingPollCount%3!==1)return;
+
+ mappingBusy=true;
+
+ const generationSnapshot=generation;
+ const missionSnapshot=missionId;
+
+ try{
+  const data=await api(
+   "/api/missions/"+encodeURIComponent(missionId)+
+   "/mapping"
+  );
+
+  if(
+   generation!==generationSnapshot||
+   missionSnapshot!==missionId||
+   document.hidden
+  )return;
+
+  const signature=[
+   data.status,data.phase,
+   data.coverage_percent,
+   data.observed_cell_count,
+   (data.contributions||[]).map(
+    c=>c.observed_cells
+   ).join(",")
+  ].join("|");
+
+  if(signature===mappingSignature)return;
+
+  mappingSignature=signature;
+
+  if(data.readings_available){
+   renderMapping(data);
+  }else{
+   renderMappingIdle(
+    "Mapping telemetry unavailable — mission "+
+    readable(data.status).toLowerCase()+"."
+   );
+  }
+
+  if(mappingTerminal(data.status)){
+   mappingDone=true;
+  }
+ }catch(e){
+  renderMappingIdle(
+   "Mapping telemetry unavailable: "+e.message
+  );
+ }finally{
+  mappingBusy=false;
+ }
+}
 
 function renderHistory(history){
  const target=$("healing");
