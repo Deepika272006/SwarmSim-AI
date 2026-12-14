@@ -544,6 +544,166 @@ def mission_status(mission_id: str):
         }
 
 
+# LIVE VIRTUAL LIDAR READ API (read-only; no mission state changes)
+
+LIDAR_SCANNING_PHASES = (
+    "MAPPING", "EXPLORATION", "RECOVERY"
+)
+
+LIDAR_ACTIVE_STATUSES = (
+    "STARTING", "RUNNING", "ABORT_REQUESTED"
+)
+
+
+def lidar_payload(entry, mission_id, drone_id):
+
+    orchestrator = entry.get("orchestrator")
+
+    environment_block = {
+        "source": "unavailable",
+        "geographical_available": False,
+        "profile": None,
+        "obstacle_count": None
+    }
+
+    payload = {
+        "mission_id": mission_id,
+        "status": entry["status"],
+        "phase": None,
+        "drone_id": drone_id,
+        "drone": None,
+        "environment": environment_block,
+        "sensor": {
+            "status": "MISSION_INACTIVE",
+            "readings_available": False,
+            "max_range_m": None,
+            "angular_resolution_deg": None,
+            "ray_count": 0
+        },
+        "rays": [],
+        "obstacle_hits": None,
+        "nearest_obstacle_m": None,
+        "mapper": None
+    }
+
+    if orchestrator is None:
+        return payload
+
+    engine = orchestrator.engine
+
+    environment = engine.environment
+
+    payload["phase"] = engine.phase
+
+    payload["environment"] = {
+        "source": getattr(
+            environment, "source", "synthetic"
+        ),
+        "geographical_available": bool(
+            getattr(
+                environment,
+                "geographical_available",
+                False
+            )
+        ),
+        "profile": getattr(
+            environment, "profile", "legacy"
+        ),
+        "obstacle_count": len(environment.obstacles)
+    }
+
+    state = engine.sim.states.get(drone_id)
+
+    mapper = engine.mappers.get(drone_id)
+
+    payload["mapper"] = mapper.metrics()
+
+    payload["sensor"].update({
+        "max_range_m": mapper.lidar.max_range,
+        "angular_resolution_deg":
+            mapper.lidar.angular_resolution
+    })
+
+    if state is None:
+        payload["sensor"]["status"] = "DRONE_UNKNOWN"
+        return payload
+
+    payload["drone"] = {
+        "north": state.north,
+        "east": state.east,
+        "altitude": state.altitude,
+        "armed": state.armed,
+        "failed": state.failed
+    }
+
+    if state.failed:
+        payload["sensor"]["status"] = "DRONE_FAILED"
+        return payload
+
+    if entry["status"] not in LIDAR_ACTIVE_STATUSES:
+        payload["sensor"]["status"] = "MISSION_INACTIVE"
+        return payload
+
+    if engine.phase not in LIDAR_SCANNING_PHASES:
+        payload["sensor"]["status"] = "PHASE_INACTIVE"
+        return payload
+
+    if not state.armed or state.altitude < 5:
+        payload["sensor"]["status"] = "DRONE_NOT_AIRBORNE"
+        return payload
+
+    measurements = mapper.lidar.scan(
+        state.north, state.east
+    )
+
+    rays = [
+        {
+            "angle": m["angle"],
+            "distance_m": round(m["distance"], 3),
+            "hit": m["hit"],
+            "north": round(m["north"], 3),
+            "east": round(m["east"], 3)
+        }
+        for m in measurements
+    ]
+
+    hits = [
+        r["distance_m"] for r in rays if r["hit"]
+    ]
+
+    payload["sensor"].update({
+        "status": "ACTIVE",
+        "readings_available": True,
+        "ray_count": len(rays)
+    })
+
+    payload["rays"] = rays
+    payload["obstacle_hits"] = len(hits)
+    payload["nearest_obstacle_m"] = (
+        min(hits) if hits else None
+    )
+
+    return payload
+
+
+@app.get("/api/missions/{mission_id}/lidar")
+def mission_lidar(mission_id: str, drone_id: int):
+
+    if not 1 <= drone_id <= 10:
+        raise HTTPException(400, "Invalid drone ID")
+
+    with lock:
+
+        if mission_id not in missions:
+            raise HTTPException(404, "Mission not found")
+
+        entry = missions[mission_id]
+
+        return lidar_payload(
+            entry, mission_id, drone_id
+        )
+
+
 from pathlib import Path
 from fastapi.responses import FileResponse
 

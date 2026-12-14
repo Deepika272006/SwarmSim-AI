@@ -789,6 +789,18 @@ onclick="openMissionCamera()">
 or a drone on the map.</small></p>
 <div class="card" id="details">Select a drone.</div>
 
+<h2>VIRTUAL LIDAR</h2>
+<p><small>Live 360° range readings from the backend virtual LiDAR of the selected drone.</small></p>
+<select id="lidarDrone" class="full">
+ <option value="">Choose a drone (D01–D10)</option>
+</select>
+<canvas id="lidarCanvas" width="300" height="300"
+ style="display:block;width:100%;aspect-ratio:1;
+ background:#101a15;border:1px solid #2c4436;
+ border-radius:10px;margin-top:10px"></canvas>
+<div class="card" id="lidarDetails"
+ style="margin-top:10px">No live LiDAR readings.</div>
+
 <h2>RECOVERY & RELAY HISTORY</h2>
 <div class="card" id="healing">No verified events.</div>
 
@@ -807,6 +819,13 @@ for(let i=1;i<=10;i++){
  o.value=i;
  o.textContent="D"+String(i).padStart(2,"0");
  $("failureDrone").append(o);
+}
+
+for(let i=1;i<=10;i++){
+ const o=document.createElement("option");
+ o.value=i;
+ o.textContent="LiDAR — D"+String(i).padStart(2,"0");
+ $("lidarDrone").append(o);
 }
 
 if(!window.Cesium){
@@ -1600,6 +1619,9 @@ function selectDrone(id){
 
  selected=id;
  $("droneSelector").value=id;
+ if(/^D\d{2}$/.test(id)){
+  $("lidarDrone").value=Number(id.slice(1));
+ }
  showDetails(id);
  viewer.selectedEntity=models.get(id);
 
@@ -1626,6 +1648,9 @@ $("droneSelector").onchange=()=>{
   selected=null;
   viewer.selectedEntity=undefined;
   viewer.trackedEntity=undefined;
+  lidarIdle(
+   "Select a drone (D01–D10) for LiDAR readings."
+  );
   render();
  }
 };
@@ -1933,6 +1958,9 @@ $("mode").onchange=()=>{
  $("rtf").textContent="—";
  $("healing").textContent="No verified events.";
  $("events").textContent="Waiting for telemetry.";
+ lidarIdle(
+  "Virtual LiDAR requires a lightweight mission."
+ );
  $("inject").disabled=true;
  controls();
  render();
@@ -1951,6 +1979,7 @@ async function poll(){
     $("connection").textContent=deployment?
      "DEPLOYMENT | "+deployment.status:
      "SELECT DEPLOYMENT FIRST";
+    lidarIdle("No active mission planned.");
     return;
    }
    const result=await api("/api/missions/"+missionId);
@@ -1995,12 +2024,17 @@ async function poll(){
     result.status==="RUNNING"&&
     t.phase==="EXPLORATION"&&!failureQueued
    );
+
+   scheduleLidar();
   }else{
    const t=await api("/api/geospatial/telemetry");
    if(g!==generation)return;
 
    if(t.mode!==mode){
     $("connection").textContent="WAITING FOR "+mode+" DATA";
+    lidarIdle(
+     "Virtual LiDAR requires a lightweight mission."
+    );
     return;
    }
 
@@ -2202,6 +2236,250 @@ function renderDroneDetails(d){
   d.connected===undefined?"Not reported":
   d.connected?"Connected":"Disconnected");
 }
+
+// LIVE VIRTUAL LIDAR VISUALIZATION
+
+let lidarBusy=false;
+
+function lidarSelectedNumber(){
+ return selected&&/^D\d{2}$/.test(selected)?
+  Number(selected.slice(1)):null;
+}
+
+function lidarChipColor(status){
+ if(status==="ACTIVE")return "#21765C";
+ if(status==="DRONE_FAILED")return "#B83D32";
+ return "#64748b";
+}
+
+function drawLidarBase(ctx,cx,cy,radius,maxRange){
+ ctx.clearRect(0,0,300,300);
+
+ ctx.strokeStyle="rgba(74,222,128,.18)";
+ ctx.fillStyle="#93a399";
+ ctx.font="10px sans-serif";
+ ctx.lineWidth=1;
+
+ for(let d=5;d<=maxRange;d+=5){
+  const r=radius*d/maxRange;
+
+  ctx.beginPath();
+  ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.stroke();
+
+  ctx.fillText(d+" m",cx+r+3,cy-3);
+ }
+
+ ctx.beginPath();
+ ctx.moveTo(cx-radius,cy);
+ ctx.lineTo(cx+radius,cy);
+ ctx.moveTo(cx,cy-radius);
+ ctx.lineTo(cx,cy+radius);
+ ctx.stroke();
+
+ ctx.fillText("N",cx-3,cy-radius-4);
+}
+
+function drawLidarIdle(message){
+ const canvas=$("lidarCanvas");
+ if(!canvas)return;
+ const ctx=canvas.getContext("2d");
+ const radius=132;
+
+ drawLidarBase(ctx,150,150,radius,20);
+
+ ctx.fillStyle="#64748b";
+ ctx.beginPath();
+ ctx.arc(150,150,3,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#c4d4c6";
+ ctx.font="12px sans-serif";
+ ctx.textAlign="center";
+ ctx.fillText(message,150,286);
+ ctx.textAlign="start";
+}
+
+function drawLidarScan(data){
+ const canvas=$("lidarCanvas");
+ if(!canvas)return;
+ const ctx=canvas.getContext("2d");
+ const cx=150,cy=150,radius=132;
+ const maxRange=data.sensor.max_range_m||20;
+
+ drawLidarBase(ctx,cx,cy,radius,maxRange);
+
+ for(const ray of data.rays){
+  const rad=ray.angle*Math.PI/180;
+  const scaled=(radius-4)*
+   Math.min(ray.distance_m/maxRange,1);
+
+  const x=cx+Math.sin(rad)*scaled;
+  const y=cy-Math.cos(rad)*scaled;
+
+  ctx.strokeStyle=ray.hit?
+   "rgba(251,113,133,.9)":
+   "rgba(74,222,128,.45)";
+  ctx.lineWidth=1;
+
+  ctx.beginPath();
+  ctx.moveTo(cx,cy);
+  ctx.lineTo(x,y);
+  ctx.stroke();
+
+  if(ray.hit){
+   ctx.fillStyle="#FB7185";
+   ctx.beginPath();
+   ctx.arc(x,y,2.4,0,Math.PI*2);
+   ctx.fill();
+  }
+ }
+
+ ctx.fillStyle="#FFD229";
+ ctx.beginPath();
+ ctx.arc(cx,cy,3.5,0,Math.PI*2);
+ ctx.fill();
+
+ ctx.fillStyle="#93a399";
+ ctx.font="10px sans-serif";
+ ctx.textAlign="center";
+ ctx.fillText(
+  data.sensor.status+" — "+data.rays.length+" rays",
+  cx,cy-radius-4
+ );
+ ctx.textAlign="start";
+}
+
+function lidarEnvironmentLabel(environment){
+ if(!environment||!environment.source)return "Unavailable";
+ if(environment.source==="OpenStreetMap")
+  return "GEOGRAPHICAL — OpenStreetMap";
+ return "SYNTHETIC — "+readable(environment.profile??"profile");
+}
+
+function renderLidar(data){
+ const target=$("lidarDetails");
+ target.replaceChildren();
+
+ const chip=makeElement(
+  "div","status-chip",data.sensor.status
+ );
+ chip.style.color=lidarChipColor(data.sensor.status);
+
+ target.append(chip);
+
+ infoRow(target,"Mission status",
+  readable(data.status));
+ infoRow(target,"Mission phase",
+  readable(data.phase??"unavailable"));
+ infoRow(target,"Sensor range",
+  data.sensor.max_range_m!=null?
+  data.sensor.max_range_m+" m":"Unavailable");
+ infoRow(target,"Angular resolution",
+  data.sensor.angular_resolution_deg!=null?
+  data.sensor.angular_resolution_deg+"°":"Unavailable");
+ infoRow(target,"Rays per scan",
+  data.sensor.ray_count||0);
+ infoRow(target,"Obstacle hits",
+  data.obstacle_hits??"—");
+ infoRow(target,"Nearest obstacle",
+  data.nearest_obstacle_m!=null?
+  data.nearest_obstacle_m+" m":
+  "None within range");
+ infoRow(target,"Environment",
+  lidarEnvironmentLabel(data.environment));
+
+ if(data.mapper){
+  infoRow(target,"Mapper scans completed",
+   data.mapper.completed_scans);
+  infoRow(target,"Mapper rays integrated",
+   data.mapper.total_rays);
+  infoRow(target,"Mapper obstacle hits",
+   data.mapper.total_obstacle_hits);
+ }
+
+ if(data.drone){
+  infoRow(target,"Scan position",
+   "N "+Number(data.drone.north).toFixed(2)+
+   " m | E "+Number(data.drone.east).toFixed(2)+" m");
+ }
+
+ if(data.sensor.readings_available){
+  drawLidarScan(data);
+ }else{
+  drawLidarIdle(
+   readable(data.sensor.status)+" — no live readings"
+  );
+ }
+}
+
+function lidarIdle(message){
+ drawLidarIdle(message);
+
+ const target=$("lidarDetails");
+ target.replaceChildren();
+ target.textContent=message;
+}
+
+async function scheduleLidar(){
+ if($("mode").value!=="LIGHTWEIGHT"){
+  lidarIdle(
+   "Virtual LiDAR requires a lightweight mission."
+  );
+  return;
+ }
+
+ if(!missionId){
+  lidarIdle("No active mission planned.");
+  return;
+ }
+
+ const number=lidarSelectedNumber();
+
+ if(!number){
+  lidarIdle(
+   "Select a drone (D01–D10) for LiDAR readings."
+  );
+  return;
+ }
+
+ if(lidarBusy)return;
+ lidarBusy=true;
+
+ try{
+  const data=await api(
+   "/api/missions/"+encodeURIComponent(missionId)+
+   "/lidar?drone_id="+number
+  );
+  renderLidar(data);
+ }catch(e){
+  lidarIdle("LiDAR unavailable: "+e.message);
+ }finally{
+  lidarBusy=false;
+ }
+}
+
+$("lidarDrone").onchange=()=>{
+ const value=$("lidarDrone").value;
+
+ if(!value){
+  lidarIdle(
+   "Select a drone (D01–D10) for LiDAR readings."
+  );
+  return;
+ }
+
+ const id="D"+String(Number(value)).padStart(2,"0");
+
+ if(drones.some(d=>d.id===id)){
+  selectDrone(id);
+ }else{
+  selected=null;
+  lidarIdle(
+   "Drone "+id+" has no live telemetry yet."
+  );
+ }
+};
 
 function renderHistory(history){
  const target=$("healing");
