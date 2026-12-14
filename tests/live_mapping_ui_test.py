@@ -40,6 +40,7 @@ class LiveMappingUiTest(unittest.TestCase):
             "Observed cells — all map evidence",
             "Classified cells — mission area",
             "Grid cells",
+            "Unclassified cells",
             "Evidence outside mission area"
         ):
             self.assertIn(label, PAGE)

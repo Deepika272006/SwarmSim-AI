@@ -738,14 +738,14 @@ onclick="openMissionCamera()">
  <small>Swarm distance from origin</small>
  <div class="metric" id="originDistance">—</div>
  </div>
- <div class="card"><small>Airborne</small><div class="metric" id="airborne">—</div></div>
+ <div class="card"><small>Airborne (operational)</small><div class="metric" id="airborne">—</div></div>
  <div class="card"><small>Isolated</small><div class="metric" id="isolated">—</div></div>
  <div class="card"><small>Coverage</small><div class="metric" id="coverage">—</div></div>
  <div class="card"><small>Partitions*</small><div class="metric" id="partitions">—</div></div>
  <div class="card"><small>RTF</small><div class="metric" id="rtf">—</div></div>
 </div>
 
-<small>*Estimated proximity network</small>
+<small id="partitionsNote">*Estimated proximity network</small>
 
 <label><input id="linksToggle" type="checkbox" checked> Communication links</label>
 <label><input id="trailsToggle" type="checkbox" checked> Flight trails</label>
@@ -821,6 +821,10 @@ or a drone on the map.</small></p>
 <div class="card" id="mappingPanel"
  style="margin-top:10px">Waiting for mapping telemetry.</div>
 
+<h2>MESH NETWORK</h2>
+<p><small>Live communication mesh, relay roles and healing outcomes.</small></p>
+<div class="card" id="networkPanel">Waiting for network telemetry.</div>
+
 <h2>RECOVERY & RELAY HISTORY</h2>
 <div class="card" id="healing">No verified events.</div>
 
@@ -828,7 +832,7 @@ or a drone on the map.</small></p>
 <div id="events">Waiting for mission.</div>
 
 </aside>
-<section class="mission-deck" aria-label="Live mission summary"><div><small>Observed coverage</small><strong id="deckCoverage">—</strong><div class="deck-progress"><i id="deckBar"></i></div></div><div><small>Airborne drones</small><strong id="deckAirborne">—</strong></div><div><small>Isolated drones</small><strong id="deckIsolated">—</strong></div><div><small>Mission resources</small><a href="/geospatial/camera/geographic.html">Drone cameras ↗</a><br><a href="/geospatial/history.html">Mission history ↗</a></div></section>
+<section class="mission-deck" aria-label="Live mission summary"><div><small>Observed coverage</small><strong id="deckCoverage">—</strong><div class="deck-progress"><i id="deckBar"></i></div></div><div><small>Airborne drones (operational)</small><strong id="deckAirborne">—</strong></div><div><small>Isolated drones</small><strong id="deckIsolated">—</strong></div><div><small>Mission resources</small><a href="/geospatial/camera/geographic.html">Drone cameras ↗</a><br><a href="/geospatial/history.html">Mission history ↗</a></div></section>
 </div>
 
 <script>
@@ -919,6 +923,7 @@ let drones=[];
 let busy=false;
 let pending=false;
 let failureQueued=false;
+let failureQueuedDrone=null;
 let buildings=null;
 let baseHeight=0;
 let generation=0;
@@ -1514,26 +1519,61 @@ function render(){
   [d.east,d.north,d.altitude].every(Number.isFinite)
  );
 
+ const byId=new Map(drones.map(d=>[d.id,d]));
+
+ const droneTag=n=>
+  "D"+String(Number(n)).padStart(2,"0");
+
+ const useMesh=meshState.available&&
+  Array.isArray(meshState.links);
+
+ if(useMesh){
+  for(const link of meshState.links){
+   const a=byId.get(droneTag(link.source));
+   const b=byId.get(droneTag(link.destination));
+
+   if(!a||!b)continue;
+   if(![a.east,a.north,a.altitude,
+        b.east,b.north,b.altitude]
+    .every(Number.isFinite))continue;
+
+   if($("linksToggle").checked){
+    linkEntities.push(viewer.entities.add({
+     polyline:{
+      positions:[
+       pos(a.east,a.north,a.altitude),
+       pos(b.east,b.north,b.altitude)
+      ],
+      width:1.5,
+      material:C.Color.CYAN.withAlpha(.45)
+     }
+    }));
+   }
+  }
+ }
+
  const graph=new Map(healthy.map(d=>[d.id,new Set()]));
 
- for(let i=0;i<healthy.length;i++){
-  for(let j=i+1;j<healthy.length;j++){
-   const a=healthy[i],b=healthy[j];
+ if(!useMesh){
+  for(let i=0;i<healthy.length;i++){
+   for(let j=i+1;j<healthy.length;j++){
+    const a=healthy[i],b=healthy[j];
 
-   if(Math.hypot(a.east-b.east,a.north-b.north,
-                 a.altitude-b.altitude)<=15){
-    graph.get(a.id).add(b.id);
-    graph.get(b.id).add(a.id);
+    if(Math.hypot(a.east-b.east,a.north-b.north,
+                  a.altitude-b.altitude)<=15){
+     graph.get(a.id).add(b.id);
+     graph.get(b.id).add(a.id);
 
-    if($("linksToggle").checked){
-     linkEntities.push(viewer.entities.add({
-      polyline:{
-       positions:[pos(a.east,a.north,a.altitude),
-                  pos(b.east,b.north,b.altitude)],
-       width:1.5,
-       material:C.Color.CYAN.withAlpha(.45)
-      }
-     }));
+     if($("linksToggle").checked){
+      linkEntities.push(viewer.entities.add({
+       polyline:{
+        positions:[pos(a.east,a.north,a.altitude),
+                   pos(b.east,b.north,b.altitude)],
+        width:1.5,
+        material:C.Color.CYAN.withAlpha(.45)
+       }
+      }));
+     }
     }
    }
   }
@@ -1542,19 +1582,35 @@ function render(){
  const remaining=new Set(graph.keys());
  let partitions=0;
 
- while(remaining.size){
-  partitions++;
-  const stack=[remaining.values().next().value];
-  while(stack.length){
-   const id=stack.pop();
-   if(!remaining.delete(id))continue;
-   stack.push(...graph.get(id));
+ if(!useMesh){
+  while(remaining.size){
+   partitions++;
+   const stack=[remaining.values().next().value];
+   while(stack.length){
+    const id=stack.pop();
+    if(!remaining.delete(id))continue;
+    stack.push(...graph.get(id));
+   }
   }
  }
 
- $("partitions").textContent=healthy.length?partitions:"—";
+ const partitionCount=useMesh?
+  meshState.partitionCount:partitions;
+
+ const partitionsNote=$("partitionsNote");
+
+ if(partitionsNote){
+  partitionsNote.textContent=useMesh?
+   "*Backend mesh topology (live communication graph)":
+   "*Estimated proximity network";
+ }
+
+ $("partitions").textContent=useMesh?
+  (partitionCount??"—"):
+  (healthy.length?partitionCount:"—");
  $("count").textContent=drones.length;
- $("airborne").textContent=drones.filter(d=>d.in_air).length;
+ $("airborne").textContent=
+  drones.filter(operationalAirborne).length;
  $("isolated").textContent=drones.filter(d=>d.failed||d.isolated).length;
 
  syncDroneSelector();
@@ -1872,6 +1928,7 @@ $("planButton").onclick=async()=>{
   pending=true;
   missionStatus="AWAITING_APPROVAL";
   mappingReset();
+  networkReset();
   renderMissionPlan(plan);
   showMissionError("");
   tell("Deployment bound. Review before approval.");
@@ -1912,6 +1969,7 @@ async function approve(approved){
   drones=[];
   selected=null;
   mappingReset();
+  networkReset();
   render();
  }catch(e){tell(e.message)}
  finally{
@@ -1962,12 +2020,58 @@ $("newMission").onclick=()=>{
 
 $("inject").onclick=async()=>{
  $("inject").disabled=true;
+ failureQueued=true;
+ failureQueuedDrone=Number($("failureDrone").value);
+ tell("Simulated failure queued; waiting for backend confirmation.");
  try{
   await api("/api/missions/"+missionId+"/fail/"+$("failureDrone").value,{});
   failureQueued=true;
   tell("Simulated failure queued; waiting for backend confirmation.");
  }catch(e){tell(e.message)}
 };
+
+function updateFailureConfirmation(t){
+ if(!failureQueued||!failureQueuedDrone||!t)return;
+
+ const tag="D"+String(failureQueuedDrone)
+  .padStart(2,"0");
+
+ const failedNow=(t.drones||[]).some(
+  d=>d.id===tag&&d.failed
+ );
+
+ const isolatedNow=(t.isolated_drones||[])
+  .includes(failureQueuedDrone);
+
+ const review=(t.recovery_history||[])
+  .find(record=>
+   (record.failed_drones||[])
+    .includes(failureQueuedDrone)||
+   (record.newly_failed||[])
+    .includes(failureQueuedDrone)
+  );
+
+ if(review){
+  tell(
+   "Backend confirmed failure of "+tag+
+   "; drone isolated."+
+   (review.verified&&review.approved?
+    " Recovery verified and approved.":
+    review.verified?
+    " Recovery verified but not approved.":
+    " Recovery checks failed.")
+  );
+  return;
+ }
+
+ if(failedNow||isolatedNow){
+  tell(
+   "Backend confirmed failure of "+tag+
+   "; drone isolated from task assignment. "+
+   "Recovery review pending."
+  );
+ }
+}
 
 $("mode").onchange=()=>{
  generation++;
@@ -1986,7 +2090,11 @@ $("mode").onchange=()=>{
  renderMappingIdle(
   "Distributed mapping requires a lightweight mission."
  );
+ renderNetworkIdle(
+  "Mesh telemetry requires a lightweight mission."
+ );
  mappingReset();
+ networkReset();
  $("inject").disabled=true;
  controls();
  render();
@@ -2007,6 +2115,7 @@ async function poll(){
      "SELECT DEPLOYMENT FIRST";
     lidarIdle("No active mission planned.");
     mappingReset();
+    networkReset();
     return;
    }
    const result=await api("/api/missions/"+missionId);
@@ -2028,19 +2137,14 @@ async function poll(){
 
    drones=(t.drones||[]).map(d=>normalize(d,mode));
 
+   updateFailureConfirmation(t);
+
    $("coverage").textContent=
     t.environment?.coverage_percent!=null?
     Number(t.environment.coverage_percent).toFixed(1)+"%":"—";
 
    $("rtf").textContent="N/A";
    occupancy(t.environment);
-
-
-   renderHistory([
-    ...(t.recovery_history||[]),
-    ...(t.network_healing||[])
-   ]);
-
 
 
    renderMissionEvents(t,result);
@@ -2054,6 +2158,7 @@ async function poll(){
 
    scheduleLidar();
    scheduleMapping();
+   scheduleNetwork();
   }else{
    const t=await api("/api/geospatial/telemetry");
    if(g!==generation)return;
@@ -2065,6 +2170,9 @@ async function poll(){
     );
     renderMappingIdle(
      "Distributed mapping requires a lightweight mission."
+    );
+    renderNetworkIdle(
+     "Mesh telemetry requires a lightweight mission."
     );
     return;
    }
@@ -2182,6 +2290,10 @@ function renderMissionPlan(plan){
 function updatePlanStatus(status){
  const chip=$("planStatus");
  if(chip)chip.textContent=readable(status).toUpperCase();
+}
+
+function operationalAirborne(d){
+ return d.in_air&&!d.failed&&!d.isolated;
 }
 
 function droneStatus(d){
@@ -2519,6 +2631,19 @@ let mappingSignature="";
 let mappingDone=false;
 let mappingPollCount=0;
 
+let networkBusy=false;
+let networkSignature="";
+let networkDone=false;
+let networkPollCount=0;
+let networkLast=null;
+
+const meshState={
+ available:false,
+ links:[],
+ partitionCount:null,
+ onlineDrones:null
+};
+
 function mappingTerminal(status){
  return [
   "AWAITING_APPROVAL","REJECTED",
@@ -2597,6 +2722,8 @@ function renderMapping(data){
    data.totals.occupied_cells);
   infoRow(target,"Unknown cells",
    data.totals.uncertain_cells);
+  infoRow(target,"Unclassified cells",
+   data.totals.unclassified_cells);
   infoRow(target,"Evidence outside mission area",
    data.totals.evidence_outside_mission_area+
    " (derived)");
@@ -2758,6 +2885,473 @@ async function scheduleMapping(){
   );
  }finally{
   mappingBusy=false;
+ }
+}
+
+// LIVE MESH NETWORK AND SELF-HEALING VISUALIZATION
+
+function networkReset(){
+ networkSignature="";
+ networkDone=false;
+ networkLast=null;
+ meshState.available=false;
+ meshState.links=[];
+ meshState.partitionCount=null;
+ meshState.onlineDrones=null;
+
+ renderNetworkIdle(
+  "Waiting for network telemetry."
+ );
+}
+
+function renderNetworkIdle(message){
+ const target=$("networkPanel");
+ target.replaceChildren();
+ target.textContent=message;
+ meshState.available=false;
+ meshState.links=[];
+ meshState.partitionCount=null;
+ meshState.onlineDrones=null;
+}
+
+function renderNetwork(data){
+ const target=$("networkPanel");
+ target.replaceChildren();
+
+ const chip=makeElement(
+  "div","status-chip",
+  readable(data.status).toUpperCase()
+ );
+
+ chip.style.color=data.status==="RUNNING"?
+  "#21765C":"#64748b";
+
+ target.append(
+  chip,
+  makeElement("div","summary-title",
+   "Communication mesh")
+ );
+
+ target.lastChild.style.color="#DCEBE0";
+ target.lastChild.style.fontWeight="600";
+
+ const mesh=data.mesh;
+
+ if(mesh){
+  infoRow(target,"Online drones",
+   mesh.online_drones);
+  infoRow(target,"Communication links",
+   mesh.communication_links);
+  infoRow(target,"Partitions",
+   mesh.partition_count);
+  infoRow(target,"Largest component",
+   mesh.largest_component);
+  infoRow(target,"Pair reachability",
+   Number.isFinite(mesh.pair_reachability_percent)?
+   Number(mesh.pair_reachability_percent)
+   .toFixed(1)+"%":"Unavailable");
+  infoRow(target,"Average neighbours",
+   Number(mesh.average_neighbours).toFixed(2));
+  infoRow(target,"Connected mesh",
+   mesh.connected?"Yes":"No");
+
+  const relays=(mesh.critical_relays||[])
+   .map(n=>"D"+String(Number(n)).padStart(2,"0"));
+
+  infoRow(target,"Critical relay drones",
+   relays.join(", ")||"None");
+ }
+
+ const roles=data.roles;
+
+ if(roles){
+  const assigned=roles.assigned_roles||{};
+
+  const relayDrones=Object.entries(assigned)
+   .filter(([,role])=>role==="RELAY")
+   .map(([id])=>"D"+String(Number(id))
+    .padStart(2,"0"));
+
+  infoRow(target,"Assigned relay-role drones",
+   relayDrones.join(", ")||"None");
+  infoRow(target,"Active relay drones",
+   roles.active_distribution?.RELAY??"0");
+  infoRow(target,"Relay deficits",
+   roles.role_deficits?.RELAY??"0");
+  infoRow(target,"Role recoveries",
+   roles.role_recoveries);
+  infoRow(target,"Role reintegrations",
+   roles.role_reintegrations);
+ }
+
+ const communication=data.communication;
+
+ if(communication){
+  infoRow(target,"Messages delivered",
+   communication.delivered);
+  infoRow(target,"Messages dropped",
+   communication.dropped);
+  infoRow(target,"Delivery ratio",
+   Number.isFinite(
+    communication.delivery_ratio_percent
+   )?
+   Number(
+    communication.delivery_ratio_percent
+   ).toFixed(1)+"%":"Unavailable");
+ }
+
+ const isolated=(data.isolated_drones||[])
+  .map(n=>"D"+String(Number(n)).padStart(2,"0"));
+
+ infoRow(target,"Isolated drones",
+  isolated.join(", ")||"None");
+
+ infoRow(target,"Recovery review pending",
+  data.pending?.recovery_review?"Yes":"No");
+
+ if(data.pending?.queued_failure_drone){
+  infoRow(target,"Queued failure drone",
+   "D"+String(Number(
+    data.pending.queued_failure_drone
+   )).padStart(2,"0"));
+ }
+
+ const recovery=data.recovery;
+
+ if(recovery){
+  infoRow(target,"Recovery attempts successful",
+   recovery.successful_attempts);
+  infoRow(target,"Recovery attempts unsuccessful",
+   recovery.unsuccessful_attempts);
+ }
+
+ const healing=data.healing;
+
+ if(healing){
+  infoRow(target,"Healing attempts successful",
+   healing.successful_attempts);
+  infoRow(target,"Healing attempts unsuccessful",
+   healing.unsuccessful_attempts);
+ }
+
+ meshState.available=true;
+ meshState.links=data.links||[];
+ meshState.partitionCount=mesh?
+  mesh.partition_count:null;
+ meshState.onlineDrones=mesh?
+  mesh.online_drones:null;
+}
+
+function recoveryOutcome(record){
+ if(record.verified&&record.approved)
+  return "SUCCESSFUL";
+ if(record.verified) return "REJECTED";
+ return "FAILED";
+}
+
+function healingOutcome(record){
+ const before=record.partitions_before?.length;
+ const after=record.partitions_after?.length;
+
+ if(Number.isFinite(before)&&
+    Number.isFinite(after)){
+  if(after<before)return "SUCCESSFUL";
+  if(record.stopped_because)
+   return "UNSUCCESSFUL";
+  return "INCOMPLETE";
+ }
+
+ return "PENDING";
+}
+
+function outcomeColor(outcome){
+ if(outcome==="SUCCESSFUL")return "#4ADE80";
+ if(outcome==="PENDING")return "#fbbf24";
+ if(outcome==="INCOMPLETE")return "#FFD229";
+ if(outcome==="REJECTED")return "#fbbf24";
+ return "#FB7185";
+}
+
+function outcomeBorderStyle(outcome){
+ return outcome==="PENDING"?
+  "4px dashed ":"4px solid ";
+}
+
+function renderRecoveryPanel(data){
+ const target=$("healing");
+ target.replaceChildren();
+
+ if(!data||!data.readings_available){
+  target.textContent=
+   "No live recovery or relay records.";
+  return;
+ }
+
+ const recovery=data.recovery||{history:[]};
+ const healing=data.healing||{history:[]};
+
+ if(
+  !recovery.history.length &&
+  !healing.history.length &&
+  !(data.events||[]).length
+ ){
+  target.textContent=
+   "No recovery, relay or mission events recorded.";
+  return;
+ }
+
+ for(const record of recovery.history){
+  const outcome=recoveryOutcome(record);
+
+  const card=makeElement("details","event-card");
+
+  card.style.borderLeft=outcomeBorderStyle(outcome)+
+   outcomeColor(outcome);
+
+  const failed=(record.failed_drones||[])
+   .map(n=>"D"+String(Number(n))
+    .padStart(2,"0")).join(", ");
+
+  const summary=makeElement(
+   "summary","summary-title",
+   "Recovery — "+(failed||"unknown drone")+
+   " — "+outcome
+  );
+
+  summary.style.color="#DCEBE0";
+  summary.style.cursor="pointer";
+  summary.style.fontWeight="600";
+
+  card.append(summary);
+
+  const body=makeElement("div");
+  body.style.display="grid";
+  body.style.gap="4px";
+  body.style.marginTop="6px";
+
+  infoRow(body,"Outcome",outcome);
+  infoRow(body,"Failed drones",failed||"None");
+  infoRow(body,"Newly failed",
+   (record.newly_failed||[])
+   .map(n=>"D"+String(Number(n))
+    .padStart(2,"0")).join(", ")||"None");
+  infoRow(body,"Interruption",
+   readable(record.interruption_reason??
+    "unknown"));
+  infoRow(body,"Preserved completed drones",
+   record.preserved_completed_drones?.length??0);
+  infoRow(body,"Unfinished targets",
+   record.unfinished_targets?.length??0);
+
+  if(record.unresolved_tasks){
+   infoRow(body,"Unresolved tasks",
+    record.unresolved_tasks.length);
+  }
+
+  if(record.reassignments){
+   infoRow(body,"Reassigned tasks",
+    record.reassignments.length);
+  }
+
+  infoRow(body,"Verified",
+   record.verified?"Yes":"No");
+  infoRow(body,"Approved",
+   record.approved?"Yes":"No");
+
+  card.append(body);
+  target.append(card);
+ }
+
+ for(const record of healing.history){
+  const outcome=healingOutcome(record);
+
+  const card=makeElement("details","event-card");
+
+  card.style.borderLeft=outcomeBorderStyle(outcome)+
+   outcomeColor(outcome);
+
+  const before=record.partitions_before?.length;
+  const after=record.partitions_after?.length;
+
+  const summary=makeElement(
+   "summary","summary-title",
+   "Network healing — partitions "+
+   (before??"?")+" → "+(after??"?")+
+   " — "+outcome
+  );
+
+  summary.style.color="#DCEBE0";
+  summary.style.cursor="pointer";
+  summary.style.fontWeight="600";
+
+  card.append(summary);
+
+  const body=makeElement("div");
+  body.style.display="grid";
+  body.style.gap="4px";
+  body.style.marginTop="6px";
+
+  infoRow(body,"Outcome",outcome);
+  infoRow(body,"Partitions before",before??"—");
+  infoRow(body,"Partitions after",after??"—");
+
+  if(Number.isFinite(
+   record.completeness_before_percent
+  )){
+   infoRow(body,"Map completeness before",
+    Number(
+     record.completeness_before_percent
+    ).toFixed(1)+"%");
+  }
+
+  if(Number.isFinite(
+   record.completeness_after_percent
+  )){
+   infoRow(body,"Map completeness after",
+    Number(
+     record.completeness_after_percent
+    ).toFixed(1)+"%");
+  }
+
+  for(const move of record.moves||[]){
+   infoRow(body,
+    "Relay D"+String(Number(move.drone_id))
+     .padStart(2,"0")+" arrival",
+    move.arrived?"Arrived":"Not arrived");
+  }
+
+  if(record.stopped_because){
+   infoRow(body,"Stopped because",
+    readable(record.stopped_because));
+  }
+
+  if(Number.isFinite(record.relay_time_s)){
+   infoRow(body,"Relay flight time",
+    Number(record.relay_time_s).toFixed(1)+" s");
+  }
+
+  if(Number.isFinite(record.sync_wait_s)){
+   infoRow(body,"Map sync wait",
+    Number(record.sync_wait_s).toFixed(1)+" s");
+  }
+
+  card.append(body);
+  target.append(card);
+ }
+
+ const events=data.events||[];
+
+ if(events.length){
+  const timeline=makeElement(
+   "details","event-card"
+  );
+
+  timeline.style.borderLeft=
+   "4px solid #4ADE80";
+
+  const summary=makeElement(
+   "summary","summary-title",
+   "Mission timeline — "+events.length+
+   " recorded events"
+  );
+
+  summary.style.color="#DCEBE0";
+  summary.style.cursor="pointer";
+  summary.style.fontWeight="600";
+
+  timeline.append(summary);
+
+  const body=makeElement("div");
+  body.style.display="grid";
+  body.style.gap="4px";
+  body.style.marginTop="6px";
+
+  for(const event of events.slice().reverse()){
+   infoRow(body,
+    readable(event.event??"mission event"),
+    "t="+Number(
+     event.simulation_time_s??0
+    ).toFixed(1)+" s · "+
+    readable(event.phase??"unknown"));
+  }
+
+  timeline.append(body);
+  target.append(timeline);
+ }
+}
+
+async function scheduleNetwork(){
+ if($("mode").value!=="LIGHTWEIGHT"){
+  networkReset();
+  renderNetworkIdle(
+   "Mesh telemetry requires a lightweight mission."
+  );
+  return;
+ }
+
+ if(!missionId){
+  networkReset();
+  return;
+ }
+
+ if(networkDone||networkBusy)return;
+
+ networkPollCount++;
+
+ if(networkPollCount%3!==2)return;
+
+ networkBusy=true;
+
+ const generationSnapshot=generation;
+ const missionSnapshot=missionId;
+
+ try{
+  const data=await api(
+   "/api/missions/"+encodeURIComponent(missionId)+
+   "/network"
+  );
+
+  if(
+   generation!==generationSnapshot||
+   missionSnapshot!==missionId||
+   document.hidden
+  )return;
+
+  const signature=[
+   data.status,data.phase,
+   data.mesh?.communication_links,
+   data.mesh?.partition_count,
+   (data.recovery?.history||[]).length,
+   (data.healing?.history||[]).length,
+   (data.events||[]).length,
+   data.pending?.queued_failure_drone
+  ].join("|");
+
+  if(signature===networkSignature)return;
+
+  networkSignature=signature;
+  networkLast=data;
+
+  if(data.readings_available){
+   renderNetwork(data);
+   renderRecoveryPanel(data);
+  }else{
+   renderNetworkIdle(
+    "Network telemetry unavailable — mission "+
+    readable(data.status).toLowerCase()+"."
+   );
+   renderRecoveryPanel(null);
+  }
+
+  if(mappingTerminal(data.status)){
+   networkDone=true;
+  }
+ }catch(e){
+  renderNetworkIdle(
+   "Network telemetry unavailable: "+e.message
+  );
+ }finally{
+  networkBusy=false;
  }
 }
 

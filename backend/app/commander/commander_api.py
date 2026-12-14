@@ -783,6 +783,9 @@ def mapping_payload(entry, mission_id):
             "uncertain_cells": uncertain,
             "merged_cells": len(cells),
             "grid_cells": grid_cells,
+            "unclassified_cells": (
+                len(cells) - occupied - free - uncertain
+            ),
             "evidence_outside_mission_area": max(
                 0,
                 environment.get(
@@ -861,6 +864,137 @@ def mission_mapping(mission_id: str):
         entry = missions[mission_id]
 
         return mapping_payload(entry, mission_id)
+
+
+# LIVE MESH NETWORK AND RECOVERY READ API (read-only)
+
+def network_payload(entry, mission_id):
+
+    orchestrator = entry.get("orchestrator")
+
+    payload = {
+        "mission_id": mission_id,
+        "status": entry["status"],
+        "phase": None,
+        "readings_available": False,
+        "mesh": None,
+        "links": [],
+        "communication": None,
+        "roles": None,
+        "drones": [],
+        "isolated_drones": [],
+        "recovery": None,
+        "healing": None,
+        "pending": {
+            "recovery_review": False,
+            "queued_failure_drone": entry.get(
+                "pending_failure"
+            )
+        },
+        "events": []
+    }
+
+    if orchestrator is None:
+        return payload
+
+    engine = orchestrator.engine
+
+    snapshot = orchestrator.snapshot()
+
+    mesh = engine.mesh.metrics()
+
+    topology = engine.mesh.export_topology()
+
+    roles_metrics = (
+        engine.role_controller.metrics()
+    )
+
+    recovery_history = deepcopy(
+        orchestrator.mission.recovery.history
+    )
+
+    healing_history = deepcopy(
+        orchestrator.mission.healer.history
+    )
+
+    payload.update({
+        "phase": snapshot["phase"],
+        "readings_available": True,
+        "mesh": mesh,
+        "links": topology["links"],
+        "communication": engine.network.metrics(),
+        "roles": {
+            "assigned_roles":
+                roles_metrics["assigned_roles"],
+            "active_distribution":
+                roles_metrics["active_distribution"],
+            "role_deficits":
+                roles_metrics["role_deficits"],
+            "role_recoveries":
+                roles_metrics["role_recoveries"],
+            "role_reintegrations":
+                roles_metrics["role_reintegrations"]
+        },
+        "drones": snapshot["drones"],
+        "isolated_drones": snapshot["isolated_drones"],
+        "recovery": {
+            "history": recovery_history,
+            "successful_attempts": sum(
+                1 for record in recovery_history
+                if record.get("verified")
+                and record.get("approved")
+            ),
+            "unsuccessful_attempts": sum(
+                1 for record in recovery_history
+                if not (
+                    record.get("verified")
+                    and record.get("approved")
+                )
+            )
+        },
+        "healing": {
+            "history": healing_history,
+            "successful_attempts": sum(
+                1 for record in healing_history
+                if len(
+                    record.get("partitions_after", [])
+                ) < len(
+                    record.get("partitions_before", [])
+                )
+            ),
+            "unsuccessful_attempts": sum(
+                1 for record in healing_history
+                if len(
+                    record.get("partitions_after", [])
+                ) >= len(
+                    record.get("partitions_before", [])
+                )
+            )
+        },
+        "pending": {
+            "recovery_review":
+                snapshot["phase"] == "RECOVERY",
+            "queued_failure_drone": entry.get(
+                "pending_failure"
+            )
+        },
+        "events": deepcopy(engine.events[-30:])
+    })
+
+    return payload
+
+
+@app.get("/api/missions/{mission_id}/network")
+def mission_network(mission_id: str):
+
+    with lock:
+
+        if mission_id not in missions:
+            raise HTTPException(404, "Mission not found")
+
+        entry = missions[mission_id]
+
+        return network_payload(entry, mission_id)
 
 
 from pathlib import Path

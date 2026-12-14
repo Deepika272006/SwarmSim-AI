@@ -135,6 +135,16 @@ class LiveMappingApiTest(unittest.TestCase):
             totals["grid_cells"], 40000
         )
         self.assertEqual(
+            totals["unclassified_cells"], 0
+        )
+        self.assertEqual(
+            totals["unclassified_cells"],
+            totals["merged_cells"] -
+            totals["free_cells"] -
+            totals["occupied_cells"] -
+            totals["uncertain_cells"]
+        )
+        self.assertEqual(
             totals["evidence_outside_mission_area"],
             max(
                 0,
