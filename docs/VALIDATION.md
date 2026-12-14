@@ -24,6 +24,14 @@
 - Archived mission records preserved.
 - Mission API records preserved.
 
+## Failure Handling Observations
+
+Lightweight failure runs verified failed-drone
+isolation from task assignment, task redistribution to
+healthy drones and safe landing of the healthy drones.
+Full-swarm landing, including the isolated failed
+drone, was not achieved.
+
 ## Outstanding Validation
 
 - Fresh-clone installation.

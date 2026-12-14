@@ -43,8 +43,23 @@ Lightweight: Ten software-simulated drones.
 
 Hybrid: Three PX4 drones and seven lightweight agents.
 
+## Cloud Storage
+
+Cloud deployments run on an ephemeral filesystem, so
+SQLite mission, deployment and media databases plus
+locally written media files do not survive restarts.
+Cloud mode is enabled by SWARMSIM_CLOUD, RENDER or
+SWARMSIM_SUPABASE and requires SUPABASE_URL and
+SUPABASE_SECRET_KEY. Mission history is stored in the
+Supabase mission_history table, media metadata in the
+media table, and media objects in the swarm-media
+storage bucket. Media is limited to PNG and WebM files,
+50 MB per file and a 1 GB reported storage budget.
+
 ## Limitations
 
 Geographical imagery is not live drone footage.
 Synthetic visual detections are simulated.
-Hybrid resilience remains experimental.
+Hybrid PX4 failure recovery is experimental; failure
+recovery is validated for the lightweight simulation
+only.

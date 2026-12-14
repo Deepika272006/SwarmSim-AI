@@ -211,12 +211,17 @@ In the recorded benchmark runs, the full configuration:
   of the unprotected failure configuration.
 - Achieved approximately 10.4% more newly mapped cells
   than the recovery-only configuration.
-- Retained approximately 90.6% of the no-failure
+- Retained 90.56% of the no-failure
   baseline's mapped-cell gain.
 - Completed the configured mission despite an injected
   drone failure.
+- Isolated the failed drone from further task
+  assignment and redistributed its remaining tasks
+  to healthy drones.
 - Recorded two successful network healing attempts.
-- Verified safe landing of operational drones.
+- Verified safe landing of the healthy drones.
+  The isolated failed drone did not land, so
+  full-swarm landing was not achieved.
 
 These are results from specific controlled simulation runs,
 not statistically established performance guarantees.
@@ -293,7 +298,10 @@ cp .env.example .env
 ```
 
 Configure the required environment variables and optional
-restricted Cesium ion browser token.
+restricted Cesium ion browser token. Optional cloud
+deployment placeholders, including the Supabase and
+cloud authentication variables, are listed in
+.env.example.
 
 Never commit private credentials.
 
@@ -378,8 +386,21 @@ not claims of operational field deployment.
 - Geographical boundaries are not certified flight geofences.
 - Virtual sensors do not represent calibrated physical sensors.
 - A failed drone may remain represented as a stationary obstacle.
-- Hybrid failure recovery remains experimental.
-- Cloud runtime storage durability depends on hosting configuration.
+- Hybrid PX4 failure recovery is experimental. Recorded
+  failure-recovery validation covers the lightweight
+  simulation; failure recovery across the PX4 SITL
+  portion of a hybrid swarm is not validated.
+- Cloud deployments run on an ephemeral filesystem:
+  SQLite databases and locally written media files
+  do not survive service restarts.
+- Durable cloud persistence requires Supabase, backed
+  by the mission_history table, the media metadata
+  table and the swarm-media storage bucket, configured
+  through the environment variables listed in
+  .env.example.
+- Captured media is limited to PNG images and WebM
+  videos, with a 50 MB maximum per file and a 1 GB
+  reported storage budget.
 - No physical drone flight validation has been performed.
 
 SwarmSim AI is a research simulation prototype and is not
