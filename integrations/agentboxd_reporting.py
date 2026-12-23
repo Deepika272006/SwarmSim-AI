@@ -1,5 +1,9 @@
 """Opt-in read-only reporting sidecar for SwarmSim's lightweight simulator."""
 import argparse
+import base64
+import getpass
+import sys
+from functools import partial
 import hashlib
 import json
 import os
@@ -10,6 +14,7 @@ from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen, HTTPRedirectHandler, build_opener
 
 BASE = "https://api.agentboxd.com"
+RENDER_BASE = "https://swarmsim-ai.onrender.com"
 TERMINAL = {"COMPLETED", "FAILED", "ABORTED", "REJECTED"}
 ROLES = ("mission", "health", "mapping", "reporting")
 
@@ -17,9 +22,16 @@ class NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
 
-def request_json(url, *, key=None, payload=None, idem=None, timeout=15):
+def request_json(url, *, key=None, payload=None, idem=None, timeout=15, basic_auth=None):
     headers = {"Accept": "application/json"}
-    if key:
+    if basic_auth is not None:
+        if not url.startswith(RENDER_BASE + "/api/missions/") or key is not None or payload is not None:
+            raise ValueError("Render credentials may only be used for read-only hosted mission requests")
+        username, password = basic_auth
+        if not username or not password or ":" in username:
+            raise ValueError("Invalid Render credentials")
+        headers["Authorization"] = "Basic " + base64.b64encode(f"{username}:{password}".encode("utf-8")).decode("ascii")
+    elif key:
         headers["Authorization"] = "Bearer " + key
     if idem:
         headers["Idempotency-Key"] = idem
@@ -48,10 +60,11 @@ def summarize(record):
                     "coverage_percent": environment.get("coverage_percent")},
     }
 
-def wait_for_terminal(mission_id, port, timeout, fetch=request_json):
+def wait_for_terminal(mission_id, port, timeout, fetch=request_json, *, render=False):
+    base = RENDER_BASE if render else f"http://127.0.0.1:{port}"
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
-        record = fetch(f"http://127.0.0.1:{port}/api/missions/{quote(mission_id, safe='')}")
+        record = fetch(f"{base}/api/missions/{quote(mission_id, safe='')}")
         if record.get("mission_id") != mission_id:
             raise ValueError("Mission ID mismatch")
         if record["status"] in TERMINAL:
@@ -69,7 +82,7 @@ def read_config():
         raise ValueError("Provide four distinct Agentboxd inboxes")
     return config
 
-def send_report(record, config, key, recipient, *, api=request_json, run_id=None):
+def send_report(record, config, key, recipient, *, api=request_json, run_id=None, source="Local simulator"):
     """Publish role-specific events, verify native receipts, then create a draft.
     Never send the operator email automatically and never issue flight commands."""
     if record["status"] not in TERMINAL:
@@ -97,7 +110,8 @@ def send_report(record, config, key, recipient, *, api=request_json, run_id=None
         verified[role] = got["data"]["summary"]
         print(f"Verified native Agentboxd event: {role}", flush=True)
     subject = f"SwarmSim simulation report {identifier}"
-    body = ("Simulation only. Counts refer to recorded events, not proof of successful recovery. "
+    body = (f"Source: {source}\nMission ID: {record.get('mission_id', 'unknown')}\n\n"
+            "Simulation only. Counts refer to recorded events, not proof of successful recovery. "
             "Missing values are unknown.\n\n" + json.dumps(verified, indent=2))
     result = api(f"{BASE}/v1/inboxes/{quote(reporting['id'], safe='')}/drafts", key=key,
                  payload={"to": recipient, "subject": subject, "text": body},
@@ -108,18 +122,28 @@ def send_report(record, config, key, recipient, *, api=request_json, run_id=None
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mission_id")
+    parser.add_argument("--render", action="store_true", help="Read a hosted mission from the authenticated SwarmSim Render website over HTTPS")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--timeout", type=int, default=600)
-    parser.add_argument("--dry-run", action="store_true", help="Read local mission only; no Agentboxd calls")
+    parser.add_argument("--dry-run", action="store_true", help="Read the selected mission only; no Agentboxd calls")
     args = parser.parse_args()
     if not 1 <= args.port <= 65535 or args.timeout < 1:
         parser.error("Invalid port or timeout")
-    record = wait_for_terminal(args.mission_id, args.port, args.timeout)
+    fetch = request_json
+    if args.render:
+        if not sys.stdin.isatty():
+            parser.error("--render requires an interactive terminal for private credential entry")
+        username = getpass.getpass("SwarmSim website username: ")
+        password = getpass.getpass("SwarmSim website password: ")
+        fetch = partial(request_json, basic_auth=(username, password))
+    record = wait_for_terminal(args.mission_id, args.port, args.timeout, fetch, render=args.render)
+    source = "Render-hosted simulator" if args.render else "Local simulator"
+    print(f"Source: {source}; mission: {args.mission_id}", flush=True)
     if args.dry_run:
         print(json.dumps(summarize(record), indent=2))
         return
     send_report(record, read_config(), os.environ["AGENTBOXD_API_KEY"],
-                os.environ["AGENTBOXD_REPORT_RECIPIENT"])
+                os.environ["AGENTBOXD_REPORT_RECIPIENT"], source=source)
 
 if __name__ == "__main__":
     main()
