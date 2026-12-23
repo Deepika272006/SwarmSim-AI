@@ -58,3 +58,41 @@ The team ran the six mocked unit tests in Ubuntu (6 passed), then ran the dry-ru
 This validates the reporting workflow for one archived mission, not all mission modes or continuous real-time monitoring. Recovery and healing values are record counts, not proof of successful recovery or healing. The integration uses deterministic Python summaries and role-specific inboxes, not independent LLM reasoning. Its workspace key can send messages for inter-agent communication; operator approval is enforced by this workflow's choice to create drafts, not a separate report-only credential. Never expose credentials or personal identifiers in public screenshots.
 
 API docs: https://agentboxd.com/docs/agent-messaging and https://agentboxd.com/docs/api.
+
+## Render-hosted live validation — 23 December 2026
+
+The hosted reporting sidecar successfully retrieved an authenticated
+completed mission from the Render deployment.
+
+Mission ID: SWARM-0f66f15e77
+
+| Recorded mission field | Value |
+| --- | ---: |
+| Status | COMPLETED |
+| Completed cycle records | 3 |
+| Failed drones | 1 |
+| Recovery records | 1 |
+| Network healing records | 2 |
+| Observed cells | 5,756 |
+| Mapping coverage | 14.39% |
+| Verified native agent events | 3 |
+| Operator-review drafts created | 1 |
+
+All three native Agentboxd events (mission, health and mapping)
+were verified successfully. An operator-review draft was created.
+No email was automatically sent.
+
+These results represent a specific hosted simulation mission,
+not a general performance guarantee.
+
+### Hosted reporting commands
+
+Run from the repository root with the required Agentboxd
+environment variables configured.
+
+```bash
+python3 integrations/agentboxd_render_reporting.py YOUR_MISSION_ID --render --dry-run
+python3 integrations/agentboxd_render_reporting.py YOUR_MISSION_ID --render
+```
+
+The script prompts for the hosted website credentials.
