@@ -22,66 +22,45 @@ href="/geospatial/shared/swarmsim-design.css">
 <main>
 
 <section class="page-hero">
-    <div class="ss-eyebrow">VISUAL INTELLIGENCE</div>
-    <h1>See beyond the ordinary.</h1>
-    <p>Virtual perception and mission-linked geographical visualization.</p>
+    <h1>Visual Intelligence</h1>
+    <p>Observe the simulated swarm, explore geographical camera perspectives and understand its shared environmental map.</p>
 </section>
 
-<section class="feature-grid">
-
-        <article class="feature-card">
-            <div class="feature-number">01</div>
-            <h2>Geographical Camera</h2>
-            <p>View satellite imagery using simulated drone coordinates.</p>
-        </article>
-
-        <article class="feature-card">
-            <div class="feature-number">02</div>
-            <h2>Drone Camera</h2>
-            <p>Explore procedurally generated virtual environments.</p>
-        </article>
-
-        <article class="feature-card">
-            <div class="feature-number">03</div>
-            <h2>Object Detection</h2>
-            <p>Identify synthetic visual targets using rule-based image processing.</p>
-        </article>
-
-        <article class="feature-card">
-            <div class="feature-number">04</div>
-            <h2>Thermal Visualization</h2>
-            <p>Display synthetic temperature-based target representations.</p>
-        </article>
-
-        <article class="feature-card">
-            <div class="feature-number">05</div>
-            <h2>Occupancy Mapping</h2>
-            <p>Visualize observed free, occupied and uncertain cells.</p>
-        </article>
-
-        <article class="feature-card">
-            <div class="feature-number">06</div>
-            <h2>Mission Media</h2>
-            <p>Capture virtual camera screenshots and supported recordings.</p>
-        </article>
-
+<section class="feature-grid" aria-label="Implemented visualization features">
+    <article class="feature-card">
+        <h2>Geographical FPV</h2>
+        <p>Follow a selected drone's simulated position and orientation over geographical imagery. Adjust the virtual camera's zoom and angle.</p>
+    </article>
+    <article class="feature-card">
+        <h2>Downward Survey</h2>
+        <p>Explore a downward-looking geographical view of the mission area from the selected drone's simulated position.</p>
+    </article>
+    <article class="feature-card">
+        <h2>Virtual LiDAR</h2>
+        <p>Inspect simulated 360-degree range readings for a selected drone during lightweight missions in the Command Center.</p>
+    </article>
+    <article class="feature-card">
+        <h2>Distributed Occupancy Mapping</h2>
+        <p>See cooperative observations of free, occupied and uncertain cells, together with mapping coverage and contributions during lightweight missions.</p>
+    </article>
+    <article class="feature-card">
+        <h2>3D Mission Visualization</h2>
+        <p>Observe simulated fleet positions, flight trails and communication links in CesiumJS. Optional geographical terrain and buildings depend on available map data and configuration.</p>
+    </article>
+    <article class="feature-card">
+        <h2>Mission Media</h2>
+        <p>Capture geographical images and supported WebM recordings, then review them in the captured media gallery.</p>
+    </article>
 </section>
 
 <div class="notice">
-    SwarmSim AI is a simulation platform.
-    Geographical imagery does not represent live drone footage.
-    Application scenarios are illustrative and are not
-    validated real-world deployments.
+    Geographical imagery is a visualization driven by simulated telemetry, not live drone footage. LiDAR and occupancy mapping are simulated rather than calibrated physical measurements. No real-world visual detection or sensor accuracy is claimed.
 </div>
 
 <div class="page-actions">
-
-        <a class="ss-button"
-           href="/geospatial/camera/geographic.html">
-           GEOGRAPHICAL CAMERA
-        </a>
-
-
+    <a class="ss-button" href="/geospatial/camera/geographic.html">OPEN GEOGRAPHICAL CAMERA</a>
+    <a class="ss-button" href="/geospatial/index.html">OPEN COMMAND CENTER</a>
+    <a class="ss-button" href="/geospatial/about.html">ABOUT THE PLATFORM</a>
 </div>
 
 </main>
