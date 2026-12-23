@@ -16,7 +16,17 @@ router = APIRouter(
 
 @router.get("/cesium")
 def cesium_configuration():
-    token = os.getenv("CESIUM_ION_TOKEN", "").strip()
+    public_demo = (
+        os.getenv("SWARMSIM_PUBLIC_DEMO", "0") == "1"
+        and os.getenv("RENDER", "").lower() != "true"
+    )
+
+    token_name = (
+        "SWARMSIM_PUBLIC_CESIUM_TOKEN"
+        if public_demo else "CESIUM_ION_TOKEN"
+    )
+
+    token = os.getenv(token_name, "").strip()
 
     return JSONResponse(
         {

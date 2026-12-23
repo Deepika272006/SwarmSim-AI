@@ -5,11 +5,13 @@ import binascii
 import secrets
 
 from starlette.responses import PlainTextResponse
+from .public_demo import PublicDemoAccess
 
 
 class CloudSecurityMiddleware:
     def __init__(self, app):
         self.app = app
+        self.demo_access = PublicDemoAccess()
         self.enabled = (
             os.getenv("SWARMSIM_CLOUD", "0") == "1"
             or os.getenv("RENDER", "").lower() == "true"
@@ -66,6 +68,7 @@ class CloudSecurityMiddleware:
                 "/dashboard", "/command-center",
                 "/deployment-planner",
                 "/hybrid-dashboard",
+                "/api/config/cesium",
                 "/api/deployments/config",
                 "/api/deployments",
                 "/api/missions",
@@ -102,25 +105,6 @@ class CloudSecurityMiddleware:
             b"authorization", b""
         )
 
-        if (
-            self.public_demo
-            and scope["method"] == "POST"
-            and scope["path"] == "/api/deployments/validate-location"
-        ):
-            origin = headers.get(b"origin", b"")
-            host = headers.get(b"host", b"")
-
-            if not host or origin != b"https://" + host:
-                response = PlainTextResponse(
-                    "Cross-origin request rejected",
-                    status_code=403
-                )
-                await response(scope, receive, send)
-                return
-
-            await self.app(scope, receive, send)
-            return
-
         authenticated = False
 
         try:
@@ -141,6 +125,12 @@ class CloudSecurityMiddleware:
 
         except (ValueError, binascii.Error):
             pass
+
+        if self.public_demo and not authenticated:
+            if await self.demo_access.handle(
+                self.app, scope, receive, send
+            ):
+                return
 
         if not authenticated:
             if self.public_demo:
