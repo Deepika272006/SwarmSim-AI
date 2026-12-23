@@ -125,36 +125,69 @@ body {
 <link rel="stylesheet" href="/geospatial/shared/cinematic.css?v=1">
 <link rel="stylesheet" href="/geospatial/shared/final-palette.css?v=1">
 <link rel="stylesheet" href="/geospatial/shared/home-navigation.css?v=3">
+<style>
+/* Planner-only compact layout; shared navigation and simulation logic remain unchanged. */
+body.planner-page{height:100dvh;min-height:0;line-height:1.45}
+body.planner-page #ss-navigation{min-height:71px}
+body.planner-page > header{height:46px!important;flex:0 0 46px;padding:0 16px!important;justify-content:space-between;gap:10px;background:#142019!important}
+body.planner-page .deployment-heading h1{margin:0!important;font:650 17px/1.25 Inter,"Segoe UI",sans-serif!important;letter-spacing:0!important;text-transform:none}
+body.planner-page #ssNewDeployment{font:600 13px/1.2 Inter,"Segoe UI",sans-serif!important;letter-spacing:0!important;text-transform:none;padding:8px 12px!important;border-radius:6px!important;white-space:nowrap}
+body.planner-page main{flex:1;min-height:0;gap:10px;padding:10px;overflow:hidden}
+body.planner-page aside{display:flex;flex-direction:column;flex:0 0 370px;width:370px;min-width:0;min-height:0;max-width:100%;padding:0!important;overflow:hidden;border:1px solid #35433a!important;border-radius:9px;background:#142019!important}
+body.planner-page .planner-fields{flex:1;min-height:0;overflow-y:auto;padding:4px 15px 12px;scrollbar-gutter:stable}
+body.planner-page aside section{background:transparent;border:none!important;border-bottom:1px solid #35433a!important;padding:12px 0!important;margin:0;animation:none!important}
+body.planner-page aside section::before,body.planner-page aside section::after{display:none}
+body.planner-page aside h2{font:650 14px/1.3 Inter,"Segoe UI",sans-serif!important;letter-spacing:0!important;text-transform:none;padding:0;border:0;margin:0 0 9px}
+body.planner-page aside label{font:500 12px/1.4 Inter,"Segoe UI",sans-serif!important;text-transform:none;letter-spacing:0;margin:8px 0 5px}
+body.planner-page aside input,body.planner-page aside button{font:500 12px/1.3 Inter,"Segoe UI",sans-serif!important;letter-spacing:0!important;text-transform:none;min-height:34px;padding:8px!important}
+body.planner-page aside input{font-size:13px!important;border-radius:6px!important}
+body.planner-page aside .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
+body.planner-page aside .seg button{margin:0;min-width:0;padding-inline:4px!important;border-radius:6px!important;white-space:nowrap}
+body.planner-page aside .seg button[aria-pressed=true]{box-shadow:none;background:#294734!important;border-color:#6fd36f!important;color:#bde8bd!important}
+body.planner-page aside .row{gap:7px}
+body.planner-page aside .note{font:400 11.5px/1.45 Inter,"Segoe UI",sans-serif!important;margin:6px 0 0;color:#aabbb0!important}
+body.planner-page aside .status{font:500 11.5px/1.45 Inter,"Segoe UI",sans-serif!important;overflow-wrap:anywhere;margin:6px 0 0}
+body.planner-page aside .status:empty,body.planner-page aside .note:empty{display:none}
+body.planner-page #locStatus.ok,body.planner-page #areaStatus.ok,body.planner-page #confStatus.ok{color:#9ee69e!important}
+body.planner-page #locStatus.bad,body.planner-page #areaStatus.bad,body.planner-page #confStatus.bad{color:#ff9295!important}
+body.planner-page .planner-details{margin-top:9px}
+body.planner-page .planner-details > summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 12px/1.4 Inter,"Segoe UI",sans-serif;color:#cbd9cc;padding:7px 0}
+body.planner-page .planner-details > summary::-webkit-details-marker{display:none}
+body.planner-page .planner-details > summary::after{content:"+";font-size:17px;color:#6fd36f;line-height:1}
+body.planner-page .planner-details[open] > summary::after{content:"−"}
+body.planner-page .planner-details summary:focus-visible{outline:2px solid #6fd36f;outline-offset:2px}
+body.planner-page .planner-details.secondary{margin-top:0;border-bottom:1px solid #35433a}
+body.planner-page .planner-details.secondary > summary{font-size:13px;padding:11px 0}
+body.planner-page .planner-details.secondary[open]{padding-bottom:10px}
+body.planner-page aside dl{grid-template-columns:minmax(84px,auto) minmax(0,1fr);gap:5px 9px;font-size:12px;line-height:1.4}
+body.planner-page aside dt{font:500 11px/1.4 Inter,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none;color:#aabbb0!important}
+body.planner-page aside dd{font:500 12px/1.4 Inter,"Segoe UI",sans-serif;overflow-wrap:anywhere}
+body.planner-page aside #confirmSection{flex:none;border:0!important;border-top:1px solid #35433a!important;padding:11px 15px 13px!important;background:#17251b!important}
+body.planner-page #confirmSection .planner-details{margin-top:0}
+body.planner-page #confirmSection #summary{max-height:min(170px,23dvh);overflow:auto;margin-bottom:8px}
+body.planner-page #confirmBtn{min-height:38px;animation:none!important;font-size:13px!important;font-weight:750!important}
+body.planner-page #openCC{display:flex;align-items:center;justify-content:center;border-radius:6px;min-height:34px;padding:7px 8px;background:#6fd36f!important;color:#0a110e!important;font:700 12px/1.3 Inter,"Segoe UI",sans-serif;text-align:center}
+body.planner-page #map{min-width:0;min-height:0;border:1px solid #35433a;border-radius:9px;overflow:hidden}
+@media(max-width:900px){
+ body.planner-page{height:auto;min-height:100dvh}
+ body.planner-page main{flex-direction:column;overflow:visible}
+ body.planner-page aside{flex:none;width:100%;min-height:0;overflow:visible}
+ body.planner-page .planner-fields{overflow:visible;scrollbar-gutter:auto}
+ body.planner-page #map{flex:none;width:100%;height:clamp(360px,60dvh,540px)}
+ body.planner-page #confirmSection #summary{max-height:none}
+}
+</style>
 </head>
-<body>
+<body class="planner-page">
 <div id="ss-navigation"></div>
 <script src="/geospatial/shared/swarmsim-nav.js?v=3"></script>
 <header>
-  <div class="deployment-heading">
-    <span>MISSION OPERATIONS</span>
-    <strong>Deployment Configuration</strong>
-</div>
-
-
-<button type="button"
-        id="ssNewDeployment"
-        style="
-            background:#6fd36f;
-            color:#1a2d20;
-            padding:10px 16px;
-            border:0;
-            border-radius:5px;
-            font-weight:700;
-            cursor:pointer;
-        ">
-    + New Deployment
-</button>
-
+  <div class="deployment-heading"><h1>Deployment Planner</h1></div>
+  <button type="button" id="ssNewDeployment">+ New deployment</button>
 </header>
 <main>
 <aside aria-label="Deployment controls">
-  <h1>Deployment Planner</h1>
-  <p class="sub">No location is preselected. Choose where the swarm is displayed, define the mission area and confirm. The server stores and locks the deployment.</p>
+  <div class="planner-fields">
 
   <section aria-labelledby="h-mode">
     <h2 id="h-mode">Simulation mode</h2>
@@ -167,12 +200,12 @@ body {
   </section>
 
   <section aria-labelledby="h-loc" id="locSection">
-    <h2 id="h-loc">1 · Deployment location</h2>
-    <label for="q">Search city, town, village, district or landmark</label>
-    <input type="text" id="q" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list" placeholder="e.g. Chopda, Thanjavur, Jaipur">
+    <h2 id="h-loc">Location</h2>
+    <label for="q">Search a place or click the map</label>
+    <input type="text" id="q" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list" placeholder="e.g. Thanjavur">
     <ul id="results" role="listbox" hidden></ul>
-    <p class="note" id="searchNote">Search by Photon (komoot) · © OpenStreetMap contributors. Rate-limited; coordinates or map click always work.</p>
-    <label>Or click the map, or enter coordinates</label>
+    <p class="note" id="searchNote">Photon / OpenStreetMap</p>
+    <details class="planner-details"><summary>Coordinates &amp; current location</summary><label>Latitude and longitude</label>
     <div class="row">
       <input type="text" id="lat" inputmode="decimal" placeholder="Latitude" aria-label="Latitude">
       <input type="text" id="lon" inputmode="decimal" placeholder="Longitude" aria-label="Longitude">
@@ -181,13 +214,14 @@ body {
       <button type="button" id="applyCoords">Use coordinates</button>
       <button type="button" id="geoBtn">Use my location</button>
     </div>
+    </details>
     <label for="name">Deployment name</label>
     <input type="text" id="name" maxlength="120" placeholder="Name this deployment">
     <div class="status" id="locStatus" role="status" aria-live="polite">No location selected.</div>
   </section>
 
   <section aria-labelledby="h-area" id="areaSection">
-    <h2 id="h-area">2 · Mission area</h2>
+    <h2 id="h-area">Mission area</h2>
     <div class="seg" role="group" aria-label="Boundary type">
       <button type="button" data-area="none" aria-pressed="true">None</button>
       <button type="button" data-area="circle" aria-pressed="false">Circle</button>
@@ -195,39 +229,41 @@ body {
       <button type="button" data-area="polygon" aria-pressed="false">Polygon</button>
     </div>
     <div id="areaCircle" class="hidden"><label for="radius">Radius (m)</label><input type="number" id="radius" min="10" max="2820" step="10" value="200"></div>
-    <div id="areaRect" class="hidden"><div class="row"><div><label for="rw">Width E–W (m)</label><input type="number" id="rw" min="10" max="5000" value="400"></div><div><label for="rh">Height N–S (m)</label><input type="number" id="rh" min="10" max="5000" value="300"></div></div></div>
-    <div id="areaCenter" class="hidden"><label>Boundary centre (defaults to the deployment origin)</label>
+    <div id="areaRect" class="hidden"><div class="row"><div><label for="rw">Width (m)</label><input type="number" id="rw" min="10" max="5000" value="400"></div><div><label for="rh">Height (m)</label><input type="number" id="rh" min="10" max="5000" value="300"></div></div></div>
+    <div id="areaCenter" class="hidden"><label>Boundary centre (optional)</label>
       <div class="row"><input type="text" id="clat" inputmode="decimal" placeholder="Centre latitude" aria-label="Boundary centre latitude"><input type="text" id="clon" inputmode="decimal" placeholder="Centre longitude" aria-label="Boundary centre longitude"></div></div>
     <div id="areaPoly" class="hidden">
       <div class="row" style="margin-top:6px"><button type="button" id="drawPoly" aria-pressed="false">Draw vertices</button><button type="button" id="undoPoly">Undo</button></div>
-      <p class="note">Click the map to add vertices (while drawing); drag a vertex to edit it. At least 3 are needed.</p>
+      <p class="note">Add at least 3 vertices on the map. Drag to edit.</p>
     </div>
     <div class="row" style="margin-top:8px"><button type="button" id="clearArea">Clear boundary</button><button type="button" id="resetAll">Reset deployment</button></div>
     <div class="status" id="areaStatus" role="status" aria-live="polite"></div>
-    <p class="note"><span class="tag">Visualization-only mission boundary</span> The simulation engine does not enforce this boundary; it is stored and displayed only.</p>
+    <p class="note">Boundary is for visualization only; not enforced.</p>
   </section>
 
-  <section aria-labelledby="h-wx">
-    <h2 id="h-wx">Weather at location</h2>
+  <details class="planner-details secondary">
+    <summary id="h-wx">Weather</summary>
     <dl id="wx"><dt>Status</dt><dd>Select a location</dd></dl>
-    <p class="note">Open-Meteo. Geographical environmental information only; it is not applied to simulation physics.</p>
-  </section>
-
-  <section aria-labelledby="h-conf">
-    <h2 id="h-conf">3 · Confirm deployment</h2>
-    <dl id="summary"></dl>
-    <div class="row" style="margin-top:10px"><button type="button" class="primary" id="confirmBtn" disabled>Confirm deployment</button></div>
-    <div class="status" id="confStatus" role="status" aria-live="polite"></div>
-    <div id="after" class="hidden" style="margin-top:8px">
-      <div class="row"><a id="openCC" href="/command-center"><button type="button" class="primary" style="width:100%">Open Command Center</button></a><button type="button" id="newDep">New deployment</button></div>
-      <p class="note" id="afterNote"></p>
-    </div>
-  </section>
-
-  <section aria-labelledby="h-rec">
-    <h2 id="h-rec">Recent deployments</h2>
+    <p class="note">Open-Meteo · Display only; does not affect simulation physics.</p>
+  </details>
+  <details class="planner-details secondary">
+    <summary id="h-rec">Recent deployments</summary>
     <div id="recent" class="note">Loading…</div>
-  </section>
+  </details>
+</div>
+
+<section id="confirmSection" aria-label="Confirm deployment">
+  <details class="planner-details">
+    <summary id="h-conf">Review configuration</summary>
+    <dl id="summary"></dl>
+  </details>
+  <div class="row"><button type="button" class="primary" id="confirmBtn" disabled>Confirm deployment</button></div>
+  <div class="status" id="confStatus" role="status" aria-live="polite"></div>
+  <div id="after" class="hidden" style="margin-top:8px">
+    <div class="row"><a id="openCC" href="/command-center">Open Command Center</a><button type="button" id="newDep">New deployment</button></div>
+    <p class="note" id="afterNote"></p>
+  </div>
+</section>
 </aside>
 <div id="map" role="application" aria-label="India map for choosing the deployment location"></div>
 </main>
@@ -437,9 +473,9 @@ document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click"
 function setMode(m) {
   S.mode = m;
   document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
-  const notes = { LIGHTWEIGHT: "Lightweight intelligence: ten simulated drones at the geographic display origin you choose.",
-    HYBRID: "Hybrid mode keeps the original PX4 simulation origin. It cannot be relocated to Indian coordinates.",
-    DEMO: "Illustrative demo: clearly labelled demonstration data, never launched as a live mission." };
+  const notes = { LIGHTWEIGHT: "10 simulated drones at the selected location.",
+    HYBRID: "Uses the fixed local PX4 reference location.",
+    DEMO: "Illustrative telemetry only; no live mission." };
   $("modeNote").textContent = notes[m];
   if (m === "HYBRID" && S.hybridRef) { S.nameTouched = false; setOrigin(S.hybridRef.latitude, S.hybridRef.longitude, "PX4 hybrid simulation reference"); map.setView([S.hybridRef.latitude, S.hybridRef.longitude], 12); }
   else if (m !== "HYBRID" && S.origin && S.hybridRef && Math.abs(S.origin.latitude - S.hybridRef.latitude) < 1e-6) { S.origin = null; S.validation = null; S.area.center = null; map.fitBounds(INDIA); }
@@ -487,9 +523,9 @@ function refresh() {
   else if (S.validation.valid) say("locStatus", "Inside supported region (" + (S.validation.region_source || "").replace("_", " ") + ")." + (S.validation.region_source === "approximate_outline" ? " Approximate outline; not an official boundary." : ""), "ok");
   else say("locStatus", S.validation.reason || "Location not allowed.", "bad");
   const prob = areaProblem(), ar = S.origin ? P.boundaryAreaM2(S.area, S.origin) : null;
-  if (S.area.type === "none") say("areaStatus", "No mission area. The deployment origin alone will be stored.");
+  if (S.area.type === "none") say("areaStatus", "Location only.");
   else if (prob) say("areaStatus", prob, "bad");
-  else if (ar !== null) say("areaStatus", "Area " + Math.round(ar).toLocaleString() + " m² (" + (ar / 1e6).toFixed(4) + " km²). The server recomputes this on confirmation.", "ok");
+  else if (ar !== null) say("areaStatus", "Area " + Math.round(ar).toLocaleString() + " m² (" + (ar / 1e6).toFixed(4) + " km²). Rechecked on confirmation.", "ok");
   else say("areaStatus", "Select a deployment location to size the area.", "warn");
   redraw(); renderSummary();
 }
@@ -505,7 +541,7 @@ function renderSummary() {
     ["Weather", !w ? "—" : w.state === "ok" ? "Available" : w.state === "loading" ? "Loading" : "Unavailable"],
     ["Server status", S.dep ? S.dep.status + " · " + S.dep.id : "Not confirmed"]]);
   const ok = !!o && !!$("name").value.trim() && !areaProblem() && (S.mode === "HYBRID" || (S.validation && S.validation.valid)) && !locked();
-  const b = $("confirmBtn"); b.disabled = !ok; b.textContent = S.dep ? "Update confirmed deployment" : "Confirm deployment";
+  const b = $("confirmBtn"); b.disabled = !ok; b.textContent = S.dep ? "Update deployment" : "Confirm deployment";
 }
 
 /* ---------------- confirm / persistence ---------------- */
@@ -528,7 +564,7 @@ function showAfter() {
   const d = S.dep; $("after").classList.remove("hidden");
   $("openCC").href = "/command-center?deployment=" + encodeURIComponent(d.id);
   $("afterNote").textContent = d.status === "CONFIRMED"
-    ? "Deployment confirmed. Open the Command Center to create and approve your mission."
+    ? "Ready to create a mission."
     : "This deployment is " + d.status + " and cannot be changed. Start a new deployment to use another location.";
 }
 function loadRecord(d) {
