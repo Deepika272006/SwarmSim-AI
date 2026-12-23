@@ -15,7 +15,15 @@ Developed for GenHacks 2026.
 
 https://swarmsim-ai.onrender.com/home
 
-Authentication may be required to access the deployed platform.
+Authentication may be required to access the deployed platform. Reviewers should request access from the project team if needed. Do not publish account credentials.
+
+### Start here
+
+- [Architecture and capabilities](#system-architecture)
+- [Research benchmark](#research-benchmark)
+- [AgentBoxd integration](docs/AGENTBOXD.md)
+- [Final validation and reproduction prerequisites](docs/FINAL_VALIDATION.md)
+- [Local installation](#getting-started)
 
 ## Overview
 
@@ -244,9 +252,15 @@ SwarmSim AI uses Agentboxd's native structured agent events to transmit post-mis
 
 On 23 December 2026, six mocked unit tests passed. Two live reporting runs against one completed lightweight mapping mission each verified three native events and created a draft. The operator manually approved the two drafts. The recorded mission had 58.48% coverage and 23,391 observed cells. This is a specific demonstration, not a general performance guarantee.
 
+A separate authenticated Render-hosted run verified three native events and created one operator-review draft without automatically sending email. The recorded mission had 14.39% coverage and 5,756 observed cells.
+
 [Agentboxd setup, usage and validation details](docs/AGENTBOXD.md)
 
 ## Validation
+
+Final regression run (23 December 2026): **26/26 scripts exited successfully**, with zero execution failures, timeouts or errors. Six mocked AgentBoxd unit tests also passed. A* generated ten candidate routes; clearance diagnostics accepted four and flagged six as unsafe. The reviewed safe planners exclude candidates that fail clearance. These results do not establish physical flight safety or universal runtime correctness.
+
+[Full validation report and required archived test artifacts](docs/FINAL_VALIDATION.md). A fresh clone does not include all artifacts required by the full regression suite.
 
 Recorded development validation covers:
 
@@ -289,9 +303,6 @@ source .venv/bin/activate
 
 pip install -r requirements.txt
 ```
-
-Repository access may be required while the project
-remains private.
 
 For the full development dependency snapshot:
 
@@ -357,6 +368,7 @@ SwarmSim-AI/
 ├── benchmarks/            Benchmark implementations
 ├── experiments/           Experimental implementations
 ├── tests/                 Validation and regression tests
+├── integrations/          Optional AgentBoxd reporting sidecars
 ├── docs/                  Technical documentation
 ├── results/benchmarks/    Selected research evidence
 ├── requirements.txt       Application dependencies
