@@ -33,6 +33,19 @@ python integrations/agentboxd_reporting.py YOUR_MISSION_ID
 
 The dry run waits for the selected mission to terminate and prints a redacted summary without contacting Agentboxd. The live command sends three structured simulation events to the reporting inbox, checks native verified agent receipts, then creates a human-review draft in that inbox. Do not approve the draft unless it is accurate and addressed to you. It does not transfer coordinates, raw telemetry, command strings, credentials, or media. Missing archived telemetry is reported as unknown. Counts are record counts, not guaranteed successful recoveries. Each invocation is a new reporting run; avoid repeating it unnecessarily. No outbound call is made from flight logic.
 
+## Report a Render-hosted mission
+
+The optional `--render` flag uses the fixed SwarmSim HTTPS origin `https://swarmsim-ai.onrender.com` and reads only the mission API using HTTP Basic authentication. The website username and password are prompted privately in an interactive terminal, never included in the Agentboxd events or drafts, and not saved by the script. Redirects are blocked. No cloud configuration or flight logic changes are required.
+
+Copy the completed mission ID from the hosted dashboard and run:
+
+```bash
+python3 integrations/agentboxd_reporting.py YOUR_MISSION_ID --render --dry-run
+python3 integrations/agentboxd_reporting.py YOUR_MISSION_ID --render
+```
+
+The draft identifies the source and mission ID. The mission must still exist in the hosted history; a 404 means it is not available from that server. The hosted path requires a real authenticated test before claiming live hosted validation. The existing local reporting option remains unchanged.
+
 ## Verification
 
 ```bash
