@@ -39,6 +39,22 @@ The dry run waits for the selected mission to terminate and prints a redacted su
 python -m unittest discover -s tests -p test_agentboxd_reporting.py -v
 ```
 
-Unit tests use mock HTTP responses; a live account test is still required. The inbox dashboard should show three verified native events from the three role inboxes and one editable draft. Capture that evidence only after actually running the integration. If a message is held, timing out, or unverified, the script stops without drafting a report. The simulator continues unaffected.
+Unit tests use mock HTTP responses; credentials and a working simulator are required for live testing. The inbox dashboard should show three verified native events from the three role inboxes and one editable draft. Capture that evidence only after actually running the integration. If a message is held, timing out, or unverified, the script stops without drafting a report. The simulator continues unaffected.
+
+## Recorded live validation — 23 December 2026
+
+The team ran the six mocked unit tests in Ubuntu (6 passed), then ran the dry-run and two live reporting invocations against the same completed lightweight mapping mission, SWARM-21b5f7a347. Both live invocations verified three native Agentboxd events (six total) and created a report draft (two total). The reporting inbox showed the native agent events. The operator confirmed manually approving and sending the two drafts.
+
+| Recorded mission field | Value |
+| --- | ---: |
+| Status | COMPLETED |
+| Completed cycle records | 15 |
+| Failed drones | 1 |
+| Recovery records | 1 |
+| Network healing records | 14 |
+| Observed cells | 23,391 |
+| Coverage | 58.48% |
+
+This validates the reporting workflow for one archived mission, not all mission modes or continuous real-time monitoring. Recovery and healing values are record counts, not proof of successful recovery or healing. The integration uses deterministic Python summaries and role-specific inboxes, not independent LLM reasoning. Its workspace key can send messages for inter-agent communication; operator approval is enforced by this workflow's choice to create drafts, not a separate report-only credential. Never expose credentials or personal identifiers in public screenshots.
 
 API docs: https://agentboxd.com/docs/agent-messaging and https://agentboxd.com/docs/api.
