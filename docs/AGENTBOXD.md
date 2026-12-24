@@ -96,3 +96,46 @@ python3 integrations/agentboxd_render_reporting.py YOUR_MISSION_ID --render
 ```
 
 The script prompts for the hosted website credentials.
+
+## Deployxa-hosted integration
+
+SwarmSim AI supports read-only mission reporting from
+its public Deployxa deployment.
+
+Public demo:
+https://swarmsim-ai.deployxa.online/home
+
+### Usage
+
+Dry-run without AgentBoxd API calls:
+
+    python3 integrations/agentboxd_render_reporting.py \
+      SWARM-3293123e27 --deployxa --dry-run
+
+Publish verified native events and create a review draft:
+
+    python3 integrations/agentboxd_render_reporting.py \
+      SWARM-3293123e27 --deployxa
+
+### Verified integration results
+
+- Mission ID: SWARM-3293123e27
+- Mission status: COMPLETED
+- Fleet size: 10 drones
+- Failed drones: 1
+- Verified recovery records: 1
+- Network healing attempts: 2
+- Successful network reconnections: 0
+- Observed mapping cells: 4944
+- Final coverage: 12.36%
+- Runtime safety checks approved: 207/207
+- Minimum recorded separation: 7.71 m
+- Native mission, health and mapping events verified.
+- Operator-review draft successfully created.
+- No email automatically sent.
+
+The reporting sidecar runs locally and retrieves
+terminal mission records from Deployxa over HTTPS.
+AgentBoxd credentials remain outside the repository.
+The integration does not issue drone flight commands.
+
