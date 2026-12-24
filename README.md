@@ -8,14 +8,21 @@ Developed for GenHacks 2026.
 
 [![Public Demo](https://img.shields.io/badge/Public_Demo-Deployxa-success)](https://swarmsim-ai.deployxa.online/home)
 [![Private Application](https://img.shields.io/badge/Private_App-Render-blue)](https://swarmsim-ai.onrender.com/home)
-[![Demo Video](https://img.shields.io/badge/Demo_Video-Google_Drive-red)](https://drive.google.com/drive/folders/1XKKKwPUAD1iz5t5emCWIZhttSyXBt3HM?usp=drive_link)
+[![Demo Video](https://img.shields.io/badge/Demo_Video-YouTube-red)](https://youtu.be/G4s5VFvvsqo)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Drones](https://img.shields.io/badge/Swarm-10_Drones-green)
 ![Platform](https://img.shields.io/badge/Platform-Research_Prototype-orange)
 
-**[Launch public demo (no login)](https://swarmsim-ai.deployxa.online/home)** · [Original authenticated application](https://swarmsim-ai.onrender.com/home)
+**[Launch the public live demo on Deployxa (no login)](https://swarmsim-ai.deployxa.online/home)** · **[Watch the YouTube demo](https://youtu.be/G4s5VFvvsqo)** · [Original authenticated Render application](https://swarmsim-ai.onrender.com)
 
-**[Watch the project demo video (Google Drive)](https://drive.google.com/drive/folders/1XKKKwPUAD1iz5t5emCWIZhttSyXBt3HM?usp=drive_link)**
+### GenHacks judges: at a glance
+
+- Up to **10 simulated drones** cooperating in a lightweight simulation.
+- **26/26 regression scripts** recorded successful execution on 23 December 2026 ([validation details](docs/FINAL_VALIDATION.md)).
+- **8.68× newly mapped cells** compared with the unprotected failure scenario in one controlled benchmark ([raw comparison](results/benchmarks/comparison.csv)).
+- **Deployxa** hosts the public interactive demo; **AgentBoxd** provides verified post-mission reporting and an operator-review draft.
+
+Start with the YouTube demonstration, then use the public deployment to try a short lightweight mission. These are software simulation results, not physical flight or statistical performance guarantees.
 
 ### Start here
 
@@ -44,9 +51,11 @@ geographical visualization and persistent mission analytics.
 
 ## Demo Video
 
-[Watch the SwarmSim AI project demonstration on Google Drive](https://drive.google.com/drive/folders/1XKKKwPUAD1iz5t5emCWIZhttSyXBt3HM?usp=drive_link).
+[Watch the SwarmSim AI GenHacks demonstration on YouTube](https://youtu.be/G4s5VFvvsqo).
 
-The recorded demonstration complements the interactive public website below.
+The recorded demonstration complements the interactive Deployxa public website below.
+
+[Additional Google Drive demo materials](https://drive.google.com/drive/folders/1XKKKwPUAD1iz5t5emCWIZhttSyXBt3HM?usp=drive_link).
 
 ## Live Deployments
 
@@ -58,7 +67,7 @@ An interactive public version of SwarmSim AI for hackathon judges and visitors. 
 
 ### Original Application — Render
 
-**Website:** https://swarmsim-ai.onrender.com/home
+**Website:** https://swarmsim-ai.onrender.com (authenticated; [home page](https://swarmsim-ai.onrender.com/home))
 
 The authenticated version for private research, testing and continued development.
 
@@ -84,7 +93,7 @@ Both deployments use the actual SwarmSim AI simulation engine, not prerecorded o
 | Maximum cycles | 5 | Up to 100 |
 | Missions per public session | 3 | No public quota |
 | Storage | Isolated local storage | Supabase configured |
-| Hybrid simulation | Restricted | Runtime dependent |
+| Hybrid simulation | Not available in the public lightweight demo | Runtime dependent |
 
 The public demo executes real computational simulations using virtual drones and simulated sensors. It does not control physical aircraft.
 
@@ -146,7 +155,7 @@ flowchart TD
 ### Autonomous Swarm Intelligence
 
 - Ten-drone autonomous lightweight simulation.
-- Natural-language mission configuration.
+- Rule-based natural-language mission configuration (not a generative LLM).
 - Dynamic task allocation and redistribution.
 - Cooperative exploration and waypoint execution.
 - Continuous trajectory planning.
@@ -159,9 +168,9 @@ flowchart TD
 - Failed-agent detection and isolation.
 - Interrupted movement cancellation.
 - Unfinished task recovery.
-- Autonomous route replanning.
+- Route replanning following recovery safety checks and configured approval.
 - Communication partition analysis.
-- Adaptive relay repositioning.
+- Adaptive relay repositioning subject to safety and configured approval.
 - Mission checkpoint restoration.
 
 ### Safety and Coordination
@@ -304,7 +313,7 @@ Hosts the public interactive SwarmSim AI application using Docker, Python 3.12 a
 
 ### AgentBoxd
 
-Provides verified native communication between mission, health, mapping and reporting inboxes.
+Provides verified native communication between mission, health, mapping and reporting inboxes. This optional deterministic Python sidecar is a post-mission reporting workflow, not an LLM reasoning system or real-time flight-control channel.
 
 The local reporting sidecar retrieves completed missions over HTTPS, publishes three native events, verifies their receipts and creates an operator-review draft.
 
@@ -389,7 +398,7 @@ condition.
 ### Installation
 
 ```bash
-git clone --branch deployxa-final https://github.com/Deepika272006/SwarmSim-AI.git
+git clone https://github.com/Deepika272006/SwarmSim-AI.git
 cd SwarmSim-AI
 
 python3 -m venv .venv
@@ -460,7 +469,6 @@ SwarmSim-AI/
 ├── frontend/              Website and visualization
 ├── simulation/            Simulation components
 ├── benchmarks/            Benchmark implementations
-├── experiments/           Experimental implementations
 ├── tests/                 Validation and regression tests
 ├── integrations/          Optional AgentBoxd reporting sidecars
 ├── docs/                  Technical documentation
