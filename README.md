@@ -1,5 +1,95 @@
 # SwarmSim AI
 
+## Live Deployments
+
+### Public Demo - Deployxa
+
+**Website:** https://swarmsim-ai.deployxa.online/home
+
+An interactive public version of SwarmSim AI for hackathon judges and visitors. No login is required.
+
+### Original Application - Render
+
+**Website:** https://swarmsim-ai.onrender.com/home
+
+The authenticated version for private research, testing and continued development.
+
+Both deployments use the actual SwarmSim AI simulation engine, not prerecorded or static mock data.
+
+### Deployment Comparison
+
+| Feature | Deployxa Public Demo | Render Original |
+|---|---|---|
+| Login | Not required | Required |
+| Simulation engine | Actual | Actual |
+| 10-drone simulation | Supported | Supported |
+| Geographical planning | Supported | Supported |
+| Cesium 3D visualization | Supported | Supported |
+| Virtual LiDAR | Supported | Supported |
+| Distributed mapping | Supported | Supported |
+| Failure injection | Supported | Supported |
+| Autonomous recovery | Supported | Supported |
+| Network healing | Supported | Supported |
+| Checkpoints | Supported | Supported |
+| Mission reports | Supported | Supported |
+| AgentBoxd reporting | Verified | Verified |
+| Maximum cycles | 5 | Up to 100 |
+| Missions per public session | 3 | No public quota |
+| Storage | Isolated local storage | Supabase configured |
+| Hybrid simulation | Restricted | Runtime dependent |
+
+The public demo executes real computational simulations using virtual drones and simulated sensors. It does not control physical aircraft.
+
+Public mission data may be lost after redeployment. Cloud resource limits may slow execution. Only one active mission per server is supported.
+
+## Verified Sponsor Integrations
+
+### Deployxa
+
+Hosts the public interactive SwarmSim AI application using Docker, Python 3.12 and FastAPI.
+
+### AgentBoxd
+
+Provides verified native communication between mission, health, mapping and reporting inboxes.
+
+The local reporting sidecar retrieves completed missions over HTTPS, publishes three native events, verifies their receipts and creates an operator-review draft.
+
+No email is automatically sent.
+
+### Verified Deployxa Mission
+
+Mission ID: SWARM-3293123e27
+
+| Metric | Result |
+|---|---|
+| Mission status | COMPLETED |
+| Fleet size | 10 |
+| Injected failures | 1 |
+| Verified recoveries | 1 |
+| Completed cycles | 2 of 3 |
+| Observed cells | 4944 |
+| Mapping improvement | 55.28% |
+| Final coverage | 12.36% |
+| Runtime safety checks | 207/207 approved |
+| Minimum separation | 7.71 m |
+| Network healing attempts | 2 |
+| Successful reconnections | 0 |
+| Checkpoint revision | 5 |
+| Healthy drone landing | Verified |
+| AgentBoxd native events | 3 verified |
+| Operator-review draft | Created |
+
+Network healing attempts were unsuccessful because no safe feasible relay path was identified.
+
+Checkpoint activity was recorded, but restoration was not independently verified in this mission.
+
+The dashboard telemetry indicator may show an incorrect warning despite available API telemetry.
+
+See [AgentBoxd Integration](docs/AGENTBOXD.md).
+
+---
+
+
 ### Intelligence Beyond Flight
 
 **A resilient, self-healing autonomous multi-drone simulation platform.**
