@@ -1,14 +1,53 @@
 # SwarmSim AI
 
+### Intelligence Beyond Flight
+
+**A resilient, self-healing autonomous multi-drone simulation platform.**
+
+Developed for GenHacks 2026.
+
+[![Public Demo](https://img.shields.io/badge/Public_Demo-Deployxa-success)](https://swarmsim-ai.deployxa.online/home)
+[![Private Application](https://img.shields.io/badge/Private_App-Render-blue)](https://swarmsim-ai.onrender.com/home)
+![Python](https://img.shields.io/badge/Python-3.12-blue)
+![Drones](https://img.shields.io/badge/Swarm-10_Drones-green)
+![Platform](https://img.shields.io/badge/Platform-Research_Prototype-orange)
+
+**[Launch public demo (no login)](https://swarmsim-ai.deployxa.online/home)** · [Original authenticated application](https://swarmsim-ai.onrender.com/home)
+
+### Start here
+
+- [Overview](#overview) · [Live deployments](#live-deployments)
+- [System architecture](#system-architecture) · [Platform capabilities](#platform-capabilities)
+- [Research benchmark](#research-benchmark) · [Sponsor integrations](#verified-sponsor-integrations)
+- [Validation](#validation) · [Getting started](#getting-started)
+- [Example mission](#example-mission) · [Current limitations](#current-limitations)
+
+
+
+## Overview
+
+SwarmSim AI is an autonomous multi-agent robotics research
+platform designed to investigate how drone swarms can
+continue operating despite individual drone failures,
+communication disruptions and environmental uncertainty.
+
+Rather than focusing only on drone flight, SwarmSim AI
+focuses on collective intelligence, mission continuity,
+adaptive coordination and autonomous recovery.
+
+The platform combines ten simulated drones, virtual sensors,
+cooperative mapping, autonomous mission planning,
+geographical visualization and persistent mission analytics.
+
 ## Live Deployments
 
-### Public Demo - Deployxa
+### Public Demo — Deployxa
 
 **Website:** https://swarmsim-ai.deployxa.online/home
 
 An interactive public version of SwarmSim AI for hackathon judges and visitors. No login is required.
 
-### Original Application - Render
+### Original Application — Render
 
 **Website:** https://swarmsim-ai.onrender.com/home
 
@@ -41,94 +80,6 @@ Both deployments use the actual SwarmSim AI simulation engine, not prerecorded o
 The public demo executes real computational simulations using virtual drones and simulated sensors. It does not control physical aircraft.
 
 Public mission data may be lost after redeployment. Cloud resource limits may slow execution. Only one active mission per server is supported.
-
-## Verified Sponsor Integrations
-
-### Deployxa
-
-Hosts the public interactive SwarmSim AI application using Docker, Python 3.12 and FastAPI.
-
-### AgentBoxd
-
-Provides verified native communication between mission, health, mapping and reporting inboxes.
-
-The local reporting sidecar retrieves completed missions over HTTPS, publishes three native events, verifies their receipts and creates an operator-review draft.
-
-No email is automatically sent.
-
-### Verified Deployxa Mission
-
-Mission ID: SWARM-3293123e27
-
-| Metric | Result |
-|---|---|
-| Mission status | COMPLETED |
-| Fleet size | 10 |
-| Injected failures | 1 |
-| Verified recoveries | 1 |
-| Completed cycles | 2 of 3 |
-| Observed cells | 4944 |
-| Mapping improvement | 55.28% |
-| Final coverage | 12.36% |
-| Runtime safety checks | 207/207 approved |
-| Minimum separation | 7.71 m |
-| Network healing attempts | 2 |
-| Successful reconnections | 0 |
-| Checkpoint revision | 5 |
-| Healthy drone landing | Verified |
-| AgentBoxd native events | 3 verified |
-| Operator-review draft | Created |
-
-Network healing attempts were unsuccessful because no safe feasible relay path was identified.
-
-Checkpoint activity was recorded, but restoration was not independently verified in this mission.
-
-The dashboard telemetry indicator may show an incorrect warning despite available API telemetry.
-
-See [AgentBoxd Integration](docs/AGENTBOXD.md).
-
----
-
-
-### Intelligence Beyond Flight
-
-**A resilient, self-healing autonomous multi-drone simulation platform.**
-
-Developed for GenHacks 2026.
-
-[![Live Demo](https://img.shields.io/badge/Live_Demo-Render-success)](https://swarmsim-ai.onrender.com/home)
-![Python](https://img.shields.io/badge/Python-3.12-blue)
-![Drones](https://img.shields.io/badge/Swarm-10_Drones-green)
-![Platform](https://img.shields.io/badge/Platform-Research_Prototype-orange)
-
-## Live Prototype
-
-https://swarmsim-ai.onrender.com/home
-
-Authentication may be required to access the deployed platform. Reviewers should request access from the project team if needed. Do not publish account credentials.
-
-### Start here
-
-- [Architecture and capabilities](#system-architecture)
-- [Research benchmark](#research-benchmark)
-- [AgentBoxd integration](docs/AGENTBOXD.md)
-- [Final validation and reproduction prerequisites](docs/FINAL_VALIDATION.md)
-- [Local installation](#getting-started)
-
-## Overview
-
-SwarmSim AI is an autonomous multi-agent robotics research
-platform designed to investigate how drone swarms can
-continue operating despite individual drone failures,
-communication disruptions and environmental uncertainty.
-
-Rather than focusing only on drone flight, SwarmSim AI
-focuses on collective intelligence, mission continuity,
-adaptive coordination and autonomous recovery.
-
-The platform combines ten simulated drones, virtual sensors,
-cooperative mapping, autonomous mission planning,
-geographical visualization and persistent mission analytics.
 
 ## Problem Statement
 
@@ -274,11 +225,11 @@ hybrid simulation.
 | Drone communication | MAVSDK, MAVLink |
 | Numerical computing | NumPy, SciPy |
 | Network algorithms | NetworkX |
-| Persistent storage | SQLite |
+| Persistent storage | SQLite; Supabase configured for authenticated cloud deployment |
 | Weather information | Open-Meteo |
 | Development environment | Windows 11, WSL2, Ubuntu 24.04 |
 | Version control | Git, GitHub |
-| Cloud deployment | Render |
+| Cloud deployment | Deployxa, Render, Docker |
 
 ## Research Benchmark
 
@@ -336,9 +287,53 @@ Raw benchmark evidence:
 - [Benchmark comparison JSON](results/benchmarks/comparison.json)
 - [Research methodology](docs/BENCHMARKS.md)
 
-## Optional Agentboxd mission reporting
+## Verified Sponsor Integrations
 
-SwarmSim AI uses Agentboxd's native structured agent events to transmit post-mission status, health and mapping summaries from three role-specific inboxes to a reporting inbox. Verified receipts are checked before producing a consolidated draft, which the operator can review and approve. The sidecar supports both the local API and authenticated Render-hosted mission retrieval, and is separate from flight control; it does not run continuously or require an LLM.
+### Deployxa
+
+Hosts the public interactive SwarmSim AI application using Docker, Python 3.12 and FastAPI.
+
+### AgentBoxd
+
+Provides verified native communication between mission, health, mapping and reporting inboxes.
+
+The local reporting sidecar retrieves completed missions over HTTPS, publishes three native events, verifies their receipts and creates an operator-review draft.
+
+No email is automatically sent.
+
+### Verified Deployxa Mission
+
+Mission ID: SWARM-3293123e27
+
+| Metric | Result |
+|---|---|
+| Mission status | COMPLETED |
+| Fleet size | 10 |
+| Injected failures | 1 |
+| Verified recoveries | 1 |
+| Completed cycles | 2 of 3 |
+| Observed cells | 4944 |
+| Relative observed-cell increase | 55.28% |
+| Final coverage | 12.36% |
+| Runtime safety checks | 207/207 approved |
+| Minimum separation | 7.71 m |
+| Network healing attempts | 2 |
+| Successful reconnections | 0 |
+| Checkpoint revision | 5 |
+| Entire fleet landing | Not verified |
+| Healthy drone landing | Verified |
+| AgentBoxd native events | 3 verified |
+| Operator-review draft | Created |
+
+Network healing attempts were unsuccessful because no safe feasible relay path was identified.
+
+Checkpoint activity was recorded, but restoration was not independently verified in this mission.
+
+The dashboard telemetry indicator may show an incorrect warning despite available API telemetry.
+
+See [AgentBoxd Integration](docs/AGENTBOXD.md).
+
+### Earlier AgentBoxd validation
 
 On 23 December 2026, six mocked unit tests passed. Two live reporting runs against one completed lightweight mapping mission each verified three native events and created a draft. The operator manually approved the two drafts. The recorded mission had 58.48% coverage and 23,391 observed cells. This is a specific demonstration, not a general performance guarantee.
 
@@ -385,7 +380,7 @@ condition.
 ### Installation
 
 ```bash
-git clone https://github.com/Deepika272006/SwarmSim-AI.git
+git clone --branch deployxa-final https://github.com/Deepika272006/SwarmSim-AI.git
 cd SwarmSim-AI
 
 python3 -m venv .venv
@@ -500,10 +495,8 @@ not claims of operational field deployment.
   failure-recovery validation covers the lightweight
   simulation; failure recovery across the PX4 SITL
   portion of a hybrid swarm is not validated.
-- Cloud deployments run on an ephemeral filesystem:
-  SQLite databases and locally written media files
-  do not survive service restarts.
-- Durable cloud persistence requires Supabase, backed
+- Public Deployxa data is isolated from private Supabase storage. Local databases and media may be lost on restart or redeployment.
+- Durable persistence in the authenticated deployment requires Supabase, backed
   by the mission_history table, the media metadata
   table and the swarm-media storage bucket, configured
   through the environment variables listed in
@@ -557,7 +550,7 @@ not currently implemented capabilities.
 - Private credentials and environment files are excluded from Git.
 - Runtime mission databases and captured media are not committed.
 - Cesium browser tokens must use restricted permissions.
-- Hosted deployments should retain authentication.
+- Render retains authentication. Deployxa permits public reads and session-scoped, quota-limited mission operations; it is a controlled demonstration, not a production multi-tenant service.
 - Mission-control endpoints should not be exposed without
   appropriate access controls.
 
