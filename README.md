@@ -8,15 +8,18 @@ Developed for GenHacks 2026.
 
 [![Public Demo](https://img.shields.io/badge/Public_Demo-Deployxa-success)](https://swarmsim-ai.deployxa.online/home)
 [![Private Application](https://img.shields.io/badge/Private_App-Render-blue)](https://swarmsim-ai.onrender.com/home)
+[![Demo Video](https://img.shields.io/badge/Demo_Video-Google_Drive-red)](https://drive.google.com/drive/folders/1XKKKwPUAD1iz5t5emCWIZhttSyXBt3HM?usp=drive_link)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Drones](https://img.shields.io/badge/Swarm-10_Drones-green)
 ![Platform](https://img.shields.io/badge/Platform-Research_Prototype-orange)
 
 **[Launch public demo (no login)](https://swarmsim-ai.deployxa.online/home)** · [Original authenticated application](https://swarmsim-ai.onrender.com/home)
 
+**[Watch the project demo video (Google Drive)](https://drive.google.com/drive/folders/1XKKKwPUAD1iz5t5emCWIZhttSyXBt3HM?usp=drive_link)**
+
 ### Start here
 
-- [Overview](#overview) · [Live deployments](#live-deployments)
+- [Overview](#overview) · [Live deployments](#live-deployments) · [Demo video](#demo-video)
 - [System architecture](#system-architecture) · [Platform capabilities](#platform-capabilities)
 - [Research benchmark](#research-benchmark) · [Sponsor integrations](#verified-sponsor-integrations)
 - [Validation](#validation) · [Getting started](#getting-started)
@@ -38,6 +41,12 @@ adaptive coordination and autonomous recovery.
 The platform combines ten simulated drones, virtual sensors,
 cooperative mapping, autonomous mission planning,
 geographical visualization and persistent mission analytics.
+
+## Demo Video
+
+[Watch the SwarmSim AI project demonstration on Google Drive](https://drive.google.com/drive/folders/1XKKKwPUAD1iz5t5emCWIZhttSyXBt3HM?usp=drive_link).
+
+The recorded demonstration complements the interactive public website below.
 
 ## Live Deployments
 
