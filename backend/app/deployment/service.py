@@ -1,3 +1,4 @@
+import os
 import math
 import sqlite3
 import uuid
@@ -115,6 +116,18 @@ def _resolve_origin(req):
 
 
 def _build(req: DeploymentRequest, dep_id, created_at):
+    if os.getenv("SWARMSIM_PUBLIC_DEMO", "0") == "1":
+        if req.mode != "LIGHTWEIGHT":
+            raise DeploymentError(
+                403, "PUBLIC_DEMO_MODE",
+                "Public demo supports lightweight simulation only"
+            )
+        if req.fleet_size != 10:
+            raise DeploymentError(
+                422, "INVALID_FLEET_SIZE",
+                "Public demo requires exactly 10 drones"
+            )
+
     if not req.confirmed:
         raise DeploymentError(422, "CONFIRMATION_REQUIRED", "Deployment must be explicitly confirmed by the user")
     origin = _resolve_origin(req)

@@ -8,6 +8,9 @@ from urllib.error import HTTPError, URLError
 
 
 def enabled():
+    if os.getenv("SWARMSIM_PUBLIC_DEMO", "0") == "1":
+        return False
+
     return (
         os.getenv("SWARMSIM_CLOUD", "0") == "1"
         or os.getenv("RENDER", "").lower() == "true"

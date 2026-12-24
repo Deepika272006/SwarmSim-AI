@@ -1,17 +1,25 @@
 import os
+import re
 import base64
 import binascii
 import secrets
 
 from starlette.responses import PlainTextResponse
+from .public_demo import PublicDemoAccess
 
 
 class CloudSecurityMiddleware:
     def __init__(self, app):
         self.app = app
+        self.demo_access = PublicDemoAccess()
         self.enabled = (
             os.getenv("SWARMSIM_CLOUD", "0") == "1"
             or os.getenv("RENDER", "").lower() == "true"
+        )
+
+        self.public_demo = (
+            os.getenv("SWARMSIM_PUBLIC_DEMO", "0") == "1"
+            and os.getenv("RENDER", "").lower() != "true"
         )
 
         self.username = os.getenv(
@@ -51,6 +59,47 @@ class CloudSecurityMiddleware:
             await response(scope, receive, send)
             return
 
+        if self.public_demo:
+            path = scope["path"]
+            method = scope["method"]
+
+            public_pages = {
+                "/", "/home", "/healthz",
+                "/dashboard", "/command-center",
+                "/deployment-planner",
+                "/hybrid-dashboard",
+                "/api/config/cesium",
+                "/api/deployments/config",
+                "/api/deployments",
+                "/api/missions",
+                "/api/history",
+                "/api/geospatial/telemetry",
+                "/live/telemetry.json",
+                "/api/media",
+                "/api/media/storage"
+            }
+
+            if method in ("GET", "HEAD") and (
+                path in public_pages
+                or path.startswith("/geospatial/")
+                or path.startswith("/shared/")
+                or re.fullmatch(
+                    r"/api/missions/[A-Za-z0-9_-]+"
+                    r"(?:/(?:lidar|mapping|network))?", path
+                )
+                or re.fullmatch(
+                    r"/api/history/[A-Za-z0-9_-]+", path
+                )
+                or re.fullmatch(
+                    r"/api/deployments/dep_[a-f0-9]+", path
+                )
+                or re.fullmatch(
+                    r"/api/media/[a-f0-9]+/file", path
+                )
+            ):
+                await self.app(scope, receive, send)
+                return
+
         headers = dict(scope.get("headers", []))
         authorization = headers.get(
             b"authorization", b""
@@ -77,7 +126,22 @@ class CloudSecurityMiddleware:
         except (ValueError, binascii.Error):
             pass
 
+        if self.public_demo and not authenticated:
+            if await self.demo_access.handle(
+                self.app, scope, receive, send
+            ):
+                return
+
         if not authenticated:
+            if self.public_demo:
+                response = PlainTextResponse(
+                    "Operation requires administrator access",
+                    status_code=403,
+                    headers={"Cache-Control": "no-store"}
+                )
+                await response(scope, receive, send)
+                return
+
             response = PlainTextResponse(
                 "SwarmSim AI - Authentication required",
                 status_code=401,

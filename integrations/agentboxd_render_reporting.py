@@ -16,6 +16,7 @@ from urllib.request import Request, urlopen, HTTPRedirectHandler, build_opener
 
 BASE = "https://api.agentboxd.com"
 RENDER_BASE = "https://swarmsim-ai.onrender.com"
+DEPLOYXA_BASE = "https://swarmsim-ai.deployxa.online"
 TERMINAL = {"COMPLETED", "FAILED", "ABORTED", "REJECTED"}
 ROLES = ("mission", "health", "mapping", "reporting")
 
@@ -24,7 +25,7 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 def request_json(url, *, key=None, payload=None, idem=None, timeout=15, basic_auth=None):
-    headers = {"Accept": "application/json"}
+    headers = {"Accept": "application/json", "User-Agent": "SwarmSim-Reporting/1.0"}
     if basic_auth is not None:
         if not url.startswith(RENDER_BASE + "/api/missions/") or key is not None or payload is not None:
             raise ValueError("Render credentials may only be used for read-only hosted mission requests")
@@ -66,8 +67,8 @@ def summarize(record):
                     "coverage_percent": environment.get("coverage_percent")},
     }
 
-def wait_for_terminal(mission_id, port, timeout, fetch=request_json, *, render=False):
-    base = RENDER_BASE if render else f"http://127.0.0.1:{port}"
+def wait_for_terminal(mission_id, port, timeout, fetch=request_json, *, render=False, deployxa=False):
+    base = DEPLOYXA_BASE if deployxa else (RENDER_BASE if render else f"http://127.0.0.1:{port}")
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         record = fetch(f"{base}/api/missions/{quote(mission_id, safe='')}")
@@ -128,7 +129,9 @@ def send_report(record, config, key, recipient, *, api=request_json, run_id=None
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mission_id")
-    parser.add_argument("--render", action="store_true", help="Read a hosted mission from the authenticated SwarmSim Render website over HTTPS")
+    hosting = parser.add_mutually_exclusive_group()
+    hosting.add_argument("--deployxa", action="store_true", help="Read a public Deployxa mission over HTTPS")
+    hosting.add_argument("--render", action="store_true", help="Read a hosted mission from the authenticated SwarmSim Render website over HTTPS")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--timeout", type=int, default=600)
     parser.add_argument("--dry-run", action="store_true", help="Read the selected mission only; no Agentboxd calls")
@@ -136,14 +139,16 @@ def main():
     if not 1 <= args.port <= 65535 or args.timeout < 1:
         parser.error("Invalid port or timeout")
     fetch = request_json
-    if args.render:
+    if args.deployxa:
+        fetch = request_json
+    elif args.render:
         if not sys.stdin.isatty():
             parser.error("--render requires an interactive terminal for private credential entry")
         username = getpass.getpass("SwarmSim website username: ")
         password = getpass.getpass("SwarmSim website password: ")
         fetch = partial(request_json, basic_auth=(username, password))
-    record = wait_for_terminal(args.mission_id, args.port, args.timeout, fetch, render=args.render)
-    source = "Render-hosted simulator" if args.render else "Local simulator"
+    record = wait_for_terminal(args.mission_id, args.port, args.timeout, fetch, render=args.render, deployxa=args.deployxa)
+    source = "Deployxa-hosted simulator" if args.deployxa else ("Render-hosted simulator" if args.render else "Local simulator")
     print(f"Source: {source}; mission: {args.mission_id}", flush=True)
     if args.dry_run:
         print(json.dumps(summarize(record), indent=2))

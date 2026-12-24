@@ -1,3 +1,4 @@
+import os
 import re
 import uuid
 
@@ -159,6 +160,12 @@ class MissionInterpreter:
                 "no network healing"
             )
         )
+
+        if os.getenv("SWARMSIM_PUBLIC_DEMO", "0") == "1":
+            if cycles > 5:
+                raise ValueError(
+                    "Public demo supports a maximum of 5 cycles"
+                )
 
         config = MissionConfiguration(
             mission_id="SWARM-" + uuid.uuid4().hex[:10],
