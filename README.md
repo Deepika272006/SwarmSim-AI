@@ -8,12 +8,12 @@ Developed for GenHacks 2026.
 
 [![Public Demo](https://img.shields.io/badge/Public_Demo-Deployxa-success)](https://swarmsim-ai.deployxa.online/home)
 [![Private Application](https://img.shields.io/badge/Private_App-Render-blue)](https://swarmsim-ai.onrender.com/home)
-[![Demo Video](https://img.shields.io/badge/Demo_Video-YouTube-red)](https://youtu.be/G4s5VFvvsqo)
+[![Demo Video](https://img.shields.io/badge/Full_Walkthrough-YouTube-red)](https://youtu.be/eO1-6ycyYDg)
 ![Python](https://img.shields.io/badge/Python-3.12-blue)
 ![Drones](https://img.shields.io/badge/Swarm-10_Drones-green)
 ![Platform](https://img.shields.io/badge/Platform-Research_Prototype-orange)
 
-**[Launch the public live demo on Deployxa (no login)](https://swarmsim-ai.deployxa.online/home)** · **[Watch the YouTube demo](https://youtu.be/G4s5VFvvsqo)** · [Original authenticated Render application](https://swarmsim-ai.onrender.com)
+**[Launch the public live demo on Deployxa (no login)](https://swarmsim-ai.deployxa.online/home)** · **[Watch the 6-minute walkthrough](https://youtu.be/eO1-6ycyYDg)** · [Original authenticated Render application](https://swarmsim-ai.onrender.com)
 
 ### GenHacks judges: at a glance
 
@@ -51,7 +51,9 @@ geographical visualization and persistent mission analytics.
 
 ## Demo Video
 
-[Watch the SwarmSim AI GenHacks demonstration on YouTube](https://youtu.be/G4s5VFvvsqo).
+[Watch the SwarmSim AI extended technical walkthrough (6 minutes)](https://youtu.be/eO1-6ycyYDg).
+
+This extended walkthrough is supplementary; the official GenHacks demo must be no longer than 3 minutes.
 
 The recorded demonstration complements the interactive Deployxa public website below.
 
